@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The pages need no native permissions: files are opened with the normal file picker.",
+  "windows": ["main"],
+  "permissions": []
+}

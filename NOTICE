@@ -1,0 +1,16 @@
+Shubietah Board & Schematic
+Copyright 2026 Mohammad Shubietah (https://www.shubietah.com)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software developed by others, each under its own licence
+(full texts are in the folders named):
+- pdf.js, Mozilla Foundation, Apache-2.0 ............ boardview/pdfjs/LICENSE-pdf.js.txt
+- fflate, Arjun Barrett, MIT ......................... boardview/fflate/LICENSE-fflate.txt
+- Tesseract.js and tesseract.js-core, Apache-2.0 ..... schematic/ocr/
+- English trained data (tessdata), Google, Apache-2.0  schematic/ocr/lang
+- Boardview format readers ported from OpenBoardView, MIT ... boardview/LICENSE-OpenBoardView.txt
+- TVW reader ported from TRACE Boardviewer, MIT ...... boardview/LICENSE-TRACE.txt
+- Tauri (desktop wrapper), Apache-2.0 / MIT
+
+No schematic, boardview file or encryption key of any manufacturer is included.

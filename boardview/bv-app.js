@@ -1,0 +1,873 @@
+/* Shubietah Boardview: viewer, side panel and schematic PDF panel.
+ * Everything runs in the browser; board and PDF files are never uploaded.
+ * Ideas taken (not code) from OpenBoardView, BoardRipper and TRACE Boardviewer. */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const enc = encodeURIComponent;
+  const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+
+  /* ================= language ================= */
+  const TX = {
+    en: {
+      title: "Boardview", sub: "Shubietah tools · files stay on your computer", open: "Open board", openPdf: "Open schematic PDF",
+      search: "Search part or net (e.g. U7000, PP3V3_S5)", top: "Top", bottom: "Bottom", both: "Both", mirror: "Mirror", rotate: "Rotate",
+      fit: "Fit", lines: "Net lines", labels: "Labels", measure: "Measure", clear: "Clear",
+      dropH: "Open a boardview file", dropP: "Drop a board file here, or a schematic PDF. The file is read in your browser and is never uploaded.",
+      demo: "Try the demo board", dropNote: "Formats with a line through them are encrypted or not supported yet. This site does not host board or schematic files: open your own.",
+      tInfo: "Info", tParts: "Parts", tNets: "Nets", tPdf: "Schematic", filter: "Filter", pdfSearch: "Search the schematic",
+      fitW: "Fit width", night: "Night", wide: "Wide",
+      pdfEmpty: "Open the schematic PDF for this board. Click a part or net on the board and it is found in the schematic. Click a part name in the schematic and it is shown on the board.",
+      keys: "Keys: Space flip side · R rotate · X mirror · F fit · N net lines · L labels · M measure · T trace · / search · Tab schematic · Esc clear",
+      parts: "parts", pins: "pins", nets: "nets", nails: "test points", format: "Format", file: "File", side: "Side",
+      sideT: "Top", sideB: "Bottom", sideO: "Both sides (through-hole)", type: "Type", net: "Net", part: "Part", pin: "Pin",
+      zoomPart: "Zoom to part", zoomNet: "Zoom to net", trace: "Trace signal", traceOff: "Stop tracing", traceH: "Signal path", traceNone: "No series resistor, coil, bead, fuse or jumper on this net.", traceHint: "Followed through series parts; power rails end the path, ground is never crossed.", traceMore: "nets", findPdf: "Find in schematic", cases: "Repair cases", partsIcs: "Parts & ICs",
+      marking: "Chip marking", markingHint: "Board files have no chip markings. Type the marking printed on the chip to look it up:",
+      lookUp: "Look up", notes: "Your notes", notesHint: "Saved in this browser only, for this board file.",
+      measured: "Measured", pinsOn: "Parts on this net", testPts: "Test points on this net", gnd: "Ground", rail: "Power rail", sig: "Signal",
+      nc: "Not connected", boardNo: "Board number", biosSch: "BIOS & schematics search", casesBoard: "Cases for this board",
+      exportNotes: "Export notes", nothing: "Click a pin or a part. Right-click searches it in the schematic.",
+      legendPin: "Pin", legendGnd: "Ground", legendRail: "Power rail", legendNc: "Not connected", legendNail: "Test point", legendNet: "Selected net",
+      notFound: "Not found on this board", loading: "Reading…", pdfLoading: "Opening PDF…", pdfIndex: "Indexing text, page ", pdfNoText: "No text found. This PDF may be a scan; search cannot work on it.",
+      hits: "hits", noHits: "No match", measureHint: "Measure: click two points", mm: "mm", mils: "mil",
+      unsupported: "Can't open this file", details: "Details for a bug report", more: "Show more", onBoard: "Shown on the board",
+      useKey: "Use this key", badKey: "That is not a valid FZ key (44 numbers, checked by parity)", device: "Part number", markingHint2: "Check the part number against the marking on the chip, then look it up:",
+      ofPins: "of", pinsShort: "pins", clickToSel: "Click to select", topParts: "on top", botParts: "on bottom", pdfFail: "The PDF viewer could not load.",
+      ic: "IC", res: "Resistor", cap: "Capacitor", ind: "Inductor / coil", fet: "Transistor / MOSFET", dio: "Diode", con: "Connector",
+      fuse: "Fuse", xtal: "Crystal", fb: "Ferrite bead", sw: "Switch", tp: "Test point", oth: "Part", pinsOf: "Pins"
+    },
+    ar: {
+      title: "عارض اللوحات", sub: "أدوات شبيطة · الملفات تبقى على جهازك", open: "فتح ملف اللوحة", openPdf: "فتح المخطط PDF",
+      search: "ابحث عن قطعة أو خط (مثل U7000 أو PP3V3_S5)", top: "الوجه العلوي", bottom: "الوجه السفلي", both: "الوجهان", mirror: "عكس", rotate: "تدوير",
+      fit: "ملاءمة", lines: "خطوط الشبكة", labels: "الأسماء", measure: "قياس", clear: "مسح",
+      dropH: "افتح ملف عرض اللوحة", dropP: "اسحب ملف اللوحة هنا، أو ملف المخطط PDF. يُقرأ الملف في متصفحك ولا يُرفع أبداً.",
+      demo: "جرّب لوحة تجريبية", dropNote: "الصيغ المشطوبة مشفّرة أو غير مدعومة بعد. هذا الموقع لا يستضيف ملفات لوحات أو مخططات: افتح ملفاتك.",
+      tInfo: "معلومات", tParts: "القطع", tNets: "الخطوط", tPdf: "المخطط", filter: "تصفية", pdfSearch: "ابحث في المخطط",
+      fitW: "ملء العرض", night: "ليلي", wide: "عريض",
+      pdfEmpty: "افتح ملف المخطط PDF لهذه اللوحة. اضغط على قطعة أو خط في اللوحة فيُبحث عنه في المخطط. اضغط على اسم قطعة في المخطط فتظهر على اللوحة.",
+      keys: "المفاتيح: المسافة قلب الوجه · R تدوير · X عكس · F ملاءمة · N خطوط · L أسماء · M قياس · T تتبع · / بحث · Tab المخطط · Esc مسح",
+      parts: "قطعة", pins: "طرف", nets: "خط", nails: "نقطة فحص", format: "الصيغة", file: "الملف", side: "الوجه",
+      sideT: "علوي", sideB: "سفلي", sideO: "الوجهان (ثقوب)", type: "النوع", net: "الخط", part: "القطعة", pin: "الطرف",
+      zoomPart: "تكبير على القطعة", zoomNet: "تكبير على الخط", trace: "تتبع الإشارة", traceOff: "إيقاف التتبع", traceH: "مسار الإشارة", traceNone: "لا توجد مقاومة أو ملف أو خرزة أو فيوز أو جسر على التوالي في هذا الخط.", traceHint: "يتبع القطع الموصولة على التوالي؛ خطوط الطاقة تنهي المسار، والأرضي لا يُعبر أبداً.", traceMore: "خطوط", findPdf: "ابحث في المخطط", cases: "حالات الإصلاح", partsIcs: "القطع والشرائح",
+      marking: "الكتابة على الشريحة", markingHint: "ملفات اللوحات لا تحتوي الكتابة على الشرائح. اكتب ما هو مطبوع على الشريحة للبحث عنها:",
+      lookUp: "بحث", notes: "ملاحظاتك", notesHint: "تُحفظ في هذا المتصفح فقط، لهذا الملف.",
+      measured: "القياس", pinsOn: "القطع على هذا الخط", testPts: "نقاط الفحص على هذا الخط", gnd: "أرضي", rail: "خط تغذية", sig: "إشارة",
+      nc: "غير موصول", boardNo: "رقم اللوحة", biosSch: "بحث البايوس والمخططات", casesBoard: "حالات لهذه اللوحة",
+      exportNotes: "تصدير الملاحظات", nothing: "اضغط على طرف أو قطعة. الضغط بالزر الأيمن يبحث عنها في المخطط.",
+      legendPin: "طرف", legendGnd: "أرضي", legendRail: "تغذية", legendNc: "غير موصول", legendNail: "نقطة فحص", legendNet: "الخط المحدد",
+      notFound: "غير موجود في هذه اللوحة", loading: "جارٍ القراءة…", pdfLoading: "جارٍ فتح الملف…", pdfIndex: "فهرسة النص، صفحة ", pdfNoText: "لا يوجد نص. قد يكون الملف صوراً ممسوحة؛ البحث لا يعمل عليه.",
+      hits: "نتيجة", noHits: "لا نتائج", measureHint: "القياس: اضغط على نقطتين", mm: "مم", mils: "mil",
+      unsupported: "لا يمكن فتح هذا الملف", details: "تفاصيل لبلاغ خطأ", more: "عرض المزيد", onBoard: "ظاهر على اللوحة",
+      useKey: "استخدم هذا المفتاح", badKey: "هذا ليس مفتاح FZ صالحاً (44 رقماً)", device: "رقم القطعة", markingHint2: "طابق رقم القطعة مع الكتابة على الشريحة، ثم ابحث عنها:",
+      ofPins: "من", pinsShort: "أطراف", clickToSel: "اضغط للتحديد", topParts: "في الأعلى", botParts: "في الأسفل", pdfFail: "تعذّر تحميل عارض PDF.",
+      ic: "شريحة", res: "مقاومة", cap: "مكثف", ind: "ملف / كويل", fet: "ترانزستور / موسفت", dio: "دايود", con: "موصل",
+      fuse: "فيوز", xtal: "كريستالة", fb: "فرايت", sw: "مفتاح", tp: "نقطة فحص", oth: "قطعة", pinsOf: "الأطراف"
+    }
+  };
+  let LANG = (function () { try { return localStorage.getItem("kb_lang") === "ar" ? "ar" : "en"; } catch (e) { return "en"; } })();
+  const t = k => (TX[LANG] && TX[LANG][k]) || TX.en[k] || k;
+  function applyLang() {
+    document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+    document.querySelectorAll("[data-tp]").forEach(e => { e.placeholder = t(e.dataset.tp); });
+    $("bLang").textContent = LANG === "ar" ? "EN" : "ع";
+    renderInfo(); renderLists(); updateStat();
+  }
+
+  /* ================= state ================= */
+  const S = {
+    board: null, hash: null, files: null,
+    view: { scale: 1, tx: 0, ty: 0, rot: 0, side: "T", mirror: false },
+    sel: null,          // {kind:'part'|'pin'|'net'|'nail', i, net}
+    hover: null, lines: false, labels: true, vias: true, measure: null, // measure: {a:[x,y], b:[x,y]}
+    notes: { board: "", parts: {}, pins: {} }
+  };
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  let DPR = 1, W = 0, H = 0, C = {};
+
+  function readColors() {
+    const cs = getComputedStyle(document.body);
+    ["board", "outline", "part", "partfill", "th", "pin", "gnd", "nc", "rail", "nail", "sel", "net", "label", "pinlabel", "hover"].forEach(k => { C[k] = cs.getPropertyValue("--c-" + k).trim(); });
+  }
+
+  /* ================= net and part kinds ================= */
+  const isGnd = n => /^(GND|GROUND|VSS|AGND|DGND|PGND|SGND|CHASSIS_?GND|GND_.*|.*_GND|M?GND\d*)$/i.test(n);
+  const isNC = n => !n || /^(NC|N\/C|UNCONNECTED|NC_.*|.*_NC|NOCONNECT|N\.C\.)$/i.test(n) || /^NET\d+$/i.test(n) === false && /^\s*$/.test(n);
+  const isRail = n => /^(PP|VCC|VDD|VIN|VBAT|VBUS|VCORE|VREG|AVDD|DVDD|\+?\d+V\d*|\+)/i.test(n) || /(_S0|_S3|_S4|_S5|_G3H|_AON|_SUS|_ALW|_RUN|_DSW)$/i.test(n) && /V/i.test(n) || /^\+/.test(n) || /\d+V\d*/.test(n) && !/_EN$|_PG$|_PGOOD$/i.test(n);
+  function netKind(n) { if (isNC(n)) return "nc"; if (isGnd(n)) return "gnd"; if (isRail(n)) return "rail"; return "sig"; }
+  function partKind(name) {
+    const n = String(name).toUpperCase().replace(/^P(?=[A-Z])(?!(AD|AT|OW))/, "");
+    if (/^(U|IC)\d/.test(n)) return "ic"; if (/^R(N|A)?\d/.test(n)) return "res"; if (/^C(A)?\d/.test(n)) return "cap";
+    if (/^(L|FL)\d/.test(n)) return "ind"; if (/^Q\d/.test(n)) return "fet"; if (/^(D|LED|ZD)\d/.test(n)) return "dio";
+    if (/^(J|CN|CON|P|JP)\d/.test(n)) return "con"; if (/^F\d/.test(n)) return "fuse"; if (/^(Y|X|XTAL)\d/.test(n)) return "xtal";
+    if (/^(FB|BD)\d/.test(n)) return "fb"; if (/^(SW|S)\d/.test(n)) return "sw"; if (/^(TP|T)\d/.test(n)) return "tp";
+    return "oth";
+  }
+
+  /* ================= geometry: board -> screen per pass ================= */
+  // matrix [a,b,c,d,e,f] like canvas: x' = a*x + c*y + e, y' = b*x + d*y + f
+  const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  const inv = m => { const d = m[0] * m[3] - m[1] * m[2]; return [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d]; };
+  const ap = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  function passes() {
+    const v = S.view, b = S.board; if (!b) return [];
+    const bw = b.bb[2] - b.bb[0], bh = b.bb[3] - b.bb[1];
+    const rw = v.rot % 2 ? bh : bw, gap = Math.max(bw, bh) * 0.06;
+    const mk = (side, off) => {
+      const cx = (b.bb[0] + b.bb[2]) / 2, cy = (b.bb[1] + b.bb[3]) / 2;
+      const mir = (side === "B") !== v.mirror;
+      let m = [1, 0, 0, 1, -cx, -cy];
+      if (mir) m = mul([-1, 0, 0, 1, 0, 0], m);
+      const a = v.rot * Math.PI / 2, co = Math.round(Math.cos(a)), si = Math.round(Math.sin(a));
+      m = mul([co, si, -si, co, 0, 0], m);
+      m = mul([1, 0, 0, 1, off, 0], m);
+      m = mul([v.scale, 0, 0, -v.scale, v.tx, v.ty], m);
+      return { side: side, m: m, im: inv(m) };
+    };
+    if (v.side === "both") return [mk("T", -(rw / 2 + gap / 2)), mk("B", rw / 2 + gap / 2)];
+    return [mk(v.side, 0)];
+  }
+  function worldSize() {
+    const b = S.board, v = S.view, bw = b.bb[2] - b.bb[0], bh = b.bb[3] - b.bb[1];
+    let w = v.rot % 2 ? bh : bw, h = v.rot % 2 ? bw : bh;
+    if (v.side === "both") w = w * 2 + Math.max(bw, bh) * 0.06;
+    return [w, h];
+  }
+  function fit() {
+    if (!S.board) return;
+    const [w, h] = worldSize(), pad = 24;
+    S.view.scale = Math.min((W - pad * 2) / w, (H - pad * 2) / h) || 1;
+    S.view.tx = W / 2; S.view.ty = H / 2; draw();
+  }
+  function zoomAt(f, sx, sy) {
+    const v = S.view, ns = Math.max(1e-4, Math.min(v.scale * f, 200));
+    f = ns / v.scale; v.tx = sx - (sx - v.tx) * f; v.ty = sy - (sy - v.ty) * f; v.scale = ns; draw();
+  }
+  // zoom so that a board rectangle (on the side of the item) fills the screen
+  function zoomToBox(x0, y0, x1, y1, side) {
+    const v = S.view;
+    if (side && side !== "O" && v.side !== "both" && v.side !== side) { v.side = side; syncSideButtons(); }
+    const ps = passes(); const p = ps.find(q => q.side === side) || ps[0];
+    const w = Math.max(x1 - x0, 60), h = Math.max(y1 - y0, 60);
+    const target = Math.min(W / (w * 3), H / (h * 3), 6);
+    // the board centre of the box, in screen space, before the zoom change
+    const c = ap(p.m, (x0 + x1) / 2, (y0 + y1) / 2);
+    const f = target / v.scale; v.tx = c[0] - (c[0] - v.tx) * f; v.ty = c[1] - (c[1] - v.ty) * f; v.scale = target;
+    const c2 = ap(passes().find(q => q.side === p.side).m, (x0 + x1) / 2, (y0 + y1) / 2);
+    v.tx += W / 2 - c2[0]; v.ty += H / 2 - c2[1]; draw();
+  }
+  const visibleOn = (s, side) => s === "O" || s === side || !s;
+
+  /* ================= spatial grid for hit tests ================= */
+  let GRID = null;
+  function buildGrid() {
+    const b = S.board, cell = Math.max(40, Math.min(400, Math.sqrt((b.bb[2] - b.bb[0]) * (b.bb[3] - b.bb[1]) / Math.max(1, b.pins.length)) * 2));
+    const g = new Map(); const key = (x, y) => (Math.floor(x / cell)) + "," + (Math.floor(y / cell));
+    b.pins.forEach((p, i) => { const k = key(p.x, p.y); let a = g.get(k); if (!a) g.set(k, a = []); a.push(i); });
+    GRID = { cell: cell, g: g, key: key };
+  }
+  function pinsNear(x, y, r) {
+    const out = [], c = GRID.cell, x0 = Math.floor((x - r) / c), x1 = Math.floor((x + r) / c), y0 = Math.floor((y - r) / c), y1 = Math.floor((y + r) / c);
+    for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) { const a = GRID.g.get(i + "," + j); if (a) for (const k of a) out.push(k); }
+    return out;
+  }
+  // what is under screen point (sx,sy)?
+  function hit(sx, sy) {
+    const b = S.board; if (!b) return null;
+    for (const p of passes()) {
+      const [x, y] = ap(p.im, sx, sy);
+      const tol = 6 / S.view.scale;
+      let best = null, bd = Infinity;
+      for (const i of pinsNear(x, y, 40 + tol)) {
+        const q = b.pins[i]; if (!visibleOn(q.side, p.side)) continue;
+        const d = Math.hypot(q.x - x, q.y - y); if (d <= q.r + tol && d < bd) { bd = d; best = i; }
+      }
+      if (best != null) return { kind: "pin", i: best, side: p.side, x: x, y: y };
+      for (let i = 0; i < b.nails.length; i++) { const n = b.nails[i]; if (!visibleOn(n.side, p.side) || (n.via && !S.vias)) continue; if (Math.hypot(n.x - x, n.y - y) <= n.r + tol) return { kind: "nail", i: i, side: p.side, x: x, y: y }; }
+      let bp = null, ba = Infinity;
+      b.parts.forEach((q, i) => {
+        if (!visibleOn(q.side, p.side) || !q.poly) return;
+        if (x < q.bb[0] || x > q.bb[2] || y < q.bb[1] || y > q.bb[3]) return;
+        if (!inPoly(q.poly, x, y)) return;
+        const a = (q.bb[2] - q.bb[0]) * (q.bb[3] - q.bb[1]); if (a < ba) { ba = a; bp = i; }
+      });
+      if (bp != null) return { kind: "part", i: bp, side: p.side, x: x, y: y };
+      if (x >= b.bb[0] && x <= b.bb[2] && y >= b.bb[1] && y <= b.bb[3]) return { kind: "board", side: p.side, x: x, y: y };
+    }
+    return null;
+  }
+  function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], d = P[j]; if (((a[1] > y) !== (d[1] > y)) && (x < (d[0] - a[0]) * (y - a[1]) / (d[1] - a[1]) + a[0])) c = !c; } return c; }
+
+  /* ================= drawing ================= */
+  let raf = 0;
+  function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
+  function resize() {
+    const r = $("stage").getBoundingClientRect(); DPR = window.devicePixelRatio || 1;
+    const ow = W, oh = H; W = Math.max(50, r.width); H = Math.max(50, r.height);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    if (S.board && ow) { S.view.tx += (W - ow) / 2; S.view.ty += (H - oh) / 2; }
+    draw();
+  }
+  function selNet() { const s = S.sel; if (!s) return null; return s.net || null; }
+  function setTrace(on) {
+    const net = selNet(), b = S.board;
+    if (!on || !net || !b || isGnd(net) || isNC(net)) S.trace = null;
+    else {
+      const list = BVFormats.traceSignal(b, net, { stop: n => isRail(n), skip: n => isGnd(n) || isNC(n) });
+      S.trace = { root: net, list: list, nets: new Set(list.map(x => x.net)), parts: new Set(list.filter(x => x.via >= 0).map(x => x.via)) };
+    }
+    draw(); renderInfo();
+  }
+  function paint() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = C.board; ctx.fillRect(0, 0, W, H);
+    const b = S.board; if (!b) return;
+    const net = selNet(), netSet = net && b.nets.get(net), tr = S.trace && S.trace.root === net ? S.trace : null;
+    const selPart = S.sel && S.sel.kind === "part" ? S.sel.i : S.sel && S.sel.kind === "pin" ? b.pins[S.sel.i].part : -1;
+    const sc = S.view.scale, labels = [];
+    for (const p of passes()) {
+      const m = p.m, im = p.im;
+      // visible board rectangle for culling
+      const cs = [ap(im, 0, 0), ap(im, W, 0), ap(im, 0, H), ap(im, W, H)];
+      const vx0 = Math.min(...cs.map(c => c[0])), vx1 = Math.max(...cs.map(c => c[0])), vy0 = Math.min(...cs.map(c => c[1])), vy1 = Math.max(...cs.map(c => c[1]));
+      ctx.setTransform(m[0] * DPR, m[1] * DPR, m[2] * DPR, m[3] * DPR, m[4] * DPR, m[5] * DPR);
+      const px = 1 / sc; // one screen pixel in board units
+      // outline
+      ctx.lineWidth = 2 * px; ctx.strokeStyle = C.outline; ctx.beginPath();
+      b.loops.forEach(L => { L.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); });
+      ctx.stroke();
+      // parts
+      const pOut = new Path2D(), pTh = new Path2D();
+      b.parts.forEach((q, i) => {
+        if (!q.poly || !visibleOn(q.side, p.side)) return;
+        if (q.bb[2] < vx0 || q.bb[0] > vx1 || q.bb[3] < vy0 || q.bb[1] > vy1) return;
+        const path = q.side === "O" ? pTh : pOut;
+        q.poly.forEach((c, k) => k ? path.lineTo(c[0], c[1]) : path.moveTo(c[0], c[1])); path.closePath();
+        if (S.labels) { const wpx = (q.bb[2] - q.bb[0]) * sc, hpx = (q.bb[3] - q.bb[1]) * sc; if (Math.max(wpx, hpx) > 26 && Math.min(wpx, hpx) > 9) labels.push({ m: m, x: q.cx, y: q.cy, s: q.name, w: wpx, h: hpx, kind: "part" }); }
+      });
+      ctx.fillStyle = C.partfill; ctx.fill(pOut); ctx.fill(pTh);
+      ctx.lineWidth = 1 * px; ctx.strokeStyle = C.part; ctx.stroke(pOut); ctx.strokeStyle = C.th; ctx.stroke(pTh);
+      if (selPart >= 0 && b.parts[selPart].poly && visibleOn(b.parts[selPart].side, p.side)) {
+        const q = b.parts[selPart], path = new Path2D(); q.poly.forEach((c, k) => k ? path.lineTo(c[0], c[1]) : path.moveTo(c[0], c[1])); path.closePath();
+        ctx.fillStyle = hexA(C.sel, .18); ctx.fill(path); ctx.lineWidth = 2.5 * px; ctx.strokeStyle = C.sel; ctx.stroke(path);
+      }
+      // pins, batched by colour
+      const groups = { pin: new Path2D(), gnd: new Path2D(), nc: new Path2D(), rail: new Path2D() };
+      const tiny = [];
+      const hiP = new Path2D(), hiT = new Path2D();
+      for (let i = 0; i < b.pins.length; i++) {
+        const q = b.pins[i]; if (!visibleOn(q.side, p.side)) continue;
+        if (q.x + q.r < vx0 || q.x - q.r > vx1 || q.y + q.r < vy0 || q.y - q.r > vy1) continue;
+        const k = q.k || (q.k = netKind(q.net)), g = groups[k === "sig" ? "pin" : k];
+        const rp = q.r * sc;
+        if (tr && q.net !== net && tr.nets.has(q.net)) { hiT.moveTo(q.x + q.r * 1.15, q.y); hiT.arc(q.x, q.y, q.r * 1.15, 0, 6.2832); continue; }
+        if (netSet && q.net === net) { hiP.moveTo(q.x + q.r * 1.15, q.y); hiP.arc(q.x, q.y, q.r * 1.15, 0, 6.2832); continue; }
+        if (rp < 1.2) { tiny.push(q); continue; }
+        g.moveTo(q.x + q.r, q.y); g.arc(q.x, q.y, q.r, 0, 6.2832);
+        if (S.labels && rp > 9) labels.push({ m: m, x: q.x, y: q.y, s: q.num, s2: rp > 15 ? q.net : "", r: rp, kind: "pin" });
+      }
+      ctx.fillStyle = C.gnd; ctx.fill(groups.gnd); ctx.fillStyle = C.nc; ctx.fill(groups.nc);
+      ctx.fillStyle = C.rail; ctx.fill(groups.rail); ctx.fillStyle = C.pin; ctx.fill(groups.pin);
+      if (tiny.length) { ctx.fillStyle = C.pin; const s = 1.2 * px; tiny.forEach(q => ctx.fillRect(q.x - s / 2, q.y - s / 2, s, s)); }
+      // nails / test points (diamonds)
+      const nl = new Path2D();
+      const vl = new Path2D();
+      b.nails.forEach(n => { if (!visibleOn(n.side, p.side)) return; if (n.x < vx0 || n.x > vx1 || n.y < vy0 || n.y > vy1) return;
+        if (n.via) { if (sc * 6 > 1) { vl.moveTo(n.x + 6, n.y); vl.arc(n.x, n.y, 6, 0, 6.2832); } return; }
+        const r = Math.max(n.r, 3 * px); nl.moveTo(n.x, n.y + r); nl.lineTo(n.x + r, n.y); nl.lineTo(n.x, n.y - r); nl.lineTo(n.x - r, n.y); nl.closePath(); });
+      ctx.lineWidth = 1.5 * px; ctx.strokeStyle = C.nail; ctx.stroke(nl);
+      if (S.vias) { ctx.lineWidth = 1 * px; ctx.strokeStyle = C.gnd; ctx.stroke(vl); }
+      // selected net: lines and pins
+      if (netSet) {
+        if (S.lines) {
+          const pts = netSet.pins.map(i => b.pins[i]).filter(q => visibleOn(q.side, p.side)).concat(netSet.nails.map(i => b.nails[i]).filter(q => visibleOn(q.side, p.side)));
+          if (pts.length > 1 && pts.length < 4000) {
+            const o = S.sel.kind === "pin" ? b.pins[S.sel.i] : pts[0];
+            ctx.beginPath(); pts.forEach(q => { if (q !== o) { ctx.moveTo(o.x, o.y); ctx.lineTo(q.x, q.y); } });
+            ctx.lineWidth = 1 * px; ctx.strokeStyle = hexA(C.net, .55); ctx.stroke();
+          }
+        }
+        if (tr) {
+          ctx.fillStyle = hexA(C.net, .55); ctx.fill(hiT); ctx.lineWidth = 1.5 * px; ctx.strokeStyle = C.net; ctx.stroke(hiT);
+          const bp = new Path2D(); tr.parts.forEach(i => { const q = b.parts[i]; if (!q.poly || !visibleOn(q.side, p.side)) return; q.poly.forEach((c, k) => k ? bp.lineTo(c[0], c[1]) : bp.moveTo(c[0], c[1])); bp.closePath(); });
+          ctx.setLineDash([5 * px, 3 * px]); ctx.lineWidth = 2 * px; ctx.strokeStyle = C.net; ctx.stroke(bp); ctx.setLineDash([]);
+        }
+        ctx.fillStyle = C.net; ctx.fill(hiP);
+        ctx.lineWidth = 1.5 * px; ctx.strokeStyle = C.board; ctx.stroke(hiP);
+        const nn = new Path2D(); netSet.nails.forEach(i => { const n = b.nails[i]; if (!visibleOn(n.side, p.side)) return; nn.moveTo(n.x + n.r * 1.3, n.y); nn.arc(n.x, n.y, n.r * 1.3, 0, 6.2832); });
+        ctx.fillStyle = C.net; ctx.fill(nn);
+      }
+      // selected pin ring
+      if (S.sel && S.sel.kind === "pin") { const q = b.pins[S.sel.i]; if (visibleOn(q.side, p.side)) { ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 1.15 + 3 * px, 0, 6.2832); ctx.lineWidth = 2.5 * px; ctx.strokeStyle = C.sel; ctx.stroke(); } }
+      if (S.sel && S.sel.kind === "nail") { const q = b.nails[S.sel.i]; if (visibleOn(q.side, p.side)) { ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 1.6 + 3 * px, 0, 6.2832); ctx.lineWidth = 2.5 * px; ctx.strokeStyle = C.sel; ctx.stroke(); } }
+      // hover ring
+      if (S.hover && S.hover.kind === "pin" && S.hover.side === p.side) { const q = b.pins[S.hover.i]; ctx.beginPath(); ctx.arc(q.x, q.y, q.r + 2 * px, 0, 6.2832); ctx.lineWidth = 1.5 * px; ctx.strokeStyle = C.hover; ctx.stroke(); }
+      // measure
+      if (S.measure && S.measure.a) {
+        const a = S.measure.a, e = S.measure.b || S.measure.cur;
+        if (e) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(e[0], e[1]); ctx.setLineDash([6 * px, 4 * px]); ctx.lineWidth = 2 * px; ctx.strokeStyle = C.sel; ctx.stroke(); ctx.setLineDash([]); }
+        [a, e].forEach(q => { if (q) { ctx.beginPath(); ctx.arc(q[0], q[1], 4 * px, 0, 6.2832); ctx.fillStyle = C.sel; ctx.fill(); } });
+      }
+    }
+    // labels in screen space (text never mirrored)
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const fam = "ui-monospace,Menlo,Consolas,monospace";
+    labels.forEach(l => {
+      const [x, y] = ap(l.m, l.x, l.y);
+      if (x < -50 || x > W + 50 || y < -20 || y > H + 20) return;
+      if (l.kind === "part") {
+        const fs = Math.max(9, Math.min(15, Math.min(l.h * 0.5, l.w / Math.max(3, l.s.length) * 1.5)));
+        ctx.font = "600 " + fs + "px " + fam; ctx.fillStyle = C.label; ctx.fillText(l.s, x, y);
+      } else {
+        const fs = Math.max(8, Math.min(13, l.r * 0.75)); ctx.font = "700 " + fs + "px " + fam; ctx.fillStyle = C.pinlabel;
+        ctx.fillText(String(l.s).slice(0, 4), x, l.s2 ? y - fs * 0.35 : y);
+        if (l.s2) { ctx.font = "500 " + Math.max(7, fs * 0.62) + "px " + fam; ctx.fillText(l.s2.length > 14 ? l.s2.slice(0, 13) + "…" : l.s2, x, y + fs * 0.55); }
+      }
+    });
+    // side labels in both-sides mode
+    if (S.view.side === "both") {
+      ctx.font = "700 12px sans-serif"; ctx.fillStyle = C.label;
+      passes().forEach(p => { const b0 = S.board.bb, c = ap(p.m, (b0[0] + b0[2]) / 2, b0[3]); const c2 = ap(p.m, (b0[0] + b0[2]) / 2, b0[1]); ctx.fillText(p.side === "T" ? t("top").toUpperCase() : t("bottom").toUpperCase(), c[0], Math.min(c[1], c2[1]) - 12); });
+    }
+  }
+  function hexA(c, a) { // css colour + alpha
+    if (/^#([0-9a-f]{6})$/i.test(c)) { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+    return c;
+  }
+
+  /* ================= loading ================= */
+  function readFile(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(new Uint8Array(r.result)); r.onerror = () => rej(r.error); r.readAsArrayBuffer(f); }); }
+  async function openFiles(list) {
+    const files = Array.from(list || []); if (!files.length) return;
+    const pdf = files.find(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+    const boards = files.filter(f => f !== pdf);
+    if (pdf) openPdf(pdf);
+    if (!boards.length) return;
+    try { if (window.PWLimits) PWLimits.checkBytes("board", boards.reduce((n, f) => n + f.size, 0), LANG); } catch (e) { showError(e); return; }
+    $("err").innerHTML = `<div class="dim" style="margin-top:12px">${esc(t("loading"))}</div>`;
+    try {
+      const data = await Promise.all(boards.map(async f => ({ name: f.name, data: await readFile(f) })));
+      await loadBoard(data);
+    } catch (e) { console.error(e); showError(e); }
+  }
+  async function loadBoard(data) {
+    let b;
+    try { b = BVFormats.load(data, { fzKey: BVFormats.parseFzKey(LS.get("bv_fzkey", "")) }); }
+    catch (e) { showError(e, data[0], data); return; }
+    S.board = b; S.files = data; S.sel = null; S.hover = null; S.measure = null;
+    b.fileName = b.fileName || data.map(d => d.name).join(", ");
+    S.hash = await fileHash(data);
+    S.notes = LS.get("bv_notes:" + S.hash, { board: "", parts: {}, pins: {} });
+    const vs = LS.get("bv_view:" + S.hash, null);
+    S.view.rot = vs ? vs.rot | 0 : 0; S.view.mirror = vs ? !!vs.mirror : false; S.view.side = vs && vs.side ? vs.side : "T";
+    // a board with every part on the bottom: start on the bottom
+    if (!vs && b.parts.length && !b.parts.some(p => p.side !== "B")) S.view.side = "B";
+    buildGrid(); $("drop").style.display = "none"; $("err").innerHTML = "";
+    syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat();
+    document.title = b.fileName + " · Shubietah Boardview";
+    cv.focus();
+    applyHint();
+  }
+  /* ================= deep-link hint: #find=NET or #part=REF ================= */
+  // A link such as /boardview#find=PP1V1 (from /troubleshoot) only says what to look for once the
+  // user's own board is open. Nothing is loaded or sent because of it.
+  function readHint() {
+    const h = new Map(); // not URLSearchParams: "+" in rail names (+3V3) must stay "+"
+    for (const kv of String(location.hash || "").replace(/^#/, "").split("&")) { const i = kv.indexOf("="); if (i > 0) { try { h.set(kv.slice(0, i), decodeURIComponent(kv.slice(i + 1))); } catch (e) {} } }
+    const v = (h.get("find") || h.get("part") || "").trim().slice(0, 64);
+    return /^[\w+\-./#()\[\]:]+$/.test(v) ? v : "";
+  }
+  function applyHint() {
+    const v = readHint(); if (!v) return;
+    if (!S.board) { $("q").value = v; return; }
+    const f = findName(v);
+    if (f) { if (f.kind === "pin") select(f, { zoom: true }); else pick(f); }
+    else { $("q").value = v; toast(t("notFound") + ": " + v); }
+  }
+  window.addEventListener("hashchange", applyHint);
+  async function fileHash(data) {
+    try {
+      const all = new Uint8Array(data.reduce((n, d) => n + d.data.length, 0)); let o = 0; data.forEach(d => { all.set(d.data, o); o += d.data.length; });
+      const h = await crypto.subtle.digest("SHA-256", all);
+      return Array.from(new Uint8Array(h)).slice(0, 12).map(x => x.toString(16).padStart(2, "0")).join("");
+    } catch (e) { return data.map(d => d.name + d.data.length).join("|"); }
+  }
+  function showError(e, file, data) {
+    $("drop").style.display = ""; S.board = null; draw(); updateStat();
+    const rep = file ? BVFormats.report(file) : null;
+    $("err").innerHTML = `<div class="err"><b>${esc(t("unsupported"))}</b><div>${esc(e.message || e)}</div>` +
+      (e.needKey ? `<form id="fzForm" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><textarea name="k" rows="3" placeholder="0x........ 0x........ … (44 numbers)" style="flex:1;min-width:200px;font-family:ui-monospace,monospace;font-size:11px"></textarea><button type="submit">${esc(t("useKey"))}</button></form>` : "") +
+      (rep ? `<details><summary style="cursor:pointer;margin-top:6px">${esc(t("details"))}</summary><pre>${esc(`file: ${rep.name}\nsize: ${rep.size} bytes\nbinary: ${rep.binary ? "yes" : "no"}\nfirst bytes: ${rep.head}`)}</pre></details>` : "") + `</div>`;
+    const f = $("fzForm");
+    if (f) f.onsubmit = ev => { ev.preventDefault(); const k = BVFormats.parseFzKey(f.k.value);
+      if (!k) { f.k.style.outline = "2px solid var(--fail)"; toast(t("badKey")); return; }
+      LS.set("bv_fzkey", f.k.value.trim()); loadBoard(data); };
+  }
+  function syncSideButtons() {
+    $("vT").classList.toggle("on", S.view.side === "T"); $("vB").classList.toggle("on", S.view.side === "B"); $("vBoth").classList.toggle("on", S.view.side === "both");
+    $("bMir").classList.toggle("on", S.view.mirror);
+    const st = $("sidetag"); st.style.display = S.board && S.view.side !== "both" ? "block" : "none";
+    st.textContent = (S.view.side === "T" ? t("top") : t("bottom")).toUpperCase() + (S.view.side === "B" !== S.view.mirror ? " · " + t("mirror").toUpperCase() : "");
+    if (S.hash) LS.set("bv_view:" + S.hash, { rot: S.view.rot, mirror: S.view.mirror, side: S.view.side });
+  }
+  function updateStat() {
+    const b = S.board; $("stat").textContent = b ? `${b.format} · ${b.parts.length.toLocaleString()} ${t("parts")} · ${b.pins.length.toLocaleString()} ${t("pins")} · ${b.nets.size.toLocaleString()} ${t("nets")}` + (() => { const v = b.nails.filter(n => n.via).length, tp = b.nails.length - v; return (tp ? ` · ${tp} ${t("nails")}` : "") + (v ? ` · ${v} vias` : ""); })() : "";
+    $("nParts").textContent = b ? b.parts.length : 0; $("nNets").textContent = b ? b.nets.size : 0;
+  }
+
+  /* ================= selection ================= */
+  function select(s, opts) {
+    opts = opts || {};
+    const b = S.board; if (!b) return;
+    if (s && s.kind === "pin") s.net = b.pins[s.i].net;
+    if (s && s.kind === "nail") s.net = b.nails[s.i].net;
+    if (s && s.kind === "part") s.net = null;
+    if (s && s.kind === "pin" && (!s.net || isNC(s.net))) s.net = null;
+    S.sel = s; if (S.trace && (!s || s.net !== S.trace.root) && !(opts.keepTrace && s && S.trace.nets.has(s.net))) S.trace = null;
+    draw(); renderInfo();
+    if (opts.tab !== false) showTab("info");
+    if (s && opts.zoom) zoomToSel();
+    if (s && PDF.doc && opts.pdf !== false) { const q = s.kind === "part" ? b.parts[s.i].name : s.kind === "pin" && opts.pdfPart ? b.parts[b.pins[s.i].part].name : s.net; if (q) pdfSearch(q, { jump: PDF.visible() }); }
+  }
+  function zoomToSel() {
+    const b = S.board, s = S.sel; if (!s) return;
+    if (s.kind === "part") { const p = b.parts[s.i]; zoomToBox(p.bb[0], p.bb[1], p.bb[2], p.bb[3], p.side); }
+    else if (s.kind === "pin") { const p = b.pins[s.i]; zoomToBox(p.x - p.r * 6, p.y - p.r * 6, p.x + p.r * 6, p.y + p.r * 6, p.side); }
+    else if (s.kind === "net") zoomToNet(s.net);
+    else if (s.kind === "nail") { const n = b.nails[s.i]; zoomToBox(n.x - 80, n.y - 80, n.x + 80, n.y + 80, n.side); }
+  }
+  function zoomToNet(net) {
+    const b = S.board, a = b.nets.get(net); if (!a) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, sides = new Set();
+    a.pins.forEach(i => { const p = b.pins[i]; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); sides.add(p.side); });
+    a.nails.forEach(i => { const p = b.nails[i]; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); sides.add(p.side); });
+    if (sides.has("T") && sides.has("B") && S.view.side !== "both") { S.view.side = "both"; syncSideButtons(); fit(); return; }
+    const side = sides.has("T") ? "T" : sides.has("B") ? "B" : "O";
+    const w = x1 - x0, h = y1 - y0; zoomToBox(x0 + w / 3, y0 + h / 3, x1 - w / 3, y1 - h / 3, side);
+  }
+  function findName(q) {
+    const b = S.board; if (!b || !q) return null; q = q.trim(); const Q = q.toUpperCase();
+    const pi = b.parts.findIndex(p => p.name.toUpperCase() === Q); if (pi >= 0) return { kind: "part", i: pi };
+    for (const k of b.nets.keys()) if (k.toUpperCase() === Q) return { kind: "net", net: k };
+    // part.pin like U7000.12 or U7000-12
+    const m = /^(.+?)[.\-:](\w+)$/.exec(q); if (m) { const p = b.parts.findIndex(x => x.name.toUpperCase() === m[1].toUpperCase()); if (p >= 0) { const pin = b.parts[p].pins.find(i => String(b.pins[i].num).toUpperCase() === m[2].toUpperCase()); if (pin != null) return { kind: "pin", i: pin }; } }
+    return null;
+  }
+
+  /* ================= side panel: info ================= */
+  function kindChip(n) { const k = netKind(n); return `<span class="chip ${k === "rail" ? "rail" : ""}">${esc(t(k))}</span>`; }
+  const netLink = n => n ? `<a class="lnk mono" data-net="${esc(n)}">${esc(n)}</a>` : `<span class="dim">–</span>`;
+  const partLink = i => `<a class="lnk mono" data-part="${i}">${esc(S.board.parts[i].name)}</a>`;
+  function kbLinks(q, ic) {
+    return `<a class="btn" href="/#search/${enc(q)}" target="_blank" rel="noopener">${esc(t("cases"))} ↗</a>` + (ic ? ` <a class="btn" href="/#ic/${enc(q)}" target="_blank" rel="noopener">${esc(t("partsIcs"))} ↗</a>` : "");
+  }
+  function boardNumber(name) {
+    const m = /(820-\d{4,5}(?:-[A-Z0-9])?|LA-[A-Z0-9]{3,5}P|NM-[A-Z0-9]{3,5}|DA0[A-Z0-9]{5,9}|DAZ[A-Z0-9]{5,9}|\d{5}-\d|60NB[0-9A-Z]{4}|BA41-\d{5}[A-Z]?|MS-\d{4,5})/i.exec(name || "");
+    return m ? m[1].toUpperCase() : null;
+  }
+  function renderInfo() {
+    const el = $("pane-info"), b = S.board;
+    if (!b) { el.innerHTML = `<p class="dim">${esc(t("dropP"))}</p>`; return; }
+    const s = S.sel; let h = "";
+    const legend = `<div class="legend"><span><i style="background:${C.pin}"></i>${esc(t("legendPin"))}</span><span><i style="background:${C.gnd}"></i>${esc(t("legendGnd"))}</span><span><i style="background:${C.rail}"></i>${esc(t("legendRail"))}</span><span><i style="background:${C.nc}"></i>${esc(t("legendNc"))}</span><span><i style="background:${C.nail};border-radius:2px"></i>${esc(t("legendNail"))}</span><span><i style="background:${C.net}"></i>${esc(t("legendNet"))}</span></div>`;
+    if (!s) {
+      const top = b.parts.filter(p => p.side === "T").length, bot = b.parts.filter(p => p.side === "B").length, bn = boardNumber(b.fileName);
+      h += `<div class="h2 mono" style="word-break:break-all">${esc(b.fileName)}</div><div class="kv"><b>${esc(t("format"))}</b><span>${esc(b.format)}</span>
+        <b>${esc(t("tParts"))}</b><span>${b.parts.length.toLocaleString()} (${top} ${esc(t("topParts"))}, ${bot} ${esc(t("botParts"))})</span>
+        <b>${esc(t("pinsOf"))}</b><span>${b.pins.length.toLocaleString()}</span><b>${esc(t("tNets"))}</b><span>${b.nets.size.toLocaleString()}</span>` +
+        (b.nails.length ? `<b>${esc(t("nails"))}</b><span>${b.nails.length}</span>` : "") + `</div>`;
+      if (bn) h += `<div class="box"><h4>${esc(t("boardNo"))}: <span class="mono">${esc(bn)}</span></h4><div class="acts" style="margin:0"><a class="btn" href="/#bios/${enc(bn)}" target="_blank" rel="noopener">${esc(t("biosSch"))} ↗</a><a class="btn" href="/#search/${enc(bn)}" target="_blank" rel="noopener">${esc(t("casesBoard"))} ↗</a></div></div>`;
+      h += `<p class="dim">${esc(t("nothing"))}</p>${legend}`;
+      h += `<div class="box"><h4>${esc(t("notes"))}</h4><textarea data-note="board">${esc(S.notes.board || "")}</textarea><div class="dim" style="font-size:11px;margin-top:4px">${esc(t("notesHint"))}</div><div class="acts" style="margin-bottom:0"><button id="bExport">${esc(t("exportNotes"))}</button></div></div>`;
+    } else if (s.kind === "part" || s.kind === "pin") {
+      const pi = s.kind === "part" ? s.i : b.pins[s.i].part, p = pi >= 0 ? b.parts[pi] : null;
+      if (s.kind === "pin") {
+        const q = b.pins[s.i];
+        h += `<div class="h2"><span class="mono">${p ? esc(p.name) : "?"}.${esc(q.num)}</span>${q.net ? kindChip(q.net) : ""}</div>
+          <div class="kv"><b>${esc(t("net"))}</b><span>${netLink(q.net)}</span>${q.name && q.name !== q.num ? `<b>${esc(t("pin"))}</b><span class="mono">${esc(q.name)}</span>` : ""}
+          <b>${esc(t("side"))}</b><span>${esc(t("side" + (q.side || "O")))}</span></div>`;
+        const key = (p ? p.name : "?") + ":" + q.num;
+        h += `<div class="kv"><b>${esc(t("measured"))}</b><input data-pinnote="${esc(key)}" value="${esc(S.notes.pins[key] || "")}" placeholder="0.45 V diode / 3.3 V / 10 kΩ"></div>`;
+        if (q.net && b.nets.get(q.net)) h += netBlock(q.net, true);
+      }
+      if (p) h += partBlock(pi, s.kind === "pin" ? s.i : -1);
+    } else if (s.kind === "net") {
+      h += `<div class="h2 mono">${esc(s.net)} ${kindChip(s.net)}</div>` + netBlock(s.net, false);
+    } else if (s.kind === "nail") {
+      const n = b.nails[s.i];
+      h += `<div class="h2">${esc(t("tp"))} <span class="mono">${esc(n.probe)}</span></div><div class="kv"><b>${esc(t("net"))}</b><span>${netLink(n.net)}</span><b>${esc(t("side"))}</b><span>${esc(t("side" + n.side))}</span></div>`;
+      if (n.net && b.nets.get(n.net)) h += netBlock(n.net, true);
+    }
+    el.innerHTML = h;
+  }
+  function netBlock(net, small) {
+    const b = S.board, a = b.nets.get(net); if (!a) return "";
+    const by = new Map(); a.pins.forEach(i => { const p = b.pins[i]; const k = p.part; if (!by.has(k)) by.set(k, []); by.get(k).push(p.num); });
+    const list = Array.from(by.entries()).sort((x, y) => (b.parts[x[0]] ? b.parts[x[0]].name : "").localeCompare(b.parts[y[0]] ? b.parts[y[0]].name : "", undefined, { numeric: true }));
+    const lim = small ? 40 : 400;
+    let h = `<div class="box"><h4>${small ? esc(t("net")) + " " + netLink(net) + " · " : ""}${a.pins.length} ${esc(t("pins"))} · ${by.size} ${esc(t("parts"))}</h4>
+      <div class="acts" style="margin-top:0"><button data-act="zoomnet" data-v="${esc(net)}">${esc(t("zoomNet"))}</button>${!small && !isNC(net) && !isGnd(net) ? `<button data-act="trace" class="${S.trace && S.trace.root === net ? "on" : ""}">${esc(t(S.trace && S.trace.root === net ? "traceOff" : "trace"))}</button>` : ""}${PDF.doc ? `<button data-act="pdf" data-v="${esc(net)}">${esc(t("findPdf"))}</button>` : ""}${isNC(net) || isGnd(net) ? "" : kbLinks(net)}</div>
+      <div style="font-size:12px;line-height:1.9">${list.slice(0, lim).map(([pi, nums]) => (pi >= 0 ? partLink(pi) : "?") + `<span class="dim">.${esc(nums.slice(0, 6).join(","))}${nums.length > 6 ? "…" : ""}</span>`).join(" &nbsp; ")}${list.length > lim ? ` <span class="dim">+${list.length - lim}</span>` : ""}</div>`;
+    if (!small && S.trace && S.trace.root === net) {
+      const L = S.trace.list.slice(1);
+      h += `<div style="font-size:12px;margin-top:8px"><b>${esc(t("traceH"))}</b>` + (L.length ? `<div class="dim" style="font-size:11px;margin:2px 0 4px">${esc(t("traceHint"))}</div><div style="line-height:1.9">` +
+        L.map(x => `<div style="padding-inline-start:${(x.depth - 1) * 14}px"><span class="dim">${esc(x.from)} →</span> ${partLink(x.via)} <span class="dim">→</span> ${netLink(x.net)}${isRail(x.net) ? ` <span class="chip rail">${esc(t("rail"))}</span>` : ""}</div>`).join("") + `</div>` : `<div class="dim">${esc(t("traceNone"))}</div>`) + `</div>`;
+    }
+    if (a.nails.length) h += `<div style="font-size:12px;margin-top:6px"><b class="dim">${esc(t("testPts"))}:</b> ${a.nails.slice(0, 60).map(i => `<a class="lnk mono" data-nail="${i}">${b.nails[i].via ? "VIA" : "TP"}${esc(b.nails[i].probe)}</a>`).join(" ")}${a.nails.length > 60 ? ` <span class="dim">+${a.nails.length - 60}</span>` : ""}</div>`;
+    return h + `</div>`;
+  }
+  function partBlock(pi, selPin) {
+    const b = S.board, p = b.parts[pi], k = partKind(p.name);
+    const ic = k === "ic" || k === "fet" || k === "dio" || k === "oth";
+    let h = `<div class="box" style="background:none"><div class="h2"><span class="mono">${esc(p.name)}</span><span class="chip t">${esc(t(k))}</span><span class="chip">${esc(t("side" + p.side))}</span><span class="chip">${p.pins.length} ${esc(t("pinsShort"))}</span></div>
+      <div class="acts"><button data-act="zoompart" data-v="${pi}">${esc(t("zoomPart"))}</button>${PDF.doc ? `<button data-act="pdf" data-v="${esc(p.name)}">${esc(t("findPdf"))}</button>` : ""}${kbLinks(p.name, false)}</div>`;
+    if (p.device || p.pn) h += `<div class="kv"><b>${esc(t("device"))}</b><span class="mono" style="word-break:break-all">${esc([p.pn, p.device].filter(Boolean).join(" · "))}</span></div>`;
+    if (ic) h += `<div style="font-size:12px" class="dim">${esc(p.device ? t("markingHint2") : t("markingHint"))}</div><form class="acts" data-mark="1" style="margin-top:4px"><input name="m" value="${esc(p.device && !/\s/.test(p.device) ? p.device : "")}" placeholder="${esc(t("marking"))}: ISL95338, KB9012…" style="flex:1"><button type="submit">${esc(t("partsIcs"))} ↗</button></form>`;
+    h += `<textarea data-partnote="${esc(p.name)}" placeholder="${esc(t("notes"))}">${esc(S.notes.parts[p.name] || "")}</textarea>`;
+    const rows = p.pins.slice(0, 2000).map(i => { const q = b.pins[i], key = p.name + ":" + q.num;
+      return `<tr class="${i === selPin ? "sel" : ""}"><td><a class="lnk mono" data-pin="${i}">${esc(q.num)}</a></td><td>${netLink(q.net)}</td><td style="width:34%"><input data-pinnote="${esc(key)}" value="${esc(S.notes.pins[key] || "")}"></td></tr>`; }).join("");
+    h += `<table class="pins"><thead><tr><th>${esc(t("pin"))}</th><th>${esc(t("net"))}</th><th>${esc(t("measured"))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return h;
+  }
+
+  /* ================= side panel: lists ================= */
+  function renderLists() {
+    const b = S.board; if (!b) { $("lstParts").innerHTML = ""; $("lstNets").innerHTML = ""; return; }
+    const fp = $("fltParts").value.trim().toUpperCase(), fn = $("fltNets").value.trim().toUpperCase();
+    let P = b.parts.map((p, i) => i).filter(i => !fp || b.parts[i].name.toUpperCase().includes(fp));
+    P.sort((x, y) => b.parts[x].name.localeCompare(b.parts[y].name, undefined, { numeric: true }));
+    $("lstParts").innerHTML = P.slice(0, 600).map(i => { const p = b.parts[i]; return `<div data-part="${i}"><span class="mono">${esc(p.name)}</span><span class="dim">${esc(t(partKind(p.name)))} · ${p.pins.length} · ${esc(p.side)}</span></div>`; }).join("") + (P.length > 600 ? `<div class="dim">+${P.length - 600}</div>` : "");
+    let N = Array.from(b.nets.entries()).filter(([n]) => !fn || n.toUpperCase().includes(fn));
+    N.sort((x, y) => x[0].localeCompare(y[0], undefined, { numeric: true }));
+    $("lstNets").innerHTML = N.slice(0, 800).map(([n, a]) => `<div data-net="${esc(n)}"><span class="mono">${esc(n)}</span><span class="dim">${a.pins.length + a.nails.length}</span></div>`).join("") + (N.length > 800 ? `<div class="dim">+${N.length - 800}</div>` : "");
+  }
+  function showTab(name) {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("act", x.dataset.tab === name));
+    document.querySelectorAll(".pane").forEach(x => x.classList.toggle("act", x.id === "pane-" + name));
+    if (name === "pdf") PDF.layout();
+  }
+  // clicks inside the side panel
+  $("side").addEventListener("click", e => {
+    const a = e.target.closest("[data-part],[data-net],[data-pin],[data-nail],[data-act],[data-tab],#bExport");
+    if (!a) return;
+    if (a.dataset.tab) return showTab(a.dataset.tab);
+    if (a.id === "bExport") return exportNotes();
+    if (a.dataset.part != null) return select({ kind: "part", i: +a.dataset.part }, { zoom: true });
+    if (a.dataset.pin != null) return select({ kind: "pin", i: +a.dataset.pin }, { zoom: false });
+    if (a.dataset.nail != null) return select({ kind: "nail", i: +a.dataset.nail }, { zoom: true });
+    if (a.dataset.net != null) { select({ kind: "net", net: a.dataset.net }, { zoom: false }); return zoomToNet(a.dataset.net); }
+    const v = a.dataset.v;
+    if (a.dataset.act === "zoomnet") zoomToNet(v);
+    if (a.dataset.act === "trace") setTrace(!(S.trace && S.trace.root === selNet()));
+    if (a.dataset.act === "zoompart") zoomToSel();
+    if (a.dataset.act === "pdf") { showTab("pdf"); pdfSearch(v, { jump: true }); }
+  });
+  $("side").addEventListener("submit", e => {
+    const f = e.target.closest("form[data-mark]"); if (!f) return; e.preventDefault();
+    const v = f.m.value.trim(); if (v) window.open("/#ic/" + enc(v), "_blank", "noopener");
+  });
+  $("side").addEventListener("input", e => {
+    const x = e.target; let ch = false;
+    if (x.dataset.note === "board") { S.notes.board = x.value; ch = true; }
+    if (x.dataset.partnote) { S.notes.parts[x.dataset.partnote] = x.value; ch = true; }
+    if (x.dataset.pinnote) { S.notes.pins[x.dataset.pinnote] = x.value; ch = true; }
+    if (ch && S.hash) LS.set("bv_notes:" + S.hash, S.notes);
+  });
+  $("fltParts").addEventListener("input", renderLists); $("fltNets").addEventListener("input", renderLists);
+  function exportNotes() {
+    const blob = new Blob([JSON.stringify({ board: S.board.fileName, notes: S.notes }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (S.board.fileName || "board") + ".notes.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  /* ================= top search ================= */
+  let sugg = [], suggI = -1;
+  function suggest() {
+    const q = $("q").value.trim().toUpperCase(), b = S.board, box = $("sugg");
+    if (!b || !q) { box.style.display = "none"; sugg = []; return; }
+    const P = [], N = [];
+    b.parts.forEach((p, i) => { const u = p.name.toUpperCase(); if (u.includes(q)) P.push({ kind: "part", i: i, s: p.name, r: u === q ? 0 : u.startsWith(q) ? 1 : 2 }); });
+    for (const [n, a] of b.nets) { const u = n.toUpperCase(); if (u.includes(q)) N.push({ kind: "net", net: n, s: n, n: a.pins.length, r: u === q ? 0 : u.startsWith(q) ? 1 : 2 }); }
+    const srt = (x, y) => x.r - y.r || x.s.length - y.s.length || x.s.localeCompare(y.s, undefined, { numeric: true });
+    P.sort(srt); N.sort(srt);
+    sugg = P.slice(0, 8).concat(N.slice(0, 8)); sugg.sort((x, y) => x.r - y.r); suggI = sugg.length ? 0 : -1;
+    box.innerHTML = sugg.length ? sugg.map((x, k) => `<div data-k="${k}" class="${k === suggI ? "act" : ""}"><span class="mono">${esc(x.s)}</span><span class="k">${x.kind === "part" ? esc(t(partKind(x.s))) + " · " + b.parts[x.i].pins.length + " " + esc(t("pinsShort")) : esc(t("net")) + " · " + x.n}</span></div>`).join("") : `<div class="dim">${esc(t("notFound"))}</div>`;
+    box.style.display = "block";
+  }
+  function pick(x) {
+    $("sugg").style.display = "none"; if (!x) return;
+    if (x.kind === "part") select({ kind: "part", i: x.i }, { zoom: true });
+    else { select({ kind: "net", net: x.net }); zoomToNet(x.net); }
+    cv.focus();
+  }
+  $("q").addEventListener("input", suggest);
+  $("q").addEventListener("focus", suggest);
+  $("q").addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!sugg.length) return; suggI = (suggI + (e.key === "ArrowDown" ? 1 : -1) + sugg.length) % sugg.length; $("sugg").querySelectorAll("[data-k]").forEach((d, k) => d.classList.toggle("act", k === suggI)); }
+    else if (e.key === "Enter") { e.preventDefault(); const f = findName($("q").value); if (f) { pick(f.kind === "pin" ? null : f); if (f.kind === "pin") select(f, { zoom: true }); } else pick(sugg[suggI]); }
+    else if (e.key === "Escape") { $("sugg").style.display = "none"; cv.focus(); }
+  });
+  $("sugg").addEventListener("mousedown", e => { const d = e.target.closest("[data-k]"); if (d) { e.preventDefault(); pick(sugg[+d.dataset.k]); } });
+  document.addEventListener("click", e => { if (!e.target.closest(".sbox")) $("sugg").style.display = "none"; });
+
+  /* ================= pointer: pan, pinch, click ================= */
+  const ptrs = new Map(); let drag = null, pinch = null, moved = false;
+  cv.addEventListener("pointerdown", e => {
+    cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); moved = false;
+    if (ptrs.size === 1) drag = { x: e.offsetX, y: e.offsetY, tx: S.view.tx, ty: S.view.ty, btn: e.button };
+    if (ptrs.size === 2) { const [a, b] = Array.from(ptrs.values()); pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: S.view.scale, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, tx: S.view.tx, ty: S.view.ty }; drag = null; }
+  });
+  cv.addEventListener("pointermove", e => {
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (pinch && ptrs.size === 2) {
+      const [a, b] = Array.from(ptrs.values()), d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+      const f = d / pinch.d, ns = pinch.s * f;
+      S.view.scale = ns; S.view.tx = cx - (pinch.cx - pinch.tx) * f; S.view.ty = cy - (pinch.cy - pinch.ty) * f; moved = true; draw(); return;
+    }
+    if (drag && (Math.abs(e.offsetX - drag.x) + Math.abs(e.offsetY - drag.y) > 4 || moved)) {
+      moved = true; S.view.tx = drag.tx + e.offsetX - drag.x; S.view.ty = drag.ty + e.offsetY - drag.y; draw(); return;
+    }
+    if (!drag && e.pointerType === "mouse") hoverAt(e.offsetX, e.offsetY);
+  });
+  const endPtr = e => {
+    const wasDrag = drag, was = moved; ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    if (!ptrs.size) { drag = null; if (wasDrag && !was && e.type === "pointerup" && wasDrag.btn === 0) clickAt(e.offsetX, e.offsetY, false); }
+  };
+  cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+  cv.addEventListener("pointerleave", () => { S.hover = null; $("hud").style.display = "none"; draw(); });
+  cv.addEventListener("wheel", e => { e.preventDefault(); if (!S.board) return; const f = Math.pow(1.0018, -(e.deltaMode ? e.deltaY * 33 : e.deltaY)); zoomAt(f, e.offsetX, e.offsetY); }, { passive: false });
+  cv.addEventListener("dblclick", e => { if (S.board && !S.measure) zoomAt(2, e.offsetX, e.offsetY); });
+  cv.addEventListener("contextmenu", e => { e.preventDefault(); clickAt(e.offsetX, e.offsetY, true); });
+  let hovRaf = 0;
+  function hoverAt(x, y) {
+    if (hovRaf) return; hovRaf = requestAnimationFrame(() => {
+      hovRaf = 0; if (!S.board) return;
+      const h = hit(x, y), b = S.board, hud = $("hud");
+      if (S.measure && S.measure.a && !S.measure.b && h) { S.measure.cur = snap(h); hud.style.display = "block"; hud.textContent = measText(S.measure.a, S.measure.cur); draw(); return; }
+      const prev = S.hover; S.hover = h && h.kind === "pin" ? h : null;
+      if (h && h.kind === "pin") { const p = b.pins[h.i], pt = b.parts[p.part]; hud.style.display = "block"; hud.textContent = `${pt ? pt.name : "?"}.${p.num}  ·  ${p.net || "–"}`; }
+      else if (h && h.kind === "part") { const p = b.parts[h.i]; hud.style.display = "block"; hud.textContent = `${p.name}  ·  ${t(partKind(p.name))}  ·  ${p.pins.length} ${t("pinsShort")}`; }
+      else if (h && h.kind === "nail") { const n = b.nails[h.i]; hud.style.display = "block"; hud.textContent = `TP${n.probe}  ·  ${n.net}`; }
+      else hud.style.display = "none";
+      if ((prev && prev.i) !== (S.hover && S.hover.i)) draw();
+    });
+  }
+  function snap(h) { const b = S.board; if (h.kind === "pin") return [b.pins[h.i].x, b.pins[h.i].y]; if (h.kind === "nail") return [b.nails[h.i].x, b.nails[h.i].y]; return [h.x, h.y]; }
+  function measText(a, e) { const d = Math.hypot(e[0] - a[0], e[1] - a[1]); return `${(d * 0.0254).toFixed(2)} ${t("mm")}  ·  ${Math.round(d)} ${t("mils")}`; }
+  function clickAt(x, y, right) {
+    if (!S.board) return; const h = hit(x, y);
+    if (S.measure) {
+      if (!h) return; const pt = snap(h);
+      if (!S.measure.a || S.measure.b) S.measure = { a: pt }; else { S.measure.b = pt; $("hud").style.display = "block"; $("hud").textContent = measText(S.measure.a, pt); }
+      draw(); return;
+    }
+    if (!h || h.kind === "board") { select(null); return; }
+    select(h, { pdfPart: right });
+    if (right && PDF.doc) { const b = S.board; const q = h.kind === "part" ? b.parts[h.i].name : h.kind === "pin" ? (b.pins[h.i].net || b.parts[b.pins[h.i].part].name) : b.nails[h.i].net; showTab("pdf"); pdfSearch(q, { jump: true }); }
+  }
+
+  /* ================= toolbar, keys, drop ================= */
+  const setSide = s => { S.view.side = s; syncSideButtons(); fit(); };
+  $("vT").onclick = () => setSide("T"); $("vB").onclick = () => setSide("B"); $("vBoth").onclick = () => setSide("both");
+  const flip = () => setSide(S.view.side === "T" ? "B" : S.view.side === "B" ? "T" : "T");
+  $("bMir").onclick = () => { S.view.mirror = !S.view.mirror; syncSideButtons(); fit(); };
+  $("bRot").onclick = () => { S.view.rot = (S.view.rot + 1) % 4; syncSideButtons(); fit(); };
+  $("bFit").onclick = fit;
+  $("bZin").onclick = () => zoomAt(1.5, W / 2, H / 2); $("bZout").onclick = () => zoomAt(1 / 1.5, W / 2, H / 2);
+  $("bLines").onclick = () => { S.lines = !S.lines; $("bLines").classList.toggle("on", S.lines); draw(); };
+  $("bLbl").onclick = () => { S.labels = !S.labels; $("bLbl").classList.toggle("on", S.labels); draw(); };
+  $("bMeas").onclick = () => { S.measure = S.measure ? null : {}; $("bMeas").classList.toggle("on", !!S.measure); toast(S.measure ? t("measureHint") : ""); $("hud").style.display = "none"; draw(); };
+  $("bClr").onclick = () => { select(null); S.measure = null; $("bMeas").classList.remove("on"); $("hud").style.display = "none"; draw(); };
+  $("bOpen").onclick = $("bOpen2").onclick = () => $("fBoard").click();
+  $("bPdf").onclick = $("bPdf2").onclick = $("pOpen").onclick = () => $("fPdf").click();
+  $("fBoard").onchange = e => { openFiles(e.target.files); e.target.value = ""; };
+  $("fPdf").onchange = e => { if (e.target.files[0]) openPdf(e.target.files[0]); e.target.value = ""; };
+  $("bDemo").onclick = () => loadBoard([{ name: BVDemo.fileName, data: new TextEncoder().encode(BVDemo.brdText()) }]);
+  $("bLang").onclick = () => { LANG = LANG === "ar" ? "en" : "ar"; try { localStorage.setItem("kb_lang", LANG); } catch (e) { } applyLang(); syncSideButtons(); draw(); };
+  $("bTheme").onclick = () => { const l = document.body.classList.toggle("light"); try { localStorage.setItem("kbtheme", l ? "light" : "dark"); } catch (e) { } readColors(); renderInfo(); draw(); };
+  document.addEventListener("keydown", e => {
+    const tg = e.target, typing = tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA");
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $("q").focus(); $("q").select(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o") { e.preventDefault(); $("fBoard").click(); return; }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k === "/") { e.preventDefault(); $("q").focus(); return; }
+    if (!S.board) return;
+    if (k === " ") { e.preventDefault(); flip(); }
+    else if (k === "r" || k === "R") $("bRot").click();
+    else if (k === "x" || k === "X") $("bMir").click();
+    else if (k === "f" || k === "F") fit();
+    else if (k === "b" || k === "B") setSide("both");
+    else if (k === "n" || k === "N") $("bLines").click();
+    else if (k === "l" || k === "L") $("bLbl").click();
+    else if (k === "m" || k === "M") $("bMeas").click();
+    else if (k === "t" || k === "T") setTrace(!(S.trace && S.trace.root === selNet()));
+    else if (k === "+" || k === "=") zoomAt(1.4, W / 2, H / 2);
+    else if (k === "-" || k === "_") zoomAt(1 / 1.4, W / 2, H / 2);
+    else if (k === "Escape") $("bClr").click();
+    else if (k === "Tab") { e.preventDefault(); const pdfOn = $("pane-pdf").classList.contains("act"); showTab(pdfOn ? "info" : "pdf"); if (!pdfOn && S.sel && PDF.doc) { const b = S.board, s = S.sel; pdfSearch(s.kind === "part" ? b.parts[s.i].name : s.net || (s.kind === "pin" ? b.parts[b.pins[s.i].part].name : ""), { jump: true }); } }
+    else if (k.startsWith("Arrow")) { e.preventDefault(); const d = 60; if (k === "ArrowLeft") S.view.tx += d; if (k === "ArrowRight") S.view.tx -= d; if (k === "ArrowUp") S.view.ty += d; if (k === "ArrowDown") S.view.ty -= d; draw(); }
+  });
+  ["dragenter", "dragover"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("hot"); }));
+  ["dragleave", "drop"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("hot"); }));
+  document.addEventListener("drop", e => { if (e.dataTransfer && e.dataTransfer.files.length) openFiles(e.dataTransfer.files); });
+  let toastT = 0;
+  function toast(s) { const el = $("toast"); if (!s) { el.style.display = "none"; return; } el.textContent = s; el.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => { el.style.display = "none"; }, 2600); }
+  // splitter
+  (function () {
+    const sp = $("split"), side = $("side"); let x0 = 0, w0 = 0;
+    sp.addEventListener("pointerdown", e => { sp.setPointerCapture(e.pointerId); x0 = e.clientX; w0 = side.getBoundingClientRect().width; side.classList.remove("wide"); $("pWide").classList.remove("on"); });
+    sp.addEventListener("pointermove", e => { if (!sp.hasPointerCapture(e.pointerId)) return; const rtl = document.documentElement.dir === "rtl"; side.style.width = Math.max(260, w0 + (rtl ? 1 : -1) * (e.clientX - x0)) + "px"; resize(); PDF.layoutSoon(); });
+  })();
+  new ResizeObserver(() => { resize(); PDF.layoutSoon(); }).observe($("stage"));
+
+  /* ================= schematic PDF (pdf.js, loaded on first use) ================= */
+  const PDF = {
+    doc: null, pages: [], zoom: 1, hits: [], cur: -1, index: [], indexed: 0, q: "", rendering: new Set(),
+    visible() { return $("pane-pdf").classList.contains("act") && $("side").offsetWidth > 0; },
+    layoutSoon() { clearTimeout(this._lt); this._lt = setTimeout(() => this.layout(), 120); },
+    layout() {
+      if (!this.doc) return; const box = $("pages"), w = Math.max(100, box.clientWidth - 16);
+      this.pages.forEach(p => {
+        const s = (w / p.w) * this.zoom; const nw = Math.round(p.w * s), nh = Math.round(p.h * s);
+        if (p.cw !== nw) { p.el.style.width = nw + "px"; p.el.style.height = nh + "px"; p.cw = nw; p.scale = s; if (p.canvas) { p.canvas.remove(); p.canvas = null; p.drawnAt = 0; } }
+      });
+      this.observe();
+    },
+    observe() {
+      if (this.io) this.io.disconnect();
+      this.io = new IntersectionObserver(es => es.forEach(en => { const p = this.pages[+en.target.dataset.i]; p.vis = en.isIntersecting; if (en.isIntersecting) this.render(p); }), { root: $("pages"), rootMargin: "400px 0px" });
+      this.pages.forEach(p => this.io.observe(p.el));
+    },
+    async render(p) {
+      if (p.canvas && p.drawnAt === p.scale) return; if (this.rendering.has(p.i)) return; this.rendering.add(p.i);
+      try {
+        const page = await this.doc.getPage(p.i + 1), dpr = Math.min(window.devicePixelRatio || 1, 2), vp = page.getViewport({ scale: p.scale * dpr });
+        const c = document.createElement("canvas"); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+        await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+        if (p.canvas) p.canvas.remove(); p.el.insertBefore(c, p.el.firstChild); p.canvas = c; p.drawnAt = p.scale;
+        // keep memory low on big schematics: drop far pages
+        const shown = this.pages.filter(x => x.canvas); if (shown.length > 14) shown.filter(x => !x.vis && x !== p).slice(0, shown.length - 14).forEach(x => { x.canvas.remove(); x.canvas = null; x.drawnAt = 0; });
+      } catch (e) { console.warn(e); }
+      this.rendering.delete(p.i);
+    }
+  };
+  function loadPdfJs() {
+    // pdf.js 6 (ES module) is loaded by pcb-workbench/pw-pdf.js with safe options
+    if (!window.PWPdf) return Promise.reject(new Error(t("pdfFail")));
+    return PWPdf.load().catch(() => { throw new Error(t("pdfFail")); });
+  }
+  async function openPdf(file) {
+    showTab("pdf"); const box = $("pages"); box.innerHTML = `<div class="pdfempty">${esc(t("pdfLoading"))}</div>`;
+    try {
+      await loadPdfJs();
+      const data = await readFile(file);
+      if (window.PWLimits) PWLimits.checkBytes("pdf", data.length, LANG);
+      const doc = await (await PWPdf.open(data, { disableFontFace: false })).promise;
+      if (window.PWLimits) PWLimits.checkCount("pages", doc.numPages, LANG);
+      PDF.doc = doc; PDF.name = file.name; PDF.pages = []; PDF.index = []; PDF.indexed = 0; PDF.hits = []; PDF.cur = -1;
+      box.innerHTML = "";
+      for (let i = 0; i < doc.numPages; i++) {
+        const pg = await doc.getPage(i + 1), vp = pg.getViewport({ scale: 1 });
+        const el = document.createElement("div"); el.className = "pg"; el.dataset.i = i; el.innerHTML = `<span class="pno">${i + 1}</span>`;
+        box.appendChild(el); PDF.pages.push({ i: i, w: vp.width, h: vp.height, el: el, vp: vp });
+      }
+      $("nPdf").textContent = doc.numPages; PDF.layout(); indexPdf(); renderInfo();
+      if (S.sel) select(S.sel, { tab: false });
+    } catch (e) { console.error(e); box.innerHTML = `<div class="err">${esc(e.message || e)}</div>`; }
+  }
+  async function indexPdf() {
+    const doc = PDF.doc, my = doc;
+    for (let i = 0; i < doc.numPages; i++) {
+      if (PDF.doc !== my) return;
+      const pg = await doc.getPage(i + 1), tc = await pg.getTextContent(), vp = PDF.pages[i].vp;
+      let text = "", items = [];
+      tc.items.forEach(it => { if (!it.str) return; const tx = pdfjsLib.Util.transform(vp.transform, it.transform); items.push({ s: text.length, str: it.str, tx: tx, w: it.width }); text += it.str + " "; });
+      PDF.index[i] = { text: text, up: text.toUpperCase(), items: items }; PDF.indexed = i + 1;
+      if (i % 5 === 4 || i === doc.numPages - 1) { $("pCount").textContent = PDF.indexed < doc.numPages ? t("pdfIndex") + PDF.indexed + "/" + doc.numPages : ""; if (PDF.q) pdfSearch(PDF.q, { keep: true }); }
+    }
+    if (!PDF.index.some(x => x && x.items.length)) $("pCount").textContent = t("pdfNoText");
+  }
+  function itemRect(it, a, b) { // box (scale 1 page units) for chars a..b of a text item, rotation aware
+    const tx = it.tx, len = Math.max(1, it.str.length), fh = Math.hypot(tx[2], tx[3]) || 8;
+    const ux = tx[0], uy = tx[1], ul = Math.hypot(ux, uy) || 1, dx = ux / ul, dy = uy / ul, vx = tx[2] / fh, vy = tx[3] / fh;
+    const w = it.w, s0 = w * a / len, s1 = w * b / len, ox = tx[4], oy = tx[5];
+    const pts = [[ox + dx * s0, oy + dy * s0], [ox + dx * s1, oy + dy * s1], [ox + dx * s1 + vx * fh, oy + dy * s1 + vy * fh], [ox + dx * s0 + vx * fh, oy + dy * s0 + vy * fh]];
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+  function pdfSearch(q, o) {
+    o = o || {}; q = String(q || "").trim(); PDF.q = q; $("pq").value = q;
+    if (!PDF.doc || !q) { PDF.hits = []; showHits(); return; }
+    const Q = q.toUpperCase(), esq = Q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const word = new RegExp("(^|[^A-Z0-9_])(" + esq + ")(?![A-Z0-9_])", "g");
+    const hits = [];
+    const scan = (re) => PDF.index.forEach((ix, pi) => { if (!ix) return; re.lastIndex = 0; let m; while ((m = re.exec(ix.up))) { const st = m.index + m[1].length; hits.push({ p: pi, s: st, e: st + Q.length }); if (hits.length > 2000) return; if (m[0].length === 0) re.lastIndex++; } });
+    scan(word); if (!hits.length) scan(new RegExp("()" + esq, "g"));
+    const prev = o.keep && PDF.hits[PDF.cur]; PDF.hits = hits;
+    PDF.cur = hits.length ? (prev ? Math.max(0, hits.findIndex(h => h.p === prev.p && h.s === prev.s)) : 0) : -1;
+    showHits(); $("nPdf").textContent = hits.length ? hits.length : PDF.doc.numPages;
+    if (o.jump && hits.length) gotoHit(PDF.cur);
+  }
+  function showHits() {
+    const r = $("pdfres"), h = PDF.hits;
+    $("pCount").textContent = PDF.q ? (h.length ? `${PDF.cur + 1}/${h.length} ${t("hits")}` : t("noHits")) + (PDF.indexed < (PDF.doc ? PDF.doc.numPages : 0) ? " · " + t("pdfIndex") + PDF.indexed : "") : "";
+    r.style.display = h.length > 1 ? "block" : "none";
+    r.innerHTML = h.slice(0, 300).map((x, k) => { const ix = PDF.index[x.p], a = Math.max(0, x.s - 24), c = ix.text.slice(a, x.e + 24);
+      return `<div data-h="${k}" class="${k === PDF.cur ? "act" : ""}"><span class="dim">p.${x.p + 1}</span> ${esc(c.slice(0, x.s - a))}<b>${esc(c.slice(x.s - a, x.e - a))}</b>${esc(c.slice(x.e - a))}</div>`; }).join("");
+    drawHl();
+  }
+  function drawHl() {
+    document.querySelectorAll(".pg .hl").forEach(x => x.remove());
+    PDF.hits.forEach((h, k) => {
+      const ix = PDF.index[h.p], pg = PDF.pages[h.p]; if (!ix || !pg) return;
+      ix.items.forEach(it => {
+        const a = Math.max(h.s, it.s), b = Math.min(h.e, it.s + it.str.length); if (a >= b) return;
+        const r = itemRect(it, a - it.s, b - it.s), d = document.createElement("div"); d.className = "hl" + (k === PDF.cur ? " cur" : "");
+        d.style.left = (r[0] / pg.w * 100) + "%"; d.style.top = (r[1] / pg.h * 100) + "%"; d.style.width = Math.max(.4, (r[2] - r[0]) / pg.w * 100) + "%"; d.style.height = Math.max(.4, (r[3] - r[1]) / pg.h * 100) + "%";
+        if (k === PDF.cur) d.id = "hlcur"; pg.el.appendChild(d);
+      });
+    });
+  }
+  function gotoHit(k) {
+    if (!PDF.hits.length) return; PDF.cur = (k + PDF.hits.length) % PDF.hits.length; showHits();
+    const el = $("hlcur"), box = $("pages");
+    if (el) { const pg = el.parentElement; box.scrollTop = pg.offsetTop + el.offsetTop - box.clientHeight / 2; box.scrollLeft = Math.max(0, pg.offsetLeft + el.offsetLeft - box.clientWidth / 2); }
+    const r = $("pdfres").querySelector(".act"); if (r) r.scrollIntoView({ block: "nearest" });
+  }
+  $("pq").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (PDF.q === $("pq").value.trim() && PDF.hits.length) gotoHit(PDF.cur + (e.shiftKey ? -1 : 1)); else pdfSearch($("pq").value, { jump: true }); } });
+  $("pPrev").onclick = () => gotoHit(PDF.cur - 1); $("pNext").onclick = () => gotoHit(PDF.cur + 1);
+  $("pdfres").addEventListener("click", e => { const d = e.target.closest("[data-h]"); if (d) gotoHit(+d.dataset.h); });
+  $("pZin").onclick = () => { PDF.zoom = Math.min(8, PDF.zoom * 1.3); PDF.layout(); drawHl(); };
+  $("pZout").onclick = () => { PDF.zoom = Math.max(.3, PDF.zoom / 1.3); PDF.layout(); drawHl(); };
+  $("pFitW").onclick = () => { PDF.zoom = 1; PDF.layout(); };
+  $("pDark").onclick = () => { $("pDark").classList.toggle("on", document.body.classList.toggle("pdfdark")); };
+  $("pWide").onclick = () => { const w = $("side").classList.toggle("wide"); $("side").style.width = ""; $("pWide").classList.toggle("on", w); resize(); PDF.layoutSoon(); };
+  // click a word in the schematic -> show it on the board
+  $("pages").addEventListener("click", e => {
+    const pgEl = e.target.closest(".pg"); if (!pgEl || !S.board) return;
+    const i = +pgEl.dataset.i, pg = PDF.pages[i], ix = PDF.index[i]; if (!ix) return;
+    const rc = pgEl.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * pg.w, y = (e.clientY - rc.top) / rc.height * pg.h;
+    let best = null, bd = Infinity;
+    ix.items.forEach(it => { const r = itemRect(it, 0, it.str.length), pad = 2; if (x >= r[0] - pad && x <= r[2] + pad && y >= r[1] - pad && y <= r[3] + pad) { const a = (r[2] - r[0]) * (r[3] - r[1]); if (a < bd) { bd = a; best = it; } } });
+    if (!best) return;
+    // the word under the click, then the whole item
+    const r = itemRect(best, 0, best.str.length), horiz = Math.abs(best.tx[0]) >= Math.abs(best.tx[1]);
+    const frac = horiz ? (x - r[0]) / Math.max(1, r[2] - r[0]) : (best.tx[1] < 0 ? (r[3] - y) : (y - r[1])) / Math.max(1, r[3] - r[1]);
+    const ci = Math.max(0, Math.min(best.str.length - 1, Math.floor((best.tx[0] < 0 ? 1 - frac : frac) * best.str.length)));
+    const words = []; best.str.replace(/[A-Za-z0-9_+.\-\/#]+/g, (w, o) => { words.push({ w: w, a: o, b: o + w.length }); });
+    const under = words.find(w => ci >= w.a && ci < w.b);
+    const cands = (under ? [under.w] : []).concat(best.str.trim(), words.map(w => w.w));
+    for (const c of cands) { const f = findName(c.replace(/[.,;:]+$/, "")); if (f) { select(f, { zoom: true, pdf: false, tab: false }); toast(t("onBoard") + ": " + c); return; } }
+  });
+
+  /* ================= start ================= */
+  readColors(); applyLang(); resize();
+  window.BV = { setTrace, S: S, select: select, loadBoard: loadBoard, pdfSearch: pdfSearch, PDF: PDF, fit: fit };
+  if (/[?&]demo\b/.test(location.search)) $("bDemo").click();
+  applyHint();
+  window.BVApp = { state: S }; // for automated checks
+})();

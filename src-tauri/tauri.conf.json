@@ -1,0 +1,54 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Shubietah Board & Schematic",
+  "version": "0.3.0",
+  "identifier": "com.shubietah.boardschematic",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "node scripts/build-dist.js"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Shubietah Board & Schematic",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 360,
+        "minHeight": 480,
+        "url": "index.html"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "msi",
+      "nsis",
+      "deb",
+      "appimage"
+    ],
+    "category": "Utility",
+    "shortDescription": "Offline boardview and schematic reader for electronics repair",
+    "longDescription": "Free boardview viewer and schematic reader for electronics repair. Everything runs on your computer; files are never uploaded.",
+    "copyright": "Copyright 2026 Mohammad Shubietah, Apache-2.0",
+    "license": "Apache-2.0",
+    "publisher": "Mohammad Shubietah",
+    "homepage": "https://www.shubietah.com/",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "linux": {
+      "deb": {
+        "depends": []
+      }
+    }
+  }
+}

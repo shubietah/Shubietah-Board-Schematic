@@ -1,0 +1,41 @@
+# Builds the Windows and Linux apps and attaches them to a GitHub release.
+# Start it by pushing a tag like v0.3.0 (git tag v0.3.0 && git push origin v0.3.0),
+# or by hand from the Actions tab ("Run workflow").
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+          - os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Linux build libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - run: npm install
+      - name: App icons from the site icon
+        run: npx tauri icon icons/icon-512.png
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', 'manual') }}
+          releaseName: "Shubietah Board & Schematic ${{ github.ref_type == 'tag' && github.ref_name || 'manual build' }}"
+          releaseBody: "Windows: download the .msi (or -setup.exe) and run it. Linux: the .AppImage (chmod +x, then run) or the .deb (sudo apt install ./file.deb). See README for full steps. Files you open never leave your computer."
+          releaseDraft: false
+          prerelease: false

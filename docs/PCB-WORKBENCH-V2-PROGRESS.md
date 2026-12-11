@@ -1,0 +1,121 @@
+# PCB Workbench V2 — progress and checkpoint
+
+Spec: [PCB-WORKBENCH-V2-DEVELOPMENT-PLAN.md](PCB-WORKBENCH-V2-DEVELOPMENT-PLAN.md) (owner, 11 Dec 2026). Owner's uploaded copy checked byte-identical to the file on main.
+Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-merged after the local gate passes; GitHub Actions is unavailable).
+
+## Resume here (checkpoint)
+
+- **Last completed:** M0 (baseline, security, architecture) — see the M0 row below.
+- **In progress:** M2 (/pcb-workbench, cross-probe, KiCad boards, schematic-vs-board check). M1 finished in Schematic Reader 0.3.0 (worker + Stop, pin numbers, EN/AR switch); OCR preprocessing moved to M6 polish. M1 part 1 (engine + benchmark) is merged: [M1-CONNECTIVITY.md](pcb-workbench/M1-CONNECTIVITY.md).
+- **To resume:** `git fetch origin && git checkout -B claude/project-thread-l86aur origin/main`, read this file, run `bash tools/tests/run_all.sh`, continue with the first unchecked item of the current milestone.
+- Private test files (never commit): project folder `schematic-reader-test/` (PDFs + eval scripts). Open-source ground truth is fetched by `tools/tests/fixtures/fetch_open_fixtures.sh` (added in M1).
+
+## Overall
+
+| Milestone | Scope (spec §14) | Status | PR |
+|---|---|---|---|
+| M0 | Baseline, security audit, tests, architecture decisions | **done** | this PR |
+| M1 | Extraction/OCR + source evidence, vector connectivity with validation | in progress — part 1 (connectivity engine + benchmark) done | part 1: M1a PR |
+| M2 | Shared graph, boardview cross-probe, workbench UI, format improvements (KiCad) | not started | — |
+| M3 | Circuit blocks + power sequence | not started | — |
+| M4 | Measurements, local projects, KB integration | not started | — |
+| M5 | Optional evidence-grounded AI (deterministic first) | not started | — |
+| M6 | Advanced features + SEO | not started | — |
+
+Overall: 1 of 7 milestones complete.
+
+## M0 — done (11 Dec 2026)
+
+Details: [docs/pcb-workbench/M0-BASELINE-SECURITY-ARCHITECTURE.md](pcb-workbench/M0-BASELINE-SECURITY-ARCHITECTURE.md)
+
+| Requirement (spec §5) | Status | Evidence |
+|---|---|---|
+| Inventory + baseline tests re-run | done | M0 doc §1–2 |
+| Dependency advisories reviewed, upgrades isolated + compatibility tested | done: pdf.js 3.11.174 → 6.5.438, fflate → 0.8.4; tesseract kept | M0 doc §4.1; esp32poe result identical; PDF panel renders |
+| `isEvalSupported:false` in both readers | kept (+ `enableScripting:false`) | `pcb-workbench/pw-pdf.js` |
+| CSP / script / wasm / worker loading audit | done: CSP meta on both tools | browser test (OCR + pdf.js under CSP, 0 violations) |
+| HTML/URL escaping, hostile names | done | browser test (`<svg onload>` names shown as text) |
+| File size / pages / pixels / pins / decompressed-bytes limits | done | `pw-limits.js`, `pw_schema_test.js`, browser oversize test |
+| Fuzz parsers, no hangs/crashes on bad coordinates | done | `boardview_fuzz_test.js` 2,183 checks |
+| Cancel previous task when loading the next file; dispose workers/URLs | partial: image object URL now revoked; full cancel/dispose comes with worker parsing (M1/M2) | — |
+| No network transfer by default, verified | done | browser test: 0 off-site requests, 0 uploads |
+| Licences / lawful fixtures | done | M0 doc §4.7 |
+| Versioned offline caches | n/a so far: `sw.js` does not cache the readers; any new pre-cache will bump the cache name | — |
+| Performance baseline measured (not asserted) | done | M0 doc §3: 637 ms parse task and 580 ms big-net search fail the proposed targets |
+| Canonical project schema + validation + migration | done (`schemaVersion 1`, imports Schematic Reader 0.1 JSON) | `pw_schema_test.js` 26 checks |
+
+**Files added:** `pcb-workbench/pw-limits.js`, `pw-schema.js`, `pw-pdf.js`; `boardview/pdfjs/{pdf.min.mjs,pdf.worker.min.mjs,wasm/,cmaps/,standard_fonts/,README.md}`; `tools/tests/{pw_schema_test.js,boardview_fuzz_test.js,run_all.sh}`, `tools/tests/lib/{mini-pdf.js,pdfjs-node.js}`, `tools/tests/browser/{serve.js,m0_security_test.js}`, `tools/tests/bench/{big_board.js,m0_perf_baseline.js}`, this file, M0 doc.
+**Files changed:** `boardview.html`, `schematic.html` (CSP, loaders), `boardview/bv-app.js` (pdf.js loader, limits), `boardview/bv-formats.js` (capped inflate, limits), `schematic/sr-app.js` (pdf.js loader, limits, OCR pixel cap), `boardview/fflate/*` (0.8.4), `tools/tests/boardview_formats_test.js` (fixture dump for fuzzing).
+**Removed:** `boardview/pdfjs/pdf.min.js`, `pdf.worker.min.js` (3.11.174).
+
+**Test results at merge:** `bash tools/tests/run_all.sh` → schematic 13 passed, boardview all passed, schema 26 passed, fuzz 2,183 passed, KB 8,003 cases 0 errors, redirects 0 problems, browser 19 passed.
+
+## Review of the owner's "Review Boardview Enhancements" PDF (11 Dec)
+
+Every point was checked against the current code and the spec. All technical points were already in the spec; none conflicts with it.
+
+| Review point | Checked against code | Decision | Where |
+|---|---|---|---|
+| Adjacent resistor values swap; IC gets neighbour's MPN → symbol boundaries + global matching | confirmed (`sr-parse.js` assigns by distance + learned offsets) | **accepted** | M1 |
+| VCC/VDD pin names taken as rails → separate pin labels from net labels | confirmed (rails list includes IC pin names) | **accepted** | M1 (pin labels sit inside symbol boundaries; net labels sit on wires) |
+| BGA ball names as parts → pin-grid recognition | confirmed (`markPinColumns` heuristic only) | **accepted** | M1 |
+| Vendor-specific prefixes missed → configurable profiles | confirmed (UEXT1, CHRG1 go to unknown) | **accepted** | M1 |
+| No connectivity → `getOperatorList()` vector wires/junctions | confirmed | **accepted, top priority** | M1 (pdf.js 6 upgrade done in M0 for this) |
+| Confidence + manual verification for weak values | partly exists (OCR conf, "check" flags) | **accepted** | M1 evidence model |
+| Show value **coverage** as well as value precision | correct: audit only reports precision | **accepted** | M1 benchmark reports precision, recall/coverage and F1 |
+| Detect PDFs whose text is drawn as outlines (not real text) | correct: LIME2 is this case; current rule is "< 40 words → OCR" | **accepted** | M1 page classification |
+| OCR: adaptive resolution, rotation, contrast, separate ref/value passes, low-confidence retry | confirmed missing | **accepted** | M1 |
+| Worker parsing + cancellation (`bv-app.js` 342–355) | confirmed; baseline measured a 637 ms main-thread task | **accepted** | M2 |
+| Virtualised lists instead of 600/800/300 caps (`bv-app.js` 523, 526, 801) | confirmed at those lines | **accepted** | M2 |
+| Incremental PDF indexing + caching (`bv-app.js` ~764) | confirmed (indexes all pages each open) | **accepted** | M2 |
+| KB links matched by board, part, net (`bv-app.js` ~445) | confirmed (links are generic searches) | **accepted** | M4 |
+| Use file hashes to identify saved projects (`bv-app.js` ~372) | confirmed (12-byte hash used for notes) | **accepted** | M4 (full SHA-256 in project sources) |
+| Trace modes: same-net / passive traversal / functional; no equivalence across R/C | confirmed (`traceSignal` crosses R/L/FB without a mode) | **accepted** | M2 |
+| KiCad and open formats first; proprietary/encrypted only with lawful access | agrees with spec | **accepted** | M2 KiCad adapter |
+| Upgrade PDF.js/Tesseract with compatibility tests | checked advisories | **accepted for pdf.js + fflate (done)**; Tesseract has no advisory, upgrade decided by OCR benchmark in M1 | M0 |
+| File limits, timeouts, decompression guard, validation, CSP, malformed-file tests | — | **accepted, done** | M0 |
+| Acceptance targets (≥98% recall etc.) and 50-schematic corpus | same as spec §13 | **accepted as proposed targets** (not lowered, reported honestly) | M1 onward |
+| Numeric "scores" (8/10, 4.5/10 …) | opinions, not measurable requirements | **not used as requirements** | — |
+| "Framework 94%" value precision | the audit reports 16 of 17 sampled values (94.1%), same number | noted, no change | — |
+
+## M1 part 1 — done (11 Dec 2026)
+
+Details: [docs/pcb-workbench/M1-CONNECTIVITY.md](pcb-workbench/M1-CONNECTIVITY.md)
+
+| Requirement (spec §M1 vector connectivity) | Status | Evidence |
+|---|---|---|
+| Operator list with transforms, paths, curves, fills | done | `pw-vector.js`; 529/529 true wires on ESP32-PoE |
+| Wires vs symbol outlines / text / curves | done | `pw-connect.js` step 2-3; tests 1-3 |
+| Junction dots, T-junctions, crossings without dot | done | tests 2, 3 |
+| Net labels, power symbols, NC marks | done (power names restricted to rail/ground) | tests 4, 6 |
+| Merge names only within validated scope | done for one page (conflicting groups never merged) | test 5 |
+| Rotated pages | done | test 7 |
+| Spatial index + tolerance-aware joining | done | `Grid`, `tol` from median stroke width |
+| Page classification (text / outlined / scan / too large) | done | test 10; LIME2 165 s → 1 ms |
+| Test against independent CAD netlist | done | `connectivity_eval.js` vs `.kicad_pcb`: 91.2 % combined, 96 % pin-level |
+| ≥ 99 % verified pin→net precision | **not met** (inferred only) | see M1-CONNECTIVITY.md |
+| Cross-page labels, off-page/hierarchical ports | partial (same page only) | part 2 |
+| Overlay, net list, CSV/JSON export | done (Nets tab, Schematic Reader 0.2.0) | `m1_nets_test.js` 25/25 |
+| User correction of nets, boardview mismatch check | not started | M2 |
+| Multi-unit / stacked / hidden pins | not started | part 2 |
+
+Files: `pcb-workbench/pw-vector.js`, `pcb-workbench/pw-connect.js`, `tools/tests/pw_connect_test.js`, `tools/tests/bench/connectivity_eval.js`, `tools/tests/fixtures/kicad_pcb.js`, `tools/tests/fixtures/fetch_open_fixtures.sh`, `docs/pcb-workbench/M1-CONNECTIVITY.md`.
+
+## Deep links for /troubleshoot (11 Dec, request from the troubleshooting thread)
+
+`/boardview#find=NET`, `/boardview#part=REF`, `/schematic#find=NAME`, `/schematic#part=REF`: the name is put in the search box / filter, and once the user's own file is open the part or net is selected (schematic: parts, rails, grounds, else the Nets tab). Only names of letters, digits and `+-_./#()[]:` up to 64 characters are accepted; the hint loads nothing and sends nothing. Test: `tools/tests/browser/deeplink_test.js` (12 checks).
+
+## Known issues / limitations (current)
+
+- Schematic connectivity is **inferred** only (91 % measured on one open board); shown in the Nets tab with that notice. Runs on the main thread (~0.9 s for ESP32-PoE).
+
+- Board parsing still runs on the main thread (637 ms task at 50k pins) until M2.
+- Search over a very large net (GND) takes ~580 ms until lists are virtualised (M2).
+- `frame-ancestors` cannot be set from `<meta>`; needs a header (owner decision, affects all pages).
+- Node tests print pdf.js warnings about `@napi-rs/canvas`/`DOMMatrix` (Node only, rendering not used there).
+
+## Next tasks
+
+1. M2: /pcb-workbench unified page; KiCad .kicad_pcb adapter; schematic-vs-board net comparison.
+2. M1 part 2: pin numbers above pin lines; cross-page labels; more open KiCad boards for the benchmark.
+3. M1: symbol boundary + pin anchor detection, constrained value matching, BGA/pin-label separation, vendor profiles, page classification (text/outlined/image).

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- PCB Workbench M0: files are read locally; this policy blocks any script, frame or upload target not from this site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-pfT7jkodooCPifJLEL68ly36m+2+LComql0+oUy0Pc8='; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shubietah Boardview: free online boardview and schematic viewer</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#0B1220; --panel:#131C2E; --panel2:#1A2438; --line:#24314A;
+  --fg:#E5E7EB; --dim:#94A3B8; --accent:#22C55E; --bv:#2DD4BF; --bv-on:#042f2a; --copper:#F59E0B;
+  --warn:#F59E0B; --fail:#ff8a8a; --failbg:#3a1515;
+  /* board colours */
+  --c-board:#070D18; --c-outline:#F2C14E; --c-part:#4B6B8A; --c-partfill:rgba(75,107,138,.10); --c-th:#8B7BC8;
+  --c-pin:#E39A54; --c-gnd:#53606F; --c-nc:#2A3442; --c-rail:#F87171; --c-nail:#38BDF8;
+  --c-sel:#2DD4BF; --c-net:#FDE047; --c-label:#CBD5E1; --c-pinlabel:#0B1220; --c-hover:#ffffff;
+}
+body.light{
+  --bg:#F3F6F4; --panel:#fff; --panel2:#EDF3EF; --line:#D5E0D9;
+  --fg:#0F1A14; --dim:#5B6B62; --accent:#15803D; --bv:#0F766E; --bv-on:#fff; --copper:#B45309;
+  --warn:#B45309; --fail:#B91C1C; --failbg:#FEE2E2;
+  --c-board:#E9EFEA; --c-outline:#A16207; --c-part:#557086; --c-partfill:rgba(85,112,134,.10); --c-th:#6D5BB8;
+  --c-pin:#C2410C; --c-gnd:#9AA6B2; --c-nc:#CBD5E1; --c-rail:#DC2626; --c-nail:#0369A1;
+  --c-sel:#0F766E; --c-net:#CA8A04; --c-label:#1E293B; --c-pinlabel:#fff; --c-hover:#000;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,Segoe UI,Roboto,"Noto Sans Arabic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--bv)}
+button,.btn{font:inherit;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--bv)}
+button.on{background:var(--bv);color:var(--bv-on);border-color:var(--bv)}
+button.pri{background:var(--bv);color:var(--bv-on);border-color:var(--bv);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input:focus,textarea:focus{outline:2px solid var(--bv);outline-offset:-1px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.dim{color:var(--dim)}
+/* header */
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--fg);font-weight:700}
+.brand .ic{width:28px;height:28px;border-radius:8px;background:var(--bv);color:var(--bv-on);display:grid;place-items:center}
+.brand small{display:block;font-weight:400;color:var(--dim);font-size:11px;line-height:1.1}
+.hsp{flex:1}
+#q{width:260px}
+.sbox{position:relative}
+#sugg{position:absolute;top:100%;inset-inline-start:0;width:340px;max-width:90vw;max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:4px;z-index:30;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#sugg div{padding:6px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+#sugg div:hover,#sugg div.act{background:var(--panel2)}
+#sugg .k{font-size:11px;color:var(--dim)}
+/* toolbar */
+.tb{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.tb .grp{display:inline-flex;gap:0}
+.tb .grp button{border-radius:0}
+.tb .grp button:first-child{border-start-start-radius:8px;border-end-start-radius:8px}
+.tb .grp button:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
+.tb .sep{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none}
+#stat{font-size:12px;color:var(--dim);white-space:nowrap;margin-inline-start:auto}
+/* main */
+main{flex:1;display:flex;min-height:0}
+#stage{position:relative;flex:1;min-width:0;background:var(--c-board);touch-action:none;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#hud{position:absolute;inset-inline-start:10px;bottom:10px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+#sidetag{position:absolute;inset-inline-end:10px;top:10px;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);pointer-events:none;display:none}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--bv);color:var(--bv-on);padding:6px 12px;border-radius:8px;font-weight:600;font-size:13px;display:none;z-index:20;max-width:90%}
+/* empty state */
+#drop{position:absolute;inset:0;display:flex;align-items:safe center;justify-content:center;padding:18px;overflow:auto}
+#drop .card{max-width:640px;width:100%;background:var(--panel);border:2px dashed var(--line);border-radius:16px;padding:26px;text-align:center}
+#drop.hot .card{border-color:var(--bv)}
+#drop h1{font-size:22px;margin:4px 0 6px}
+.about{text-align:start;font-size:13px;margin-top:14px;border-top:1px solid var(--line);padding-top:10px;color:var(--dim)}.about h2{font-size:14px;margin:8px 0 4px;color:var(--fg)}.about p{margin:4px 0}.about[dir=rtl]{font-family:"Noto Sans Arabic",Tahoma,sans-serif}html[lang=ar] .about[lang=en],html[lang=en] .about[lang=ar]{display:none}.about a{white-space:nowrap}
+#drop .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.fmts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.fmts span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--panel2)}
+.fmts span.no{opacity:.6;text-decoration:line-through}
+.note{font-size:12px;color:var(--dim);margin-top:12px}
+.err{background:var(--failbg);color:var(--fail);border-radius:10px;padding:10px 12px;margin-top:12px;text-align:start;font-size:13px}
+.err pre{margin:6px 0 0;white-space:pre-wrap;font-size:11px;color:var(--dim)}
+/* split + side panel */
+#split{width:6px;cursor:col-resize;background:var(--line);flex:none}
+#split:hover{background:var(--bv)}
+aside{width:380px;flex:none;display:flex;flex-direction:column;background:var(--panel);min-width:260px;max-width:80vw}
+aside.wide{width:50%}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex:none}
+.tabs button{flex:1;border:none;border-radius:0;background:none;padding:10px 4px;color:var(--dim);border-bottom:2px solid transparent;justify-content:center}
+.tabs button.act{color:var(--fg);border-bottom-color:var(--bv);font-weight:600}
+.tabs .n{font-size:10px;background:var(--panel2);border-radius:999px;padding:0 6px}
+.pane{flex:1;overflow:auto;padding:12px;display:none;min-height:0}
+.pane.act{display:block}
+#pane-pdf.act{display:flex;flex-direction:column;padding:0}
+.h2{font-size:17px;font-weight:700;margin:0 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+.chip.t{color:var(--bv);border-color:var(--bv)}
+.chip.rail{color:var(--c-rail);border-color:var(--c-rail)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.acts .btn,.acts button{font-size:13px;padding:5px 9px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:8px 0}
+.kv b{font-weight:600;color:var(--dim)}
+table.pins{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+table.pins th{text-align:start;color:var(--dim);font-weight:600;border-bottom:1px solid var(--line);padding:4px}
+table.pins td{border-bottom:1px solid var(--line);padding:3px 4px;vertical-align:middle}
+table.pins tr.sel td{background:color-mix(in srgb,var(--bv) 16%,transparent)}
+table.pins input{width:100%;padding:2px 6px;font-size:12px}
+.lnk{cursor:pointer;color:var(--bv);text-decoration:none}
+.lnk:hover{text-decoration:underline}
+.list div{padding:5px 8px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.list div:hover{background:var(--panel2)}
+.list .dim{font-size:11px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;background:var(--panel2)}
+.box h4{margin:0 0 6px;font-size:13px}
+textarea{width:100%;min-height:60px;resize:vertical}
+.flt{width:100%;margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--dim);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px;vertical-align:-1px}
+/* pdf */
+.pdfbar{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap;flex:none}
+.pdfbar input{flex:1;min-width:120px}
+#pdfres{max-height:30%;overflow:auto;border-bottom:1px solid var(--line);font-size:12px;flex:none;display:none}
+#pdfres div{padding:4px 10px;cursor:pointer;border-bottom:1px solid var(--line)}
+#pdfres div:hover,#pdfres div.act{background:var(--panel2)}
+#pdfres b{color:var(--bv)}
+#pages{flex:1;overflow:auto;padding:8px;background:var(--panel2);position:relative}
+.pg{position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pg canvas{position:absolute;inset:0;width:100%;height:100%}
+.pg .hl{position:absolute;background:rgba(253,224,71,.45);outline:2px solid #EAB308;border-radius:2px;pointer-events:none}
+.pg .hl.cur{background:rgba(45,212,191,.45);outline-color:#0F766E}
+.pg .pno{position:absolute;inset-inline-end:4px;top:4px;font-size:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:4px;padding:0 5px}
+body.pdfdark .pg canvas{filter:invert(.9) hue-rotate(180deg)}
+.pdfempty{padding:20px;text-align:center;color:var(--dim)}
+footer{font-size:11px;color:var(--dim);padding:4px 12px;background:var(--panel);border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap}
+/* phone */
+@media (max-width:820px){
+  header{padding:6px 8px;gap:6px}
+  .brand small{display:none}
+  #q{width:100%}
+  .sbox{order:9;flex-basis:100%}
+  #sugg{width:100%}
+  main{flex-direction:column}
+  #stage{flex:none;height:52vh}
+  #split{display:none}
+  aside,aside.wide{width:100%;max-width:none;flex:1;min-height:0;border-top:1px solid var(--line)}
+  .tb{padding:6px 8px}
+  .hide-s{display:none}
+  #bPdf{display:none}
+  .brand>span:last-child{font-size:15px}
+  footer{display:none}
+}
+html[dir=rtl] .tb, html[dir=rtl] header{direction:rtl}
+</style>
+
+</head>
+<body>
+<script>try{if(localStorage.getItem("kbtheme")==="light")document.body.classList.add("light")}catch(e){}</script>
+<header>
+  <a class="brand" href="https://www.shubietah.com/" target="_blank" rel="noopener" title="Shubietah KB">
+    <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="7" y="8" width="6" height="5" rx="1"/><path d="M16 8h2M16 11h2M7 16h10M3 9h-1M3 15h-1M22 9h-1M22 15h-1"/></svg></span>
+    <span><span data-t="title">Boardview</span><small data-t="sub">Shubietah tools · files stay on your computer</small></span>
+  </a>
+  <button id="bOpen" class="pri" data-t="open">Open board</button>
+  <button id="bPdf" data-t="openPdf">Open schematic PDF</button>
+  <input id="fBoard" type="file" multiple hidden accept=".brd,.bdv,.bv,.bvr,.asc,.cad,.gcd,.gen,.neu,.fab,.fatf,.txt,.fz,.tvw,.pcb,.cae">
+  <input id="fPdf" type="file" hidden accept=".pdf,application/pdf">
+  <span class="hsp"></span>
+  <div class="sbox"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search part or net (e.g. U7000, PP3V3_S5)" data-tp="search"><div id="sugg"></div></div>
+  <button id="bLang" title="English / العربية">ع</button>
+  <button id="bTheme" title="Theme" aria-label="Theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+<div class="tb" id="tb">
+  <span class="grp"><button id="vT" class="on" data-t="top">Top</button><button id="vB" data-t="bottom">Bottom</button><button id="vBoth" data-t="both">Both</button></span>
+  <button id="bMir" title="X" data-t="mirror">Mirror</button>
+  <button id="bRot" title="R" data-t="rotate">Rotate</button>
+  <span class="sep"></span>
+  <button id="bFit" title="F" data-t="fit">Fit</button>
+  <button id="bZin" title="+">＋</button><button id="bZout" title="−">−</button>
+  <span class="sep"></span>
+  <button id="bLines" title="N" data-t="lines">Net lines</button>
+  <button id="bLbl" class="on" title="L" data-t="labels">Labels</button>
+  <button id="bMeas" title="M" data-t="measure">Measure</button>
+  <button id="bClr" title="Esc" data-t="clear">Clear</button>
+  <span id="stat"></span>
+</div>
+<main>
+  <section id="stage">
+    <canvas id="cv" tabindex="0" aria-label="Board view"></canvas>
+    <div id="sidetag"></div>
+    <div id="hud"></div>
+    <div id="toast"></div>
+    <div id="drop"><div class="card">
+      <div style="font-size:40px;line-height:1">🔍</div>
+      <h1 data-t="dropH">Open a boardview file</h1>
+      <div class="dim" data-t="dropP">Drop a board file here, or a schematic PDF. The file is read in your browser and is never uploaded.</div>
+      <div class="row"><button class="pri" id="bOpen2" data-t="open">Open board</button><button id="bPdf2" data-t="openPdf">Open schematic PDF</button><button id="bDemo" data-t="demo">Try the demo board</button></div>
+      <div class="fmts"><span>.brd Test_Link</span><span>.brd encoded</span><span>.brd BRDOUT</span><span>.bdv</span><span>.asc (3 files)</span><span>.bvr / .bv</span><span>.bvr3</span><span>.cad GenCAD</span><span>.cad Mentor Neutral</span><span>.cad Fabmaster</span><span>.fz (key needed if encrypted)</span><span>.tvw Teboview</span><span class="no">.pcb XZZ</span></div>
+      <div class="note" data-t="dropNote">Formats with a line through them are encrypted or not supported yet. This site does not host board or schematic files: open your own.</div>
+      <div class="about" lang="en">
+        <h2>Free online boardview viewer</h2>
+        <p>Open motherboard boardview files (.brd, .bdv, .asc, .bvr, .cad, .fz, .tvw) for laptop, GPU and phone repair, with the schematic PDF beside the board. Search a part or net, highlight a net, trace a signal through series parts and cross-probe between board and schematic.</p>
+        <p><b>Limits:</b> XZZ .pcb, .cae, FlexBV, KiCad, EAGLE and binary Allegro .brd files are not supported yet. Encrypted ASUS .fz files need your own key. Teboview .tvw shows parts and pins but no traces.</p>
+        <p><b>Private:</b> files are read on your device and never uploaded. Only a schematic, no board file? Try the <a href="schematic.html">Schematic Reader</a>. All tools: <a href="https://www.shubietah.com/#schtools" target="_blank" rel="noopener">Online schematic &amp; boardview reader</a>.</p>
+      </div>
+      <div class="about" lang="ar" dir="rtl">
+        <h2>عارض Boardview مجاني أونلاين</h2>
+        <p>افتح ملفات Boardview للوحات الأم (‎.brd و ‎.bdv و ‎.asc و ‎.bvr و ‎.cad و ‎.fz و ‎.tvw) لصيانة اللابتوب وكروت الشاشة والهواتف، مع ملف المخطط PDF بجانب البوردة. ابحث عن قطعة أو خط، ظلّل خطًا، تتبّع إشارة عبر القطع، وانتقل بين البوردة والمخطط.</p>
+        <p><b>الحدود:</b> ملفات XZZ ‎.pcb و ‎.cae و FlexBV و KiCad و EAGLE و Allegro الثنائية غير مدعومة بعد. ملفات ASUS ‎.fz المشفّرة تحتاج مفتاحك الخاص. ملفات Teboview ‎.tvw تعرض القطع والأرجل بدون المسارات.</p>
+        <p><b>خصوصية:</b> تُقرأ الملفات على جهازك ولا تُرفع أبدًا. عندك المخطط فقط؟ جرّب <a href="schematic.html">قارئ المخططات</a>.</p>
+      </div>
+      <div id="err"></div>
+    </div></div>
+  </section>
+  <div id="split" title="Drag to resize"></div>
+  <aside id="side">
+    <div class="tabs">
+      <button data-tab="info" class="act" data-t="tInfo">Info</button>
+      <button data-tab="parts"><span data-t="tParts">Parts</span> <span class="n" id="nParts">0</span></button>
+      <button data-tab="nets"><span data-t="tNets">Nets</span> <span class="n" id="nNets">0</span></button>
+      <button data-tab="pdf"><span data-t="tPdf">Schematic</span> <span class="n" id="nPdf">–</span></button>
+    </div>
+    <div class="pane act" id="pane-info"></div>
+    <div class="pane" id="pane-parts"><input class="flt" id="fltParts" type="search" placeholder="Filter" data-tp="filter"><div class="list" id="lstParts"></div></div>
+    <div class="pane" id="pane-nets"><input class="flt" id="fltNets" type="search" placeholder="Filter" data-tp="filter"><div class="list" id="lstNets"></div></div>
+    <div class="pane" id="pane-pdf">
+      <div class="pdfbar">
+        <input id="pq" type="search" placeholder="Search the schematic" data-tp="pdfSearch">
+        <button id="pPrev" title="Previous">‹</button><button id="pNext" title="Next">›</button>
+        <span id="pCount" class="dim" style="font-size:12px"></span>
+      </div>
+      <div class="pdfbar" style="padding-top:0">
+        <button id="pOpen" data-t="openPdf">Open schematic PDF</button>
+        <button id="pZout">−</button><button id="pZin">＋</button><button id="pFitW" data-t="fitW">Fit width</button>
+        <button id="pDark" data-t="night">Night</button>
+        <button id="pWide" data-t="wide">Wide</button>
+      </div>
+      <div id="pdfres"></div>
+      <div id="pages"><div class="pdfempty" data-t="pdfEmpty">Open the schematic PDF for this board. Click a part or net on the board and it is found in the schematic. Click a part name in the schematic and it is shown on the board.</div></div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <span data-t="keys">Keys: Space flip side · R rotate · X mirror · F fit · N net lines · L labels · M measure · / search · Tab schematic · Esc clear</span>
+  <span class="hsp"></span>
+  <span>File readers ported from <a href="https://github.com/OpenBoardView/OpenBoardView" target="_blank" rel="noopener">OpenBoardView</a> (MIT, <a href="boardview/LICENSE-OpenBoardView.txt" target="_blank">licence</a>) and <a href="https://github.com/trace-boardviewer/trace-boardviewer" target="_blank" rel="noopener">TRACE Boardviewer</a> (.tvw and Fabmaster, MIT, <a href="boardview/LICENSE-TRACE.txt" target="_blank">licence</a>) · PDF by <a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener">pdf.js</a> (<a href="boardview/pdfjs/LICENSE-pdf.js.txt" target="_blank">Apache-2.0</a>) · unzip by <a href="https://github.com/101arrowz/fflate" target="_blank" rel="noopener">fflate</a> (<a href="boardview/fflate/LICENSE-fflate.txt" target="_blank">MIT</a>)</span>
+</footer>
+<script src="boardview/fflate/fflate.min.js"></script>
+<script src="pcb-workbench/pw-limits.js"></script>
+<script src="pcb-workbench/pw-pdf.js"></script>
+<script src="boardview/bv-formats.js"></script>
+<script src="boardview/bv-tvw.js"></script>
+<script src="boardview/bv-demo.js"></script>
+<script src="boardview/bv-app.js"></script>
+</body>
+</html>
