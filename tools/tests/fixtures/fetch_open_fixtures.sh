@@ -12,6 +12,10 @@ for f in ESP32-PoE_Rev_C.pdf ESP32-PoE_Rev_C.kicad_pcb; do
   [ -s "$D/esp32poe/$f" ] || curl -fsSL "$B/$f" -o "$D/esp32poe/$f"
 done
 echo "5ba8e3a36a1cd6e1dd6eab8b079d47f2  $D/esp32poe/ESP32-PoE_Rev_C.pdf" | md5sum -c -
+# Rev D of the same board, used by the M6 revision compare test
+BD="https://raw.githubusercontent.com/OLIMEX/ESP32-POE/$C/HARDWARE/ESP32-PoE-hardware-revision-D"
+[ -s "$D/esp32poe/ESP32-PoE_Rev_D.kicad_pcb" ] || curl -fsSL "$BD/ESP32-PoE_Rev_D.kicad_pcb" -o "$D/esp32poe/ESP32-PoE_Rev_D.kicad_pcb"
+echo "8708b660fa637fdf89b0a20145a878af  $D/esp32poe/ESP32-PoE_Rev_D.kicad_pcb" | md5sum -c -
 # KiCad 8 demo boards from the KiCad project (tag 8.0.0), used to check the KiCad boardview reader
 mkdir -p "$D/kicad8"
 K="https://gitlab.com/kicad/code/kicad/-/raw/8.0.0/demos"

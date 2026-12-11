@@ -181,6 +181,14 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Tests: `node tools/tests/browser/bv_kb_test.js` (10: number + label, exact page, board cases, only links.json read, Assist line, unknown number = no page claimed, no number = no box, Arabic, nothing sent), `pw_assist_test.js` (+2).
 - Not done: matching on net/part/symptom inside the cases of that board (needs a per-board case index; the case data does not yet carry nets in a structured way).
 
+## M6 part 1 — compare with another revision (11 Dec)
+
+- Boardview Info tab (nothing selected): "Compare with another revision" opens a second board file (any supported format, read in the same worker, stays on the device). `pcb-workbench/pw-revcompare.js` matches parts by reference and pin number and nets by name, then finds renamed nets by their ref.pin endpoints (exact = same set; partial = ≥ 90 % both ways with 3+ endpoints). A pin on a net that was only renamed is not a change. Positions are not compared (other origins/units between revisions).
+- Shows counts and lists (200 per list on screen, all in the CSV); parts and nets of the open board are links; parts only in the other file are plain text. CSV download with formula guard. EN/AR, phone width.
+- Real test: OLIMEX ESP32-PoE Rev C vs Rev D (Apache-2.0, fetch script, md5 pinned): R7 removed; C19, D6, D7, R16, R17, R22, BAT_SENS_E1 added; 19 nets renamed `/` → `\`; 21 parts with real pin-net changes (U1 pin 20 off GND, the UART/USB rework around R18/R19) and 95 the same. Without rename matching it would report 38 changed.
+- Tests: `node tools/tests/pw_revcompare_test.js` (13), `node tools/tests/browser/bv_compare_test.js` (13).
+- Not done: a merged/split net (one net in A joins another in B, e.g. `Net-(C13-Pad1)` → `Net-(C11-Pad1)`) is shown as pin changes, not named as a merge.
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.
@@ -194,13 +202,12 @@ Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/S
 
 - Schematic connectivity is **inferred** only (92.6 % measured on one open board); shown in the Nets tab with that notice. Runs in a Web Worker with Stop.
 
-- Board parsing still runs on the main thread (637 ms task at 50k pins) until M2.
-- Search over a very large net (GND) takes ~580 ms until lists are virtualised (M2).
+- Board parsing runs in a worker; the longest main-thread task on a 50k-pin board is ~0.26 s (receiving the board), above the 100 ms target.
 - `frame-ancestors` cannot be set from `<meta>`; needs a header (owner decision, affects all pages).
 - Node tests print pdf.js warnings about `@napi-rs/canvas`/`DOMMatrix` (Node only, rendering not used there).
 
 ## Next tasks
 
-1. M2: /pcb-workbench unified page; KiCad .kicad_pcb adapter; schematic-vs-board net comparison.
-2. M1 part 2: pin numbers above pin lines; cross-page labels; more open KiCad boards for the benchmark.
-3. M1: symbol boundary + pin anchor detection, constrained value matching, BGA/pin-label separation, vendor profiles, page classification (text/outlined/image).
+1. M6: board photo overlay (3-point alignment, residual shown), test-point finder, offline Boardview, /pcb-workbench landing page.
+2. Final traceability update (docs/pcb-workbench/TRACEABILITY.md).
+3. Open: 100 ms main-thread target; KB matching on nets/parts inside a board's cases; paid AI backend (owner decision).

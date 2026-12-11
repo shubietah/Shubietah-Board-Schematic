@@ -33,7 +33,7 @@
       lookUp: "Look up", notes: "Your notes", notesHint: "Saved in this browser only, for this board file.",
       measured: "Measured", pinsOn: "Parts on this net", testPts: "Test points on this net", gnd: "Ground", rail: "Power rail", sig: "Signal",
       nc: "Not connected", boardNo: "Board number", biosSch: "BIOS & schematics search", casesBoard: "Cases for this board", fromName: "from the file name", kbExact: "The knowledge base has a page for this exact board number.", kbBoardPage: "Board page: faults, test points, fixes", kbRank: "Exact board number first. Links on parts and nets search all cases (related, not board-specific).",
-      exportNotes: "Export notes", nothing: "Click a pin or a part. Right-click searches it in the schematic.",
+      exportNotes: "Export notes", cmpT: "Compare with another revision", cmpHelp: "Open a second board file (for example another revision of this board). Parts are matched by reference and pin number, nets by name and by their ref.pin endpoints. Positions are not compared. Both files stay on this device.", cmpOpen: "Open second file…", cmpWith: "Compared with", cmpPartsOnlyA: "Parts only in this file", cmpPartsOnlyB: "Parts only in the other file", cmpChanged: "Parts with pin nets changed", cmpSame: "Parts the same", cmpNetsOnlyA: "Nets only in this file", cmpNetsOnlyB: "Nets only in the other file", cmpRenamed: "Nets renamed", cmpExact: "same endpoints", cmpPartial: "≥ 90 % same endpoints", cmpNone: "No differences in parts, pins or nets.", cmpMore: "and {n} more (all in the CSV)", cmpCsv: "Download differences (CSV)", cmpClear: "Close comparison", cmpNoPin: "no pin", cmpFile: "from the files", nothing: "Click a pin or a part. Right-click searches it in the schematic.",
       legendPin: "Pin", legendGnd: "Ground", legendRail: "Power rail", legendNc: "Not connected", legendNail: "Test point", legendNet: "Selected net",
       notFound: "Not found on this board", loading: "Reading…", stop: "Stop", stopped: "Stopped. Open the file again to read it.", pdfLoading: "Opening PDF…", pdfIndex: "Indexing text, page ", pdfNoText: "No text found. This PDF may be a scan; search cannot work on it.",
       hits: "hits", noHits: "No match", measureHint: "Measure: click two points", mm: "mm", mils: "mil",
@@ -129,7 +129,7 @@
       lookUp: "بحث", notes: "ملاحظاتك", notesHint: "تُحفظ في هذا المتصفح فقط، لهذا الملف.",
       measured: "القياس", pinsOn: "القطع على هذا الخط", testPts: "نقاط الفحص على هذا الخط", gnd: "أرضي", rail: "خط تغذية", sig: "إشارة",
       nc: "غير موصول", boardNo: "رقم اللوحة", biosSch: "بحث البايوس والمخططات", casesBoard: "حالات لهذه اللوحة", fromName: "من اسم الملف", kbExact: "في قاعدة المعرفة صفحة لرقم اللوحة هذا بالضبط.", kbBoardPage: "صفحة اللوحة: الأعطال ونقاط الفحص والإصلاحات", kbRank: "رقم اللوحة المطابق أولًا. روابط القطع والخطوط تبحث في كل الحالات (ذات صلة، ليست خاصة بهذه اللوحة).",
-      exportNotes: "تصدير الملاحظات", nothing: "اضغط على طرف أو قطعة. الضغط بالزر الأيمن يبحث عنها في المخطط.",
+      exportNotes: "تصدير الملاحظات", cmpT: "مقارنة مع إصدار آخر", cmpHelp: "افتح ملف لوحة ثانيًا (مثلًا إصدار آخر من هذه اللوحة). تُطابق القطع بالمرجع ورقم الطرف، والخطوط بالاسم وبنقاط اتصالها. المواضع لا تُقارن. يبقى الملفان على هذا الجهاز.", cmpOpen: "افتح الملف الثاني…", cmpWith: "مقارنة مع", cmpPartsOnlyA: "قطع في هذا الملف فقط", cmpPartsOnlyB: "قطع في الملف الآخر فقط", cmpChanged: "قطع تغيّرت خطوط أطرافها", cmpSame: "قطع متطابقة", cmpNetsOnlyA: "خطوط في هذا الملف فقط", cmpNetsOnlyB: "خطوط في الملف الآخر فقط", cmpRenamed: "خطوط تغيّر اسمها", cmpExact: "نفس نقاط الاتصال", cmpPartial: "≥ 90 % نفس نقاط الاتصال", cmpNone: "لا فروق في القطع أو الأطراف أو الخطوط.", cmpMore: "و{n} أخرى (كلها في ملف CSV)", cmpCsv: "تنزيل الفروق (CSV)", cmpClear: "إغلاق المقارنة", cmpNoPin: "لا طرف", cmpFile: "من الملفات", nothing: "اضغط على طرف أو قطعة. الضغط بالزر الأيمن يبحث عنها في المخطط.",
       legendPin: "طرف", legendGnd: "أرضي", legendRail: "تغذية", legendNc: "غير موصول", legendNail: "نقطة فحص", legendNet: "الخط المحدد",
       notFound: "غير موجود في هذه اللوحة", loading: "جارٍ القراءة…", stop: "إيقاف", stopped: "تم الإيقاف. افتح الملف مرة أخرى لقراءته.", pdfLoading: "جارٍ فتح الملف…", pdfIndex: "فهرسة النص، صفحة ", pdfNoText: "لا يوجد نص. قد يكون الملف صوراً ممسوحة؛ البحث لا يعمل عليه.",
       hits: "نتيجة", noHits: "لا نتائج", measureHint: "القياس: اضغط على نقطتين", mm: "مم", mils: "mil",
@@ -550,7 +550,7 @@
     // a board with every part on the bottom: start on the bottom
     if (!vs && b.parts.length && !b.parts.some(p => p.side !== "B")) S.view.side = "B";
     buildGrid(); $("drop").style.display = "none"; $("err").innerHTML = "";
-    S.power = null; S.powerSel = null;
+    S.power = null; S.powerSel = null; S.cmp = null;
     syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderLog(); renderAsk();
     // the Power analysis (≈150 ms on 50k pins) runs after the board is on screen, so the page stays responsive
     setTimeout(() => { if (S.board === b) renderPower(); }, 0);
@@ -683,6 +683,44 @@
     if (KBLINKS && typeof KBLINKS.then === "function") { KBLINKS.then(() => { if (S.board) renderInfo(); }); return null; }
     return (KBLINKS || {})[bn] || null;
   }
+  /* ================= M6: compare with another revision (pcb-workbench/pw-revcompare.js), files only ================= */
+  function cmpBox() {
+    if (!window.PWRevCompare) return "";
+    let h = `<div class="box" id="cmpBox"><h4>${esc(t("cmpT"))}</h4>`;
+    const C = S.cmp;
+    if (!C) return h + `<div class="dim" style="font-size:12px;margin-bottom:6px">${esc(t("cmpHelp"))}</div><div class="acts" style="margin:0"><button id="bCmp" type="button">${esc(t("cmpOpen"))}</button></div></div>`;
+    const r = C.r, b = S.board, idx = new Map(); b.parts.forEach((p, i) => idx.set(p.name.toUpperCase(), i));
+    const CAP = 200, more = (l) => l.length > CAP ? ` <span class="dim">${esc(t("cmpMore").replace("{n}", (l.length - CAP).toLocaleString()))}</span>` : "";
+    const pl = (l) => l.slice(0, CAP).map(n => idx.has(n.toUpperCase()) ? `<a class="lnk mono" data-part="${idx.get(n.toUpperCase())}">${esc(n)}</a>` : `<span class="mono">${esc(n)}</span>`).join(", ") + more(l);
+    const nl = (l, here) => l.slice(0, CAP).map(n => here ? `<a class="lnk mono" data-net="${esc(n)}">${esc(n)}</a>` : `<span class="mono">${esc(n)}</span>`).join(", ") + more(l);
+    const sec = (k, n, body) => n ? `<details data-cmp="${k}"${n <= 20 ? " open" : ""}><summary><b>${esc(t(k))}</b> <span class="chip">${n.toLocaleString()}</span></summary><div style="font-size:12px;margin:4px 0 8px">${body}</div></details>` : "";
+    h += `<div style="font-size:12px;margin-bottom:6px">${esc(t("cmpWith"))}: <span class="mono" style="word-break:break-all">${esc(C.name)}</span> <span class="chip">${esc(t("cmpFile"))}</span></div>`;
+    h += `<div class="kv" id="cmpCounts"><b>${esc(t("cmpSame"))}</b><span data-n="same">${r.parts.same.toLocaleString()}</span><b>${esc(t("cmpChanged"))}</b><span data-n="changed">${r.parts.changed.length.toLocaleString()}</span><b>${esc(t("cmpPartsOnlyA"))}</b><span data-n="onlyA">${r.parts.onlyA.length.toLocaleString()}</span><b>${esc(t("cmpPartsOnlyB"))}</b><span data-n="onlyB">${r.parts.onlyB.length.toLocaleString()}</span><b>${esc(t("cmpRenamed"))}</b><span data-n="renamed">${r.nets.renamed.length.toLocaleString()}</span><b>${esc(t("cmpNetsOnlyA"))}</b><span data-n="netsA">${r.nets.onlyA.length.toLocaleString()}</span><b>${esc(t("cmpNetsOnlyB"))}</b><span data-n="netsB">${r.nets.onlyB.length.toLocaleString()}</span></div>`;
+    const none = !r.parts.changed.length && !r.parts.onlyA.length && !r.parts.onlyB.length && !r.nets.renamed.length && !r.nets.onlyA.length && !r.nets.onlyB.length;
+    if (none) h += `<p id="cmpNone">${esc(t("cmpNone"))}</p>`;
+    const np = (v) => v == null ? `<i class="dim">${esc(t("cmpNoPin"))}</i>` : (v ? `<span class="mono">${esc(v)}</span>` : `<i class="dim">${esc(t("nc"))}</i>`);
+    h += sec("cmpChanged", r.parts.changed.length, r.parts.changed.slice(0, CAP).map(c => `<div>${idx.has(c.ref.toUpperCase()) ? `<a class="lnk mono" data-part="${idx.get(c.ref.toUpperCase())}">${esc(c.ref)}</a>` : esc(c.ref)}: ${c.pins.slice(0, 12).map(d => `<span class="mono">${esc(d.num)}</span> ${np(d.a)} → ${np(d.b)}`).join("; ")}${c.pins.length > 12 ? " …" : ""}</div>`).join("") + more(r.parts.changed));
+    h += sec("cmpPartsOnlyA", r.parts.onlyA.length, pl(r.parts.onlyA));
+    h += sec("cmpPartsOnlyB", r.parts.onlyB.length, nl(r.parts.onlyB, false));
+    h += sec("cmpRenamed", r.nets.renamed.length, r.nets.renamed.slice(0, CAP).map(x => `<div><a class="lnk mono" data-net="${esc(x.a)}">${esc(x.a)}</a> → <span class="mono">${esc(x.b)}</span> <span class="chip">${esc(t(x.how === "exact" ? "cmpExact" : "cmpPartial"))}</span></div>`).join("") + more(r.nets.renamed));
+    h += sec("cmpNetsOnlyA", r.nets.onlyA.length, nl(r.nets.onlyA, true));
+    h += sec("cmpNetsOnlyB", r.nets.onlyB.length, nl(r.nets.onlyB, false));
+    return h + `<div class="acts" style="margin:6px 0 0">${none ? "" : `<button id="bCmpCsv" type="button">${esc(t("cmpCsv"))}</button>`}<button id="bCmp" type="button">${esc(t("cmpOpen"))}</button><button id="bCmpClear" type="button">${esc(t("cmpClear"))}</button></div></div>`;
+  }
+  async function compareFiles(files) {
+    const boards = [...files]; if (!boards.length || !S.board) return;
+    const a = S.board;
+    try { if (window.PWLimits) PWLimits.checkBytes("board", boards.reduce((n, f) => n + f.size, 0), LANG); } catch (e) { toast(e.message); return; }
+    toast(t("loading"));
+    try {
+      const data = await Promise.all(boards.map(async f => ({ name: f.name, data: await readFile(f) })));
+      const b = await parseBoard(data, { fzKey: BVFormats.parseFzKey(LS.get("bv_fzkey", "")), lang: LANG });
+      if (S.board !== a) return;
+      S.cmp = { name: data.map(d => d.name).join(", "), r: PWRevCompare.compare(a, b) };
+      toast(""); S.sel = null; renderInfo(); showTab("info");
+      const el = $("cmpBox"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    } catch (e) { if (!e.cancelled) toast(e.message || String(e)); }
+  }
   function renderInfo() {
     const el = $("pane-info"), b = S.board;
     if (!b) { el.innerHTML = `<p class="dim">${esc(t("dropP"))}</p>`; return; }
@@ -699,6 +737,7 @@
           (pg ? `<div style="font-size:13px;margin-bottom:6px">${esc(t("kbExact"))}</div>` : "") +
           `<div class="acts" style="margin:0">${pg ? `<a class="btn pri" data-kb="exact" href="${KBH(`/kb/${esc(pg)}`)}" target="_blank" rel="noopener">${esc(t("kbBoardPage"))} ↗</a>` : ""}<a class="btn" data-kb="board" href="${KBH(`/#board/${enc(bn)}`)}" target="_blank" rel="noopener">${esc(t("casesBoard"))} ↗</a><a class="btn" href="${KBH(`/#bios/${enc(bn)}`)}" target="_blank" rel="noopener">${esc(t("biosSch"))} ↗</a></div>` +
           `<div class="dim" style="font-size:11px;margin-top:6px">${esc(t("kbRank"))}</div></div>`; }
+      h += cmpBox();
       h += `<p class="dim">${esc(t("nothing"))}</p>${legend}`;
       h += `<div class="box"><h4>${esc(t("notes"))}</h4><textarea data-note="board">${esc(S.notes.board || "")}</textarea><div class="dim" style="font-size:11px;margin-top:4px">${esc(t("notesHint"))}</div><div class="acts" style="margin-bottom:0"><button id="bExport">${esc(t("exportNotes"))}</button></div></div>`;
     } else if (s.kind === "part" || s.kind === "pin") {
@@ -1020,11 +1059,14 @@
   }
   // clicks inside the side panel
   $("side").addEventListener("click", e => {
-    const a = e.target.closest("[data-part],[data-net],[data-pin],[data-nail],[data-act],[data-tab],[data-rail],#bExport");
+    const a = e.target.closest("[data-part],[data-net],[data-pin],[data-nail],[data-act],[data-tab],[data-rail],#bExport,#bCmp,#bCmpClear,#bCmpCsv");
     if (!a) return;
     if (a.dataset.rail != null) { S.powerSel = a.dataset.rail; renderPower(); $("pane-power").scrollTop = 0; select({ kind: "net", net: a.dataset.rail }, { tab: false }); return zoomToNet(a.dataset.rail); }
     if (a.dataset.tab) return showTab(a.dataset.tab);
     if (a.id === "bExport") return exportNotes();
+    if (a.id === "bCmp") { const inp = document.createElement("input"); inp.type = "file"; inp.multiple = true; inp.onchange = () => compareFiles(inp.files); inp.click(); return; }
+    if (a.id === "bCmpClear") { S.cmp = null; return renderInfo(); }
+    if (a.id === "bCmpCsv" && S.cmp) return dl(new Blob(["\ufeff" + PWRevCompare.csv(S.cmp.r, S.board.fileName, S.cmp.name)], { type: "text/csv" }), (S.board.fileName || "board").replace(/[^\w.\-]+/g, "_").slice(0, 60) + ".compare.csv");
     if (a.dataset.part != null) return select({ kind: "part", i: +a.dataset.part }, { zoom: true, tab: a.closest("#pane-power,#pane-log,#pane-ask") ? false : undefined });
     if (a.dataset.pin != null) return select({ kind: "pin", i: +a.dataset.pin }, { zoom: false });
     if (a.dataset.nail != null) return select({ kind: "nail", i: +a.dataset.nail }, { zoom: true });
