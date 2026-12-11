@@ -370,6 +370,10 @@
     document.title = b.fileName + " · Shubietah Boardview";
     cv.focus();
     applyHint();
+    if (window.PWBridge && PWBridge.embedded) {
+      const pins = []; b.pins.forEach(p => { if (p.part >= 0) pins.push([b.parts[p.part].name, String(p.num), p.net || ""]); });
+      PWBridge.summary({ file: b.fileName, format: b.format, parts: b.parts.map(p => p.name), pins: pins, nets: b.nets.size });
+    }
   }
   /* ================= deep-link hint: #find=NET or #part=REF ================= */
   // A link such as /boardview#find=PP1V1 (from /troubleshoot) only says what to look for once the
@@ -431,6 +435,11 @@
     if (opts.tab !== false) showTab("info");
     if (s && opts.zoom) zoomToSel();
     if (s && PDF.doc && opts.pdf !== false) { const q = s.kind === "part" ? b.parts[s.i].name : s.kind === "pin" && opts.pdfPart ? b.parts[b.pins[s.i].part].name : s.net; if (q) pdfSearch(q, { jump: PDF.visible() }); }
+    if (s && window.PWBridge) {
+      if (s.kind === "part") PWBridge.select("part", b.parts[s.i].name);
+      else if (s.kind === "pin") { const p = b.pins[s.i], ref = p.part >= 0 ? b.parts[p.part].name : ""; PWBridge.select("pin", ref + "." + p.num, { ref: ref, pin: String(p.num), net: s.net || "" }); }
+      else if (s.net) PWBridge.select("net", s.net);
+    }
   }
   function zoomToSel() {
     const b = S.board, s = S.sel; if (!s) return;
@@ -870,4 +879,23 @@
   if (/[?&]demo\b/.test(location.search)) $("bDemo").click();
   applyHint();
   window.BVApp = { state: S }; // for automated checks
+  /* ================= PCB Workbench: side by side with the schematic (only inside /pcb-workbench) ================= */
+  if (window.PWBridge) PWBridge.init("board", {
+    probe: (kind, name) => {
+      if (!S.board) { $("q").value = name; return; }
+      const Q = name.toUpperCase();
+      if (kind === "net") {
+        for (const k of S.board.nets.keys()) if (k.toUpperCase() === Q) { select({ kind: "net", net: k }); zoomToNet(k); return; }
+      } else {
+        const f = findName(name);
+        if (f && f.kind === "part") { select(f, { zoom: true }); return; }
+        if (f && f.kind === "pin") { select(f, { zoom: true }); return; }
+      }
+      $("q").value = name; toast(t("notFound") + ": " + name);
+    },
+    look: (lang, light) => {
+      if (LANG !== lang) $("bLang").click();
+      if (document.body.classList.contains("light") !== light) $("bTheme").click();
+    },
+  });
 })();

@@ -208,6 +208,7 @@
     renderAll();
     showPage(1);
     applyHint();
+    sendSummary();
   }
   function parseAndShowLabels() {
     const st = S.res.stats, ocrPages = S.pages.filter((p) => p.how === "ocr").length;
@@ -289,6 +290,7 @@
     if (e.target.tagName === "INPUT") return;
     const tr = e.target.closest("tr[data-ref]"); if (!tr) return;
     S.sel = tr.dataset.ref; S.selNet = null; renderParts();
+    if (window.PWBridge) PWBridge.select("part", S.sel);
     const p = S.res.parts.find((x) => x.ref === S.sel);
     if (p && p.at && p.at.length) {
       // zoom in far enough to read the label
@@ -387,6 +389,7 @@
     renderNetNote();
     $("nNets").textContent = conn.rows.length;
     renderNets();
+    sendSummary();
   }
   const skipText = (k) => t(k === "ocr" ? "skipOcr" : "skip_" + String(k).replace("-", ""));
   function renderNetNote() {
@@ -418,6 +421,8 @@
     const tr = e.target.closest("tr[data-np]"); if (!tr) return;
     S.selNet = { page: +tr.dataset.np, id: +tr.dataset.ni }; S.sel = null;
     renderNets(); showPage(S.selNet.page);
+    const row = S.conn.rows.find((r) => r.page === S.selNet.page && r.id === S.selNet.id);
+    if (window.PWBridge && row) PWBridge.select("net", row.names[0] || "", { members: row.members });
   });
   function drawNet(n, z) {
     const ov = $("pvov"); ov.innerHTML = "";
@@ -444,14 +449,51 @@
   }
   function applyHint() {
     const h = readHint(), v = h.part || h.find; if (!v) return;
+    showName(v);
+  }
+  // select a part, a named net, a rail or a ground by its exact name (case ignored); else filter by it
+  function showName(v, kind) {
     $("flt").value = v;
-    if (!S.res) return;
-    const p = S.res.parts.find((x) => x.ref.toUpperCase() === v.toUpperCase());
+    if (!S.res) return false;
+    const V = v.toUpperCase();
+    if (kind === "net" && S.conn && S.conn.done) {
+      const r = S.conn.rows.find((x) => x.names.some((n) => n.toUpperCase() === V));
+      if (r) {
+        $("flt").value = "";
+        const b = document.querySelector('#tabs [data-t="nets"]'); if (b) b.click();
+        renderNets();
+        const tr = $("tNets").querySelector('tr[data-np="' + r.page + '"][data-ni="' + r.id + '"]'); if (tr) tr.click();
+        return true;
+      }
+    }
+    const p = kind === "net" ? null : S.res.parts.find((x) => x.ref.toUpperCase() === V);
     const tab = p ? "parts" : S.res.rails.some((r) => r.name.toUpperCase() === v.toUpperCase()) ? (S.res.rails.find((r) => r.name.toUpperCase() === v.toUpperCase()).kind === "gnd" ? "gnd" : "rails") : "nets";
     renderAll(); renderNets();
     const b = document.querySelector('#tabs [data-t="' + tab + '"]'); if (b) b.click();
     if (p) { const tr = $("tParts").querySelector('tr[data-ref="' + CSS.escape(p.ref) + '"]'); if (tr) tr.click(); }
+    return !!p || S.res.rails.some((r) => r.name.toUpperCase() === V);
   }
+
+  // ---------- PCB Workbench: side by side with the board (only inside /pcb-workbench) ----------
+  function sendSummary() {
+    if (!window.PWBridge || !PWBridge.embedded || !S.res) return;
+    PWBridge.summary({
+      file: S.name, parts: S.res.parts.filter((p) => !p.user).map((p) => p.ref),
+      rails: S.res.rails.map((r) => r.name),
+      nets: S.conn && S.conn.done ? S.conn.rows.map((r) => ({ page: r.page, names: r.names, members: r.members, status: r.status })) : null,
+    });
+  }
+  if (window.PWBridge) PWBridge.init("schematic", {
+    probe: (kind, name) => {
+      if (kind === "pin") { const i = name.lastIndexOf("."); name = i > 0 ? name.slice(0, i) : name; kind = "part"; }
+      showName(name, kind);
+    },
+    cmd: (c) => { if (c === "readNets" && S.res) { const b = document.querySelector('#tabs [data-t="nets"]'); if (b) b.click(); } },
+    look: (lang, light) => {
+      if (I.lang !== lang) $("bLang").click();
+      if (document.body.classList.contains("light") !== light) $("bTheme").click();
+    },
+  });
   window.addEventListener("hashchange", applyHint);
   applyHint();
 

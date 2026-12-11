@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- PCB Workbench: schematic and board side by side. Files are read locally in each pane; nothing is uploaded. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; frame-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
+<title>PCB Workbench (Beta): schematic and boardview side by side | Shubietah</title>
+<meta name="description" content="Open a schematic PDF and a boardview file side by side and click a part or net in one to find it in the other. Beta. Runs in your browser; nothing is uploaded.">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#0B1220;--panel:#131C2E;--panel2:#1A2438;--line:#24314A;--fg:#E5E7EB;--dim:#94A3B8;--bv:#2DD4BF;--bv-on:#042f2a;--warn:#F59E0B;--ok:#4ADE80;--fail:#ff8a8a;--failbg:#3a1515;--warnbg:#3a2a0a}
+body.light{--bg:#F3F6F4;--panel:#fff;--panel2:#EDF3EF;--line:#D5E0D9;--fg:#0F1A14;--dim:#5B6B62;--bv:#0F766E;--bv-on:#fff;--warn:#B45309;--ok:#15803D;--fail:#B91C1C;--failbg:#FEE2E2;--warnbg:#FEF3C7}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,Segoe UI,Roboto,"Noto Sans Arabic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--bv)}
+button,.btn{font:inherit;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--bv)}
+button.on{background:var(--bv);color:var(--bv-on);border-color:var(--bv)}
+button:focus-visible,.btn:focus-visible{outline:2px solid var(--bv);outline-offset:1px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+bdi.mono{unicode-bidi:isolate;direction:ltr}
+.dim{color:var(--dim)}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;color:var(--fg);text-decoration:none;font-weight:700}
+.brand .ic{width:30px;height:30px;border-radius:8px;background:var(--bv);color:var(--bv-on);display:grid;place-items:center}
+.proto{font-size:11px;font-weight:700;border:1px solid var(--warn);color:var(--warn);border-radius:6px;padding:1px 6px}
+.hsp{flex:1}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--panel2);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip b{font-weight:600}
+.chip.warn{border-color:var(--warn);color:var(--warn)}
+.chip.ok{border-color:var(--ok)}
+#tabsM{display:none;gap:4px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+main{flex:1;display:flex;min-height:0}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column}
+.pane iframe{flex:1;border:0;width:100%;background:var(--bg)}
+#split{width:6px;cursor:col-resize;background:var(--line);flex:none}
+#split:hover,#split.drag{background:var(--bv)}
+#drawer{background:var(--panel);border-top:1px solid var(--line);max-height:42vh;display:flex;flex-direction:column}
+#drawer.closed #dBody{display:none}
+#dHead{display:flex;align-items:center;gap:8px;padding:6px 12px;flex-wrap:wrap}
+#dHead h2{font-size:14px;margin:0}
+#msg{font-size:13px;min-height:1.4em}
+#msg.warn{color:var(--warn)}
+#dBody{overflow:auto;padding:0 12px 10px}
+.warnbox{border:1px solid var(--warn);background:var(--warnbg);border-radius:8px;padding:8px 10px;margin:6px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:start;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;position:sticky;top:0;background:var(--panel)}
+tr[data-i]{cursor:pointer}
+tr[data-i]:hover{background:var(--panel2)}
+.st{font-size:12px;border-radius:6px;padding:1px 6px;border:1px solid var(--line);white-space:nowrap}
+.st.agrees{border-color:var(--ok);color:var(--ok)}
+.st.differs{border-color:var(--fail);color:var(--fail)}
+.st.unchecked{color:var(--dim)}
+.st.inf{border-style:dashed}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.note{font-size:12px;color:var(--dim);margin:4px 0}
+html[lang=ar] [lang=en]:not(html){display:none!important}
+html[lang=en] [lang=ar]:not(html){display:none!important}
+@media (max-width:900px){
+  #tabsM{display:flex}
+  main .pane{display:none}
+  main .pane.act{display:flex}
+  #split{display:none}
+  .chip{max-width:200px}
+  #drawer{max-height:none;flex:none}
+  body.m-check #drawer{flex:1}
+  body.m-check main{display:none}
+  body:not(.m-check) #drawer #dBody{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://www.shubietah.com/" target="_blank" rel="noopener"><span class="ic"><svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="22" height="22" rx="3"/><path d="M11 11h4v4h-4zM19 17h3M17 21h5M11 19v3"/></svg></span><span data-i18n="brand">PCB Workbench</span></a>
+  <span class="proto" data-i18n="beta" data-i18n-title="betaTip" title="Early version. Check every result against the drawing and the board.">BETA</span>
+  <span class="chip" id="cSch"><span data-i18n="schematic">Schematic</span>: <span class="dim" data-i18n="notOpen">not open</span></span>
+  <span class="chip" id="cBoard"><span data-i18n="board">Board</span>: <span class="dim" data-i18n="notOpen">not open</span></span>
+  <span class="chip" id="cMatch" hidden></span>
+  <span class="hsp"></span>
+  <button id="bLink" class="on" aria-pressed="true" data-i18n-title="linkTip" title="Click a part or net in one pane to find it in the other"><span aria-hidden="true">⇄</span> <span data-i18n="link">Link</span></button>
+  <button id="bLang" data-i18n="langBtn">العربية</button>
+  <button id="bTheme" data-i18n="theme" aria-label="Light or dark">Light / dark</button>
+</header>
+<nav id="tabsM" aria-label="View">
+  <button data-v="sch" class="on" data-i18n="schematic">Schematic</button>
+  <button data-v="board" data-i18n="board">Board</button>
+  <button data-v="check" data-i18n="check">Check</button>
+</nav>
+<main>
+  <section class="pane act" id="pSch" aria-label="Schematic"><iframe id="fSch" title="Schematic Reader" src="schematic.html?embed=1"></iframe></section>
+  <div id="split" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize"></div>
+  <section class="pane" id="pBoard" aria-label="Board"><iframe id="fBoard" title="Boardview" src="boardview.html?embed=1"></iframe></section>
+</main>
+<section id="drawer" class="closed">
+  <div id="dHead">
+    <button id="bDrawer" aria-expanded="false"><span data-i18n="check">Check</span> ▾</button>
+    <span id="msg" role="status" aria-live="polite"><span class="dim" data-i18n="hint">Open a schematic PDF in the Schematic pane and its board file in the Board pane. Files stay on your computer.</span></span>
+  </div>
+  <div id="dBody">
+    <div id="warnRev"></div>
+    <div class="sum" id="sumParts"></div>
+    <div class="note" data-i18n="netNote">Schematic nets are read from the drawn wires, so they are inferred, not verified. Board nets come from the board file. A net is checked only through pins whose reference and pin number both exist on the board.</div>
+    <div class="sum" id="sumNets"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0">
+      <button id="bShow" data-v="differs" class="on" data-i18n="showDiff">Differs</button>
+      <button id="bShowAll" data-v="all" data-i18n="showAll">All</button>
+      <button id="bCsv" data-i18n="csv">Export CSV</button>
+    </div>
+    <table><thead><tr><th data-i18n="thStatus">Check</th><th data-i18n="thSch">Schematic net (inferred)</th><th data-i18n="thBoard">Board net (file)</th><th data-i18n="thPins">Pins compared</th><th data-i18n="thPage">Page</th></tr></thead><tbody id="tCmp"><tr><td colspan="5" class="dim" data-i18n="cmpWait">Open both files and press "Read wires" in the schematic Nets tab.</td></tr></tbody></table>
+  </div>
+</section>
+<script src="pcb-workbench/pw-compare.js"></script>
+<script src="pcb-workbench/pw-workbench.js"></script>
+</body>
+</html>

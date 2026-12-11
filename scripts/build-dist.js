@@ -3,7 +3,7 @@
 "use strict";
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), OUT = path.join(ROOT, "dist");
-const SHIP = ["index.html", "boardview.html", "schematic.html", "app.css", "boardview", "schematic", "pcb-workbench", "kb-visuals/kb-visuals.js", "icons", "LICENSE", "NOTICE"];
+const SHIP = ["index.html", "boardview.html", "schematic.html", "pcb-workbench.html", "app.css", "boardview", "schematic", "pcb-workbench", "kb-visuals/kb-visuals.js", "icons", "LICENSE", "NOTICE"];
 fs.rmSync(OUT, { recursive: true, force: true });
 for (const rel of SHIP) {
   const src = path.join(ROOT, rel); if (!fs.existsSync(src)) continue;

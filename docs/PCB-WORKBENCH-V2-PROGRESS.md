@@ -16,7 +16,7 @@ Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-mer
 |---|---|---|---|
 | M0 | Baseline, security audit, tests, architecture decisions | **done** | #307 |
 | M1 | Extraction/OCR + source evidence, vector connectivity with validation | **done** (99 % target not met: 92.6 %, so labelled inferred; OCR preprocessing moved to M6) | #310, #311, #343 |
-| M2 | Shared graph, boardview cross-probe, workbench UI, format improvements (KiCad) | in progress — part 1 (KiCad .kicad_pcb reader) done | M2a PR |
+| M2 | Shared graph, boardview cross-probe, workbench UI, format improvements (KiCad) | in progress — part 1 KiCad reader (#345), part 2 /pcb-workbench cross-probe + net check | #345, M2b PR |
 | M3 | Circuit blocks + power sequence | not started | — |
 | M4 | Measurements, local projects, KB integration | not started | — |
 | M5 | Optional evidence-grounded AI (deterministic first) | not started | — |
@@ -109,6 +109,18 @@ Files: `pcb-workbench/pw-vector.js`, `pcb-workbench/pw-connect.js`, `tools/tests
 
 `boardview/bv-formats.js` reads `.kicad_pcb` (KiCad 4/5 `module` and KiCad 6-8 `footprint`): pads (rotated with the footprint, mm → mils, y up), nets, pin functions, through-hole parts, vias (as probe points), Edge.Cuts outline (lines, rects, circles, polygons, both arc styles). Written from the public file format description, not a port.
 Checks: `node tools/tests/boardview_formats_test.js` (demo board written as KiCad 8 and KiCad 5, rotation, pin function, TH, via, arc; plus 3 real open boards when fetched). Pads checked against copper tracks of the same net: ESP32-PoE 400/404, KiCad 8 `pic_programmer` 119/119, `video` 1321/1344 (the rest are neighbouring pads). Pad-to-net equal to the independent reader on ESP32-PoE 457/457. Parse time: 32 ms / 30 ms / 252 ms (6.5 MB). Fuzz: 2427 checks.
+
+## M2 part 2 — /pcb-workbench (11 Dec)
+
+`pcb-workbench.html` (beta, noindex, not linked from the menu yet): Schematic Reader and Boardview side by side (iframes of the normal pages with `?embed=1`, draggable splitter; phone: Schematic / Board / Check tabs).
+- `pcb-workbench/pw-bridge.js` (loaded by both pages, does nothing unless inside the workbench): postMessage to the parent with the exact origin; a probe from the other pane is applied with echo off, and the workbench also ignores an echo within 800 ms, so selections never loop.
+- Cross-probe: part ↔ part by **exact reference** (case ignored), board pin → its part, net ↔ net by exact name; an unnamed schematic net goes to the board net its pins land on (majority, tie = no answer, labelled inferred). Not found is said, never guessed.
+- Board identity: matched / only in schematic / only on board / repeated on board. Under 60 % match (both sides ≥ 5 parts) linking pauses until the user presses "Link anyway".
+- Net check (`pcb-workbench/pw-compare.js`): each inferred schematic net is checked through its ref.pin members that exist on the board: agrees / differs / not checked, plus "name differs" (KiCad `/sheet/NAME` compared by last part). CSV export.
+- Language and theme are set once in the workbench and passed to both panes.
+- Tests: `node tools/tests/pw_compare_test.js` (16), `node tools/tests/browser/m2_workbench_test.js` (27: both directions, no echo, missing part, Link off, wrong board pause + confirm, Arabic/light/phone, ESP32-PoE real files, standalone pages unchanged).
+- ESP32-PoE Rev C result: 104 of 110 schematic parts on the board (J1-J3, J6, SP1, XTAL2 are drawing-only labels or have other refs on the board); net check 20 agree, 3 differ, 119 not checked (most schematic nets reach fewer than 2 numbered pins). The 3 "differ" rows are real schematic-reading errors that the board netlist exposes (e.g. +3.3V merged with +3.3VLAN).
+- Not done in M2 (moved): left explorer / right inspector / minimap as their own panels (each pane keeps its own lists and info), separate-monitor window, undo/redo, virtualised lists, aliases/candidates for near-matching references.
 
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 

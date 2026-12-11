@@ -6,8 +6,9 @@
 
 | Tool | What it does |
 |---|---|
-| **Boardview** | Opens board files: Test_Link BRD (plain and encoded), BRDOUT, BDV, ASC (pins/nails/format), BVR 1 and 3, C_PIN CAD, GenCAD, Fabmaster FATF, Mentor Neutral, TVW (parts and pins), ASUS FZ (only with a key you own; no key is included). Search parts and nets, top/bottom/mirror, follow a signal through series parts, measure distance, notes, and open the schematic PDF beside the board. |
+| **Boardview** | Opens board files: Test_Link BRD (plain and encoded), BRDOUT, BDV, ASC (pins/nails/format), BVR 1 and 3, C_PIN CAD, GenCAD, Fabmaster FATF, Mentor Neutral, TVW (parts and pins), KiCad .kicad_pcb, ASUS FZ (only with a key you own; no key is included). Search parts and nets, top/bottom/mirror, follow a signal through series parts, measure distance, notes, and open the schematic PDF beside the board. |
 | **Schematic Reader** | Opens a schematic PDF or picture. Lists parts with values, power rails, grounds and unknown labels; follows the wires drawn in CAD PDFs to list nets (always marked *inferred*: check them on the drawing). Scanned pages are read with the built-in OCR. |
+| **PCB Workbench** (beta) | Schematic and board side by side. Click a part or net in one to find it in the other (exact references only; a board that does not match is flagged and linking pauses until you confirm). Checks the schematic's inferred nets against the board file's nets and lists where they differ. |
 
 English or Arabic (one at a time), dark and light, desktop and phone. No account, no AI, no internet connection needed.
 
@@ -50,7 +51,7 @@ Open http://127.0.0.1:8787 in Chrome, Edge or Firefox. The little server only ha
 - Schematic values are matched by position; nets read from drawn wires are **inferred**, not verified (about 92 % of pin connections were right against a real board netlist, and many pins are not reached). Check everything on the drawing or with a meter before acting on it.
 - Dense scans and phone photos read poorly with OCR.
 - The desktop app cannot save the CSV/JSON export on every Linux desktop yet; use the browser version for exports if the button does nothing.
-- KiCad boards, Gerber, ODB++ and IPC-2581 are not supported yet.
+- Gerber, ODB++, IPC-2581 and EAGLE boards are not supported yet.
 
 ## Build it yourself
 ```bash
