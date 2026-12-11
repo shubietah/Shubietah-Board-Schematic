@@ -5,8 +5,8 @@ Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-mer
 
 ## Resume here (checkpoint)
 
-- **Last completed:** M4 part 1 (Boardview Log tab + saved projects). Before it: M3 part 1 (#347), M2 (#345, #346), M1 (#310, #311, #343), public repo (#344).
-- **In progress:** M5 (deterministic, evidence-cited assistant that abstains). M3 part 2 and M4 KB links wait for trusted evidence sources (see their sections).
+- **Last completed:** M5 (Boardview Assist tab, rule-based). Before it: M4 part 1 (#351), M3 part 1 (#347), M2 (#345, #346), M1 (#310, #311, #343), public repo (#344).
+- **In progress:** final traceability matrix and acceptance report; then M6. M3 part 2 and M4 KB links wait for trusted evidence sources (see their sections).
 - **To resume:** `git fetch origin && git checkout -B claude/project-thread-l86aur origin/main`, read this file, run `bash tools/tests/run_all.sh`, continue with the first unchecked item of the current milestone.
 - Private test files (never commit): project folder `schematic-reader-test/` (PDFs + eval scripts). Open-source ground truth is fetched by `tools/tests/fixtures/fetch_open_fixtures.sh` (added in M1).
 
@@ -19,10 +19,10 @@ Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-mer
 | M2 | Shared graph, boardview cross-probe, workbench UI, format improvements (KiCad) | **done** (core; panels listed under M2 part 2 moved) | #345, #346 |
 | M3 | Circuit blocks + power sequence | part 1 done: Power tab (rails, sources, missing-rail checks) from the board netlist | #347 |
 | M4 | Measurements, local projects, KB integration | part 1 done: Log tab (readings vs references), IndexedDB projects, project file with checksum, CSV | M4a PR |
-| M5 | Optional evidence-grounded AI (deterministic first) | not started | — |
+| M5 | Optional evidence-grounded AI (deterministic first) | deterministic part done: Assist tab (labelled evidence, abstains, report); optional model backend not built (needs owner approval: paid service + server) | M5 PR |
 | M6 | Advanced features + SEO | not started | — |
 
-Overall: 3 of 7 milestones complete (M0, M1, M2); M3 and M4 part 1 done.
+Overall: M0, M1, M2 complete; M3, M4 part 1 and M5 (rule-based part) done.
 
 ## M0 — done (11 Dec 2026)
 
@@ -142,6 +142,17 @@ Checks: `node tools/tests/boardview_formats_test.js` (demo board written as KiCa
 - Tests: `node tools/tests/pw_measure_test.js` (24), `node tools/tests/browser/m4_log_test.js` (27: pending/match/outlier/incompatible in the UI, delete + undo, save, reload reopens by hash, other-board warning, export/import, edited file refused, CSV, Arabic, two-step delete, phone width, nothing sent).
 - Also: Boardview tab row scrolls instead of overflowing on phones (6 tabs); dropdowns use the page style.
 - Not done yet (M4 part 2): links from a reading or board to matching KB repair cases (needs a reviewed board-model ↔ case mapping so nothing is invented); readings in /schematic and /pcb-workbench (Boardview only for now); photo attachments.
+
+## M5 — Assist tab in Boardview, rule-based (11 Dec)
+
+`pcb-workbench/pw-assist.js` (browser + Node). Boardview has a new **Assist** tab (EN/AR). No AI model, no key, no network: fixed rules over the board file, the Power rules (M3) and the user's readings (M4).
+- Questions: a rail with "why/no/missing/لماذا/لا يوجد…" (trace a missing rail), a net, a part, a pin (`U7.3`), "next", "compare", "report" (and Arabic words). Quick buttons: what to check next, compare my readings, repair report, about the selection.
+- Every line carries a label: **board file** (fact from the file), **inferred** (rule-based guess with its evidence and confidence), **your reading** / **your reference**, **general habit** (not board-specific), **unknown** (expected voltage, pin function, timing: never guessed). Names in the answer link to the board.
+- Missing rail: sources, series parts, readings on the rail, the first upstream rail measured outside tolerance ("start there"), or "inputs measured OK, look between them and the rail", rails not measured yet, a short-to-ground hint only when a resistance reading is below the user's reference (lists the capacitors on that net, labelled general habit), and the ordered checks with "already measured" marks.
+- Abstains: no board name and no known request → examples from this board; names that are not on the board → "X is not on this board" and nothing is said about them; a pin that does not exist is not invented. Question text is only matched against board names and a word list; HTML/injection text is never run or repeated as a claim. Readings saved for another board are warned about and readings on pins not on this board are left out.
+- Repair report: board file + SHA-256, project details, readings table with statuses, totals, left-out readings, disclaimer; downloads as Markdown.
+- Tests: `node tools/tests/pw_assist_test.js` (25, incl. hallucinated names, injection, other-board readings, ESP32-PoE), `node tools/tests/browser/m5_assist_test.js` (19: labels, links, abstention, injection not run, Log readings, report download, Arabic, phone, nothing sent).
+- Not built: the optional model backend (spec: authenticated server, rate limits, cost caps, consent, redaction). It needs a paid service and a server, so it waits for an owner decision. Also not built: historical KB cases in answers (needs a reviewed board ↔ case mapping), image analysis, replacement-part comparison.
 
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 

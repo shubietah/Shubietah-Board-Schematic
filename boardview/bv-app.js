@@ -54,6 +54,40 @@
       pwSources: "Possible sources", pwNoSrc: "No regulator or switch found for this rail in the board file.", pwSeries: "Joined to other rails through", pwFilters: "Filtered supplies fed from here", pwUp: "Upstream rails (through the parts above)", pwSteps: "If this rail is missing, check in this order",
       pwIn: "input", pwCtl: "control signals (by name)", pwVia: "via", pwCycle: "loop", pwConf_medium: "medium confidence", pwConf_low: "low confidence",
       "pk_switcher": "switching regulator", "pk_switcher-fet": "switching stage (transistor)", "pk_linear-or-switch": "linear regulator or load switch", "pk_power-switch": "power switch",
+      tAsk: "Assist", asNote: "Answers come from fixed rules that run in this browser (no AI model, nothing is sent). Every line says where it comes from; when the board file cannot tell, it says unknown instead of guessing.",
+      asPh: "Ask about this board: why no +3V3 · U7 · U7.3 · next · compare · report", asAsk: "Ask", asQNext: "What to check next", asQCompare: "Compare my readings", asQReport: "Repair report", asQSel: "About the selection",
+      tag_board: "board file", tag_inferred: "inferred", tag_measured: "your reading", tag_reference: "your reference", tag_heuristic: "general habit", tag_unknown: "unknown",
+      a_noBoard: "Open a board file first.", a_otherBoard: "Your project was saved for a different board file, so readings may not match these pins.",
+      a_offBoard: "{n} saved reading(s) are on pins or nets that are not on this board and were left out: {list}.", a_notOnBoard: "{name} is not on this board.",
+      a_abstain: "I can only answer about names on this board and a few requests. Try a rail, a part or a pin, for example: {examples}. Or ask: next, compare, report.",
+      a_abstainNames: "I can't answer about names that are not on this board. Examples that are on it: {examples}.", a_alsoFound: "Also on this board from your question: {list}.",
+      a_netFacts: "{net} joins {pins} pins on {parts} parts and {tp} test points.", a_netGnd: "{net} looks like ground by its name.", a_netRailV: "{net} looks like a power rail; {v} V comes from its name only.",
+      a_netRail: "{net} looks like a power rail by its name; the name does not say the voltage.", a_netSig: "What {net} carries is not known from the board file (not a rail or ground by name).",
+      a_netParts: "Parts on {net} (pins): {list}{more}.", a_more: " and {more} more",
+      a_src_sw: "{part} is probably a switching regulator for {net}: its pin reaches the rail through the coil {coil}. Input: {inputs}. Control signals by name: {controls}. ({conf})",
+      a_src_lin: "{part} may be a linear regulator or load switch for {net}: it has pins on {inputs} and {net}; which side is the input is not known. ({conf})",
+      a_src_q: "{part} may switch {net} from {inputs}; the gate drive and direction need the schematic. ({conf})",
+      a_series: "{part} ({kind}) joins {net} to {other}.", a_noSrc: "No regulator or switch for {net} was found in the board file.",
+      a_unkExpected: "The expected voltage of {net}, when it should appear and its enable level are not in the board file. Use the schematic or the datasheet.",
+      a_readOn: "{target}: {value} {unit} ({mode}, {state}) — {status}", a_refOn: "{target}: reference {value} {unit} ({mode}, {state}), from {source}{tol}",
+      a_shortHint: "Resistance to ground on {net} is below your reference, so look for a short. On many boards a shorted capacitor or the chip it feeds is the cause; the board file cannot say which. Capacitors on {net}: {caps}.",
+      a_upBad: "Your reading on {up} (feeds {net} through {via}) is outside tolerance. Start there, before {net}.",
+      a_upOk: "The rails that feed {net} were measured within tolerance: {ups}. So look at the parts between them and {net}: the source, its enable and the coil.",
+      a_upTodo: "Not measured yet (rails that feed this one): {ups}.", a_steps: "Checks for {net}, in order:", a_stepDone: "already measured",
+      a_notRail: "{net} does not look like a power rail by its name, so there is no rail trace for it.",
+      a_pinFacts: "{pin} is on net {net}, shared with {others} other pins.", a_pinNoNet: "{pin} has no net in the board file.",
+      a_unkPinFn: "What this pin does (supply, enable, feedback…) is not in the board file. It needs the datasheet of {part}.",
+      a_partFacts: "{part}: {pins} pins, side {side}{desc}.", a_partPins: "Pins of {part}: {list}{more}.", a_partSrc: "{part} is probably a {kind} for {net} ({conf}).",
+      a_partSeries: "{part} joins {net} to {other}.", a_partFilter: "{part} is in an LC filter fed from {net}.",
+      a_unkPartFn: "The part's function beyond the text in the file is not known; check its marking and datasheet.", a_unkPart: "The board file has no value or part number for {part}; it is not guessed.",
+      a_noReadings: "No readings on this board yet. Add them in the Log tab.", a_cmpTotals: "Your readings: {match} within tolerance, {outlier} outside, {incompatible} under different conditions, {pending} with nothing to compare.",
+      a_nextRail: "{target} is outside tolerance. Rail {net}, first checks:", a_nextNet: "{target} is outside tolerance. Parts on {net}: {list}{more}. Check them against the schematic.",
+      a_nextRef: "{n} reading(s) have no reference with a tolerance yet: {list}. Add one (from a good board, schematic or datasheet) to compare.",
+      a_nextCond: "{n} reading(s) only have references taken under other conditions: {list}. Measure in the same power state and mode.",
+      a_nextRails: "Rails with a source on this board that you have not measured: {list}.",
+      a_nextHabit: "A common order: look at the board under light, then measure resistance to ground on the main rails with power off, then voltages from the input towards the load.",
+      rpTitle: "Repair report", rpBoard: "Board file", rpProject: "Project", rpReadings: "Readings", rpDownload: "Download report (.md)", rpNone: "No readings yet.", rpLeft: "Left out (not on this board)",
+      rpFoot: "Made in the browser by Shubietah Boardview. Statuses compare your readings only with references you entered; nothing here is a verified diagnosis.",
       pkS_bead: "ferrite bead", pkS_fuse: "fuse", pkS_coil: "coil", pkS_resistor: "resistor", pkS_link: "link",
       ps_short: "Power off, charger and battery removed: measure the resistance from {net} to ground. Compare with a good board; a reading near zero means something on this rail is shorted.",
       ps_series: "Power off: check {part} ({kind}) between {net} and {other} for continuity.",
@@ -110,6 +144,40 @@
       pwSources: "مصادر محتملة", pwNoSrc: "لم يوجد منظم أو مفتاح لهذا الخط في ملف البوردة.", pwSeries: "متصل بخطوط أخرى عبر", pwFilters: "تغذيات مفلترة من هذا الخط", pwUp: "الخطوط السابقة (عبر القطع أعلاه)", pwSteps: "إذا كان هذا الخط مفقودًا، افحص بهذا الترتيب",
       pwIn: "دخل", pwCtl: "إشارات تحكم (بالاسم)", pwVia: "عبر", pwCycle: "حلقة", pwConf_medium: "ثقة متوسطة", pwConf_low: "ثقة منخفضة",
       "pk_switcher": "منظم تبديلي", "pk_switcher-fet": "مرحلة تبديل (ترانزستور)", "pk_linear-or-switch": "منظم خطي أو مفتاح حمل", "pk_power-switch": "مفتاح طاقة",
+      tAsk: "المساعد", asNote: "الإجابات من قواعد ثابتة تعمل في هذا المتصفح (بدون ذكاء اصطناعي، ولا يُرسل شيء). كل سطر يذكر مصدره؛ وإذا لم يكن في ملف البوردة يقول غير معروف بدل التخمين.",
+      asPh: "اسأل عن هذه البوردة: لماذا لا يوجد +3V3 · U7 · U7.3 · التالي · قارن · تقرير", asAsk: "اسأل", asQNext: "ماذا أفحص بعد ذلك", asQCompare: "قارن قراءاتي", asQReport: "تقرير الصيانة", asQSel: "عن العنصر المحدد",
+      tag_board: "ملف البوردة", tag_inferred: "استنتاج", tag_measured: "قراءتك", tag_reference: "مرجعك", tag_heuristic: "عادة عامة", tag_unknown: "غير معروف",
+      a_noBoard: "افتح ملف بوردة أولًا.", a_otherBoard: "مشروعك محفوظ لملف بوردة مختلف، لذلك قد لا تطابق القراءات هذه الأطراف.",
+      a_offBoard: "{n} قراءة محفوظة على أطراف أو خطوط غير موجودة في هذه البوردة وتم استبعادها: {list}.", a_notOnBoard: "{name} غير موجود في هذه البوردة.",
+      a_abstain: "أستطيع الإجابة فقط عن أسماء موجودة في هذه البوردة وعن طلبات قليلة. جرّب خطًا أو قطعة أو رجلًا، مثل: {examples}. أو اكتب: التالي، قارن، تقرير.",
+      a_abstainNames: "لا أستطيع الإجابة عن أسماء غير موجودة في هذه البوردة. أمثلة موجودة فيها: {examples}.", a_alsoFound: "موجود أيضًا في البوردة من سؤالك: {list}.",
+      a_netFacts: "{net} يربط {pins} طرفًا على {parts} قطعة و {tp} نقطة فحص.", a_netGnd: "{net} يبدو أرضيًا من اسمه.", a_netRailV: "{net} يبدو خط تغذية؛ الجهد {v} V مأخوذ من الاسم فقط.",
+      a_netRail: "{net} يبدو خط تغذية من اسمه؛ الاسم لا يذكر الجهد.", a_netSig: "ما يحمله {net} غير معروف من ملف البوردة (ليس خط تغذية أو أرضي بالاسم).",
+      a_netParts: "القطع على {net} (الأطراف): {list}{more}.", a_more: " و {more} أخرى",
+      a_src_sw: "{part} غالبًا منظم تبديلي لـ {net}: طرفه يصل الخط عبر الكويل {coil}. الدخل: {inputs}. إشارات تحكم بالاسم: {controls}. ({conf})",
+      a_src_lin: "{part} قد يكون منظمًا خطيًا أو مفتاح حمل لـ {net}: له أطراف على {inputs} و {net}؛ جهة الدخل غير معروفة. ({conf})",
+      a_src_q: "{part} قد يوصل {net} من {inputs}؛ تشغيل البوابة والاتجاه يحتاجان المخطط. ({conf})",
+      a_series: "{part} ({kind}) يصل {net} بـ {other}.", a_noSrc: "لم يوجد منظم أو مفتاح لـ {net} في ملف البوردة.",
+      a_unkExpected: "الجهد المتوقع لـ {net} ومتى يظهر ومستوى التفعيل غير موجودة في ملف البوردة. ارجع إلى المخطط أو ورقة البيانات.",
+      a_readOn: "{target}: {value} {unit} ({mode}، {state}) — {status}", a_refOn: "{target}: مرجع {value} {unit} ({mode}، {state})، من {source}{tol}",
+      a_shortHint: "المقاومة إلى الأرضي على {net} أقل من مرجعك، فابحث عن قصر. في بوردات كثيرة يكون السبب مكثفًا مقصورًا أو الشريحة التي يغذيها؛ ملف البوردة لا يحدد أيهما. المكثفات على {net}: {caps}.",
+      a_upBad: "قراءتك على {up} (يغذي {net} عبر {via}) خارج السماحية. ابدأ من هناك قبل {net}.",
+      a_upOk: "الخطوط التي تغذي {net} قيست ضمن السماحية: {ups}. لذلك افحص القطع بينها وبين {net}: المصدر وتفعيله والكويل.",
+      a_upTodo: "لم تُقس بعد (خطوط تغذي هذا الخط): {ups}.", a_steps: "فحوصات {net} بالترتيب:", a_stepDone: "مقاس مسبقًا",
+      a_notRail: "{net} لا يبدو خط تغذية من اسمه، لذلك لا يوجد تتبع خط تغذية له.",
+      a_pinFacts: "{pin} على الخط {net}، مشترك مع {others} طرفًا آخر.", a_pinNoNet: "{pin} بلا خط في ملف البوردة.",
+      a_unkPinFn: "وظيفة هذا الطرف (تغذية، تفعيل، تغذية راجعة…) غير موجودة في ملف البوردة. تحتاج ورقة بيانات {part}.",
+      a_partFacts: "{part}: {pins} طرفًا، الوجه {side}{desc}.", a_partPins: "أطراف {part}: {list}{more}.", a_partSrc: "{part} غالبًا {kind} لـ {net} ({conf}).",
+      a_partSeries: "{part} يصل {net} بـ {other}.", a_partFilter: "{part} ضمن فلتر LC يتغذى من {net}.",
+      a_unkPartFn: "وظيفة القطعة غير معروفة بما يتجاوز النص في الملف؛ افحص كتابتها وورقة بياناتها.", a_unkPart: "ملف البوردة بلا قيمة أو رقم قطعة لـ {part}؛ ولا يتم تخمينها.",
+      a_noReadings: "لا قراءات على هذه البوردة بعد. أضفها في تبويب السجل.", a_cmpTotals: "قراءاتك: {match} ضمن السماحية، {outlier} خارجها، {incompatible} بظروف مختلفة، {pending} بلا شيء للمقارنة.",
+      a_nextRail: "{target} خارج السماحية. الخط {net}، أول الفحوصات:", a_nextNet: "{target} خارج السماحية. القطع على {net}: {list}{more}. افحصها مقابل المخطط.",
+      a_nextRef: "{n} قراءة بلا مرجع له سماحية: {list}. أضف مرجعًا (من بوردة سليمة أو المخطط أو ورقة البيانات) للمقارنة.",
+      a_nextCond: "{n} قراءة لها مراجع بظروف أخرى فقط: {list}. قِس بنفس حالة التشغيل والوضع.",
+      a_nextRails: "خطوط لها مصدر في هذه البوردة ولم تقسها: {list}.",
+      a_nextHabit: "ترتيب شائع: افحص البوردة بالنظر تحت الضوء، ثم قِس المقاومة إلى الأرضي على الخطوط الرئيسية والجهاز مطفأ، ثم الجهود من الدخل باتجاه الحمل.",
+      rpTitle: "تقرير الصيانة", rpBoard: "ملف البوردة", rpProject: "المشروع", rpReadings: "القراءات", rpDownload: "تنزيل التقرير (‎.md)", rpNone: "لا قراءات بعد.", rpLeft: "مستبعدة (غير موجودة في هذه البوردة)",
+      rpFoot: "أُنشئ في المتصفح بواسطة عارض اللوحات من شبيطة. الحالات تقارن قراءاتك فقط بالمراجع التي أدخلتها؛ لا شيء هنا تشخيص مؤكد.",
       pkS_bead: "فرايت", pkS_fuse: "فيوز", pkS_coil: "كويل", pkS_resistor: "مقاومة", pkS_link: "وصلة",
       ps_short: "الجهاز مطفأ والشاحن والبطارية مفصولان: قِس المقاومة من {net} إلى الأرضي. قارن مع بوردة سليمة؛ قراءة قريبة من الصفر تعني وجود قصر على هذا الخط.",
       ps_series: "الجهاز مطفأ: افحص استمرارية {part} ({kind}) بين {net} و {other}.",
@@ -131,7 +199,7 @@
     document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
     document.querySelectorAll("[data-tp]").forEach(e => { e.placeholder = t(e.dataset.tp); });
     $("bLang").textContent = LANG === "ar" ? "EN" : "ع";
-    renderInfo(); renderLists(); updateStat(); renderPower(); renderLog();
+    renderInfo(); renderLists(); updateStat(); renderPower(); renderLog(); renderAsk();
   }
 
   /* ================= state ================= */
@@ -418,7 +486,7 @@
     S.board = b; S.files = data; S.sel = null; S.hover = null; S.measure = null;
     b.fileName = b.fileName || data.map(d => d.name).join(", ");
     S.hash = await fileHash(data);
-    S.proj = null; S.projSaved = null; S.projOther = false; S.lastDeleted = null; S.delArm = false;
+    S.proj = null; S.projSaved = null; S.projOther = false; S.lastDeleted = null; S.delArm = false; S.askQ = ""; S.askR = null;
     try { const all = new Uint8Array(data.reduce((n, d) => n + d.data.length, 0)); let o = 0; data.forEach(d => { all.set(d.data, o); o += d.data.length; }); S.boardSha = await PWSchema.sha256(all); } catch (e) { S.boardSha = null; }
     if (window.PWStore && S.boardSha) PWStore.findByBoard(S.boardSha).then(P => { if (P && S.board === b) { S.proj = P; S.projSaved = P.updated; toast(t("lgFound")); renderLog(); } }).catch(() => {});
     S.notes = LS.get("bv_notes:" + S.hash, { board: "", parts: {}, pins: {} });
@@ -428,7 +496,7 @@
     if (!vs && b.parts.length && !b.parts.some(p => p.side !== "B")) S.view.side = "B";
     buildGrid(); $("drop").style.display = "none"; $("err").innerHTML = "";
     S.power = null; S.powerSel = null;
-    syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderPower(); renderLog();
+    syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderPower(); renderLog(); renderAsk();
     document.title = b.fileName + " · Shubietah Boardview";
     cv.focus();
     applyHint();
@@ -495,6 +563,7 @@
     S.sel = s; if (S.trace && (!s || s.net !== S.trace.root) && !(opts.keepTrace && s && S.trace.nets.has(s.net))) S.trace = null;
     draw(); renderInfo();
     if ($("pane-log").classList.contains("act")) renderLog();
+    if ($("pane-ask").classList.contains("act")) renderAsk();
     if (opts.tab !== false) showTab("info");
     if (s && opts.zoom) zoomToSel();
     if (s && PDF.doc && opts.pdf !== false) { const q = s.kind === "part" ? b.parts[s.i].name : s.kind === "pin" && opts.pdfPart ? b.parts[b.pins[s.i].part].name : s.net; if (q) pdfSearch(q, { jump: PDF.visible() }); }
@@ -622,6 +691,7 @@
     if (name === "pdf") PDF.layout();
     if (name === "power") renderPower();
     if (name === "log") renderLog();
+    if (name === "ask") renderAsk();
   }
   /* ================= measurement log + saved projects (pw-measure.js, pw-store.js) ================= */
   function boardSrc(P) { return P.sources.find(x => x.kind === "board"); }
@@ -736,6 +806,80 @@
     } catch (err) { toast(err.message || String(err)); }
   });
   function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+  /* ================= repair assistant (pcb-workbench/pw-assist.js): fixed rules, every line labelled ================= */
+  const TAGC = { board: "var(--bv)", inferred: "var(--warn)", measured: "#4ea1ff", reference: "#4ea1ff", heuristic: "#b48cff", unknown: "var(--dim)" };
+  function askCtx() { return { board: S.board, power: S.power || (window.PWPower ? (S.power = PWPower.analyze(S.board)) : null), readings: S.proj ? S.proj.measurements : [], projOther: !!S.projOther, project: S.proj, boardSha: S.boardSha }; }
+  function nameLink(nm) {
+    const f = findName(nm);
+    if (!f) return `<bdi class="mono">${esc(nm)}</bdi>`;
+    if (f.kind === "part") return `<a class="lnk mono" data-part="${f.i}" dir="ltr">${esc(nm)}</a>`;
+    if (f.kind === "pin") return `<a class="lnk mono" data-pin="${f.i}" dir="ltr">${esc(nm)}</a>`;
+    return `<a class="lnk mono" data-net="${esc(f.net)}" dir="ltr">${esc(nm)}</a>`;
+  }
+  const nameList = s => !s ? "—" : String(s).split(", ").map(x => { const m = /^(.+?)\.([\w/]+)$/.exec(x); return m && !findName(x) && findName(m[1]) ? nameLink(m[1]) + `<span class="mono">.${esc(m[2])}</span>` : nameLink(x); }).join(", ");
+  function askFill(key, p, it) {
+    return esc(t(key)).replace(/\{(\w+)\}/g, (m, x) => {
+      const v = p[x];
+      if (x === "more") return v ? esc(t("a_more")).replace("{more}", esc(v)) : "";
+      if (x === "desc") return v ? " (" + `<bdi class="mono">${esc(v)}</bdi>` + ")" : "";
+      if (x === "tol") return v ? " ±" + esc(String(v).replace(/^±/, "")) : "";
+      if (v == null || v === "") return x === "controls" || x === "inputs" ? "—" : "";
+      if (x === "kind") return esc(t((it && it.key === "series" ? "pkS_" : "pk_") + v));
+      if (x === "conf") return esc(t("pwConf_" + v));
+      if (x === "mode") return esc(t("m_" + v));
+      if (x === "state") return esc(t("st_" + v));
+      if (x === "status") return `<span class="chip" data-st="${esc(v)}">${esc(t("cmp_" + v))}</span>` + (p.why ? ` <span class="dim" style="font-size:11px">${esc(t("why_" + p.why))}</span>` : "");
+      if (x === "source") return esc(t("src_" + String(v).replace("-", "_")));
+      if (/^(net|other|up|part|coil|via|target|pin)$/.test(x)) return nameLink(String(v));
+      if (/^(list|ups|inputs|controls|caps|examples)$/.test(x)) return `<bdi dir="ltr">${nameList(String(v))}</bdi>`;
+      if (x === "name") return `<bdi class="mono">${esc(v)}</bdi>`;
+      return esc(v);
+    });
+  }
+  function askSteps(steps) {
+    return `<ol style="padding-inline-start:20px;margin:4px 0;font-size:13px">` + steps.map(st => `<li style="margin:3px 0">${esc(t("ps_" + st.key)).replace(/\{(\w+)\}/g, (m, x) => st[x] == null ? "" : x === "kind" ? esc(t("pkS_" + st[x])) : nameLink(String(st[x])))}${st.done ? ` <span class="chip" style="border-color:#4ea1ff;white-space:nowrap">${esc(t("a_stepDone"))}</span>` : ""}</li>`).join("") + `</ol>`;
+  }
+  function reportMd(rp) {
+    const c = v => String(v == null ? "" : v).replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
+    const L = [`# ${t("rpTitle")}`, "", `**${t("rpBoard")}:** ${c(rp.board.file)} (${c(rp.board.format)}, ${rp.board.parts} ${t("tParts")}, ${rp.board.nets} ${t("tNets")})`, `SHA-256: \`${rp.board.sha}\``];
+    if (rp.project) L.push(`**${t("rpProject")}:** ${c(rp.project.name)} · ${c(rp.project.model)} · ${c(rp.project.revision)}`);
+    L.push("", `## ${t("rpReadings")}`, "");
+    if (!rp.rows.length) L.push(t("rpNone"));
+    else {
+      L.push(`| ${t("lgTarget")} | ${t("lgRole")} | ${t("lgMode")} | ${t("lgValue")} | ${t("lgState")} | ${t("lgTol")} | ${t("lgSource")} | ✓/✗ | ${t("lgNotes")} |`, "|---|---|---|---|---|---|---|---|---|");
+      rp.rows.forEach(r => L.push(`| ${c(r.target)} | ${c(t(r.role === "reference" ? "lgReference" : "lgReading"))} | ${c(t("m_" + r.mode))} | ${c(r.value)} ${c(r.unit)} | ${c(t("st_" + r.state))} | ${c(r.tol)} | ${c(r.role === "reference" ? t("src_" + r.source.replace("-", "_")) : "")} | ${c(r.status ? t("cmp_" + r.status) : "")} | ${c(r.notes)} |`));
+      L.push("", c(t("a_cmpTotals").replace(/\{(\w+)\}/g, (m, x) => rp.totals[x] || 0)));
+    }
+    if (rp.offBoard.length) L.push("", `**${t("rpLeft")}:** ${rp.offBoard.map(c).join(", ")}`);
+    L.push("", "---", "_" + t("rpFoot") + "_", "");
+    return L.join("\n");
+  }
+  function renderAsk() {
+    const el = $("pane-ask"); if (!el) return;
+    if (!S.board || !window.PWAssist) { el.innerHTML = ""; return; }
+    if (!el.classList.contains("act")) return;
+    const sel = selTarget(), selName = S.sel && S.sel.kind === "part" ? S.board.parts[S.sel.i].name : sel ? (sel.pin ? sel.ref + "." + sel.pin : sel.net) : "";
+    let h = `<p class="dim" style="font-size:12px;margin:0 0 8px">${esc(t("asNote"))}</p>
+      <form id="asForm" style="display:flex;gap:6px"><input id="asQ" style="flex:1" maxlength="300" placeholder="${esc(t("asPh"))}" value="${esc(S.askQ || "")}" aria-label="${esc(t("asAsk"))}"><button class="pri">${esc(t("asAsk"))}</button></form>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button data-askq="next">${esc(t("asQNext"))}</button><button data-askq="compare">${esc(t("asQCompare"))}</button><button data-askq="report">${esc(t("asQReport"))}</button>${selName ? `<button data-askq="${esc(selName)}">${esc(t("asQSel"))}: <bdi class="mono">${esc(selName)}</bdi></button>` : ""}</div>`;
+    const R = S.askQ ? PWAssist.ask(askCtx(), S.askQ) : null; S.askR = R;
+    if (R) {
+      h += `<div class="box" id="asOut" aria-live="polite">` + R.items.map(it => `<div style="margin:6px 0;font-size:13px" data-ak="${esc(it.key)}"><span class="chip" data-tag="${it.tag}" style="white-space:nowrap;border-color:${TAGC[it.tag]};color:${TAGC[it.tag]}">${esc(t("tag_" + it.tag))}</span> ${askFill("a_" + it.key, it.p, it)}${it.steps ? askSteps(it.steps) : ""}</div>`).join("");
+      if (R.report) {
+        const rp = R.report;
+        h += `<h4 style="margin:8px 0 4px">${esc(t("rpTitle"))}</h4><div style="font-size:13px">${esc(t("rpBoard"))}: <bdi class="mono">${esc(rp.board.file)}</bdi> · ${rp.rows.length} ${esc(t("lgReadings"))}</div>` +
+          (rp.rows.length ? `<div style="font-size:13px">${askFill("a_cmpTotals", rp.totals)}</div>` : `<div class="dim">${esc(t("rpNone"))}</div>`) +
+          `<button data-ask-dl style="margin-top:8px">${esc(t("rpDownload"))}</button>`;
+      }
+      h += `</div>`;
+    }
+    el.innerHTML = h;
+  }
+  $("pane-ask").addEventListener("submit", e => { if (e.target.id !== "asForm") return; e.preventDefault(); S.askQ = $("asQ").value.trim().slice(0, 300); renderAsk(); });
+  $("pane-ask").addEventListener("click", e => {
+    const q = e.target.closest("[data-askq]"); if (q) { S.askQ = q.dataset.askq; renderAsk(); return; }
+    if (e.target.closest("[data-ask-dl]") && S.askR && S.askR.report) dl(new Blob(["\ufeff" + reportMd(S.askR.report)], { type: "text/markdown" }), ((S.proj && S.proj.name) || S.board.fileName || "board").replace(/[^\w.\-]+/g, "_").slice(0, 60) + ".report.md");
+  });
   /* ================= power rails (pcb-workbench/pw-power.js): sources, series parts, missing-rail checks ================= */
   function renderPower() {
     const el = $("pane-power"), b = S.board, P = window.PWPower; if (!el) return;
@@ -775,10 +919,10 @@
     if (a.dataset.rail != null) { S.powerSel = a.dataset.rail; renderPower(); $("pane-power").scrollTop = 0; select({ kind: "net", net: a.dataset.rail }, { tab: false }); return zoomToNet(a.dataset.rail); }
     if (a.dataset.tab) return showTab(a.dataset.tab);
     if (a.id === "bExport") return exportNotes();
-    if (a.dataset.part != null) return select({ kind: "part", i: +a.dataset.part }, { zoom: true, tab: a.closest("#pane-power,#pane-log") ? false : undefined });
+    if (a.dataset.part != null) return select({ kind: "part", i: +a.dataset.part }, { zoom: true, tab: a.closest("#pane-power,#pane-log,#pane-ask") ? false : undefined });
     if (a.dataset.pin != null) return select({ kind: "pin", i: +a.dataset.pin }, { zoom: false });
     if (a.dataset.nail != null) return select({ kind: "nail", i: +a.dataset.nail }, { zoom: true });
-    if (a.dataset.net != null) { select({ kind: "net", net: a.dataset.net }, { zoom: false, tab: a.closest("#pane-power,#pane-log") ? false : undefined }); return zoomToNet(a.dataset.net); }
+    if (a.dataset.net != null) { select({ kind: "net", net: a.dataset.net }, { zoom: false, tab: a.closest("#pane-power,#pane-log,#pane-ask") ? false : undefined }); return zoomToNet(a.dataset.net); }
     const v = a.dataset.v;
     if (a.dataset.act === "zoomnet") zoomToNet(v);
     if (a.dataset.act === "trace") setTrace(!(S.trace && S.trace.root === selNet()));
