@@ -39,6 +39,7 @@ function board(refs, name) {
   const setup = async (vp) => {
     const page = await browser.newPage({ viewport: vp || { width: 1500, height: 900 } });
     const log = await servePage(page); watchErrors(page, log);
+    await page.addInitScript(() => { try { localStorage.setItem("pw_intro_seen", "1"); } catch (e) { /* about:blank */ } }); // the first-visit dialog is tested in pw_intro_test.js
     await page.goto(ORIGIN + "/pcb-workbench.html");
     await page.evaluate(() => { window.__msgs = []; window.addEventListener("message", (e) => { if (e.data && e.data.type === "select") window.__msgs.push(e.data.src + ":" + e.data.name); }); });
     return { page, log, sch: page.frameLocator("#fSch"), bd: page.frameLocator("#fBoard") };

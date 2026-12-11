@@ -213,6 +213,13 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Website only (the free app is already offline; the button is hidden off the site).
 - Test: `node tools/tests/browser/bv_offline_test.js` (10: save, cut the network, reload: page opens, a board opens through the worker, pdf.js loads; board file not in any cache; remove; Arabic).
 
+## M6 part 5 — /pcb-workbench start page (11 Dec)
+
+- /pcb-workbench opens with an About dialog on the first visit (EN or AR, one at a time): what it is, start in three steps, the three tools (Boardview, Schematic Reader, free desktop app) with links, what the evidence labels mean, limits. Closed once, it stays closed; the header "About" button reopens it. `?nointro` skips it.
+- Robots/indexing unchanged (still noindex): that is the SEO thread's decision. The dialog text is in the HTML, so it is crawlable once indexing is turned on.
+- The Boardview offline button is hidden inside the workbench pane.
+- Test: `node tools/tests/browser/pw_intro_test.js` (10). m2_workbench_test marks the dialog as seen.
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.
@@ -232,6 +239,6 @@ Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/S
 
 ## Next tasks
 
-1. M6: /pcb-workbench landing page.
+1. M6 done except items listed as not done above (thermal overlay, BGA maps, BOM/symbol library, marking decoder, multi-project tabs, multimeter import, SPICE export).
 2. Final traceability update (docs/pcb-workbench/TRACEABILITY.md).
 3. Open: 100 ms main-thread target; KB matching on nets/parts inside a board's cases; paid AI backend (owner decision).

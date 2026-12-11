@@ -1475,7 +1475,7 @@
   function offlineOk() { return ON_SITE && "serviceWorker" in navigator && typeof caches !== "undefined" && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)); }
   function offlineUi() {
     const el = $("offline"); if (!el) return;
-    if (!OFF || !offlineOk() || !OFF.man) { el.style.display = "none"; return; }
+    if (!OFF || !offlineOk() || !OFF.man || (window.PWBridge && PWBridge.embedded)) { el.style.display = "none"; return; } // not inside the workbench pane
     const have = LS.get("bv_offline", null), cur = have && have === OFF.man.version;
     el.style.display = "block";
     $("offSt").textContent = OFF.msg || (cur ? t("offYes") : (have ? t("offOld") + " " : "") + t("offNo").replace("{mb}", (OFF.man.bytes / 1e6).toFixed(1)));

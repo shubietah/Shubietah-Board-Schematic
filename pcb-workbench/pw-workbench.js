@@ -9,7 +9,7 @@
     en: {
       brand: "PCB Workbench", beta: "BETA", betaTip: "Early version. Check every result against the drawing and the board.",
       schematic: "Schematic", board: "Board", notOpen: "not open", check: "Check", link: "Link", linkTip: "Click a part or net in one pane to find it in the other",
-      langBtn: "العربية", theme: "Light / dark",
+      langBtn: "العربية", theme: "Light / dark", about: "About", introOk: "Start",
       hint: "Open a schematic PDF in the Schematic pane and its board file in the Board pane. Files stay on your computer.",
       netNote: "Schematic nets are read from the drawn wires, so they are inferred, not verified. Board nets come from the board file. A net is checked only through pins whose reference and pin number both exist on the board.",
       showDiff: "Differs", showAll: "All", csv: "Export CSV",
@@ -36,7 +36,7 @@
     ar: {
       brand: "منضدة PCB", beta: "تجريبي", betaTip: "نسخة أولى. طابق كل نتيجة مع المخطط والبوردة.",
       schematic: "المخطط", board: "البوردة", notOpen: "غير مفتوح", check: "فحص", link: "ربط", linkTip: "اضغط قطعة أو خطًا في جهة لتجده في الجهة الأخرى",
-      langBtn: "English", theme: "فاتح / داكن",
+      langBtn: "English", theme: "فاتح / داكن", about: "حول", introOk: "ابدأ",
       hint: "افتح ملف المخطط PDF في جهة المخطط وملف البوردة في جهة البوردة. الملفات تبقى على جهازك.",
       netNote: "خطوط المخطط مقروءة من الأسلاك المرسومة، لذلك هي استنتاج وليست مؤكدة. خطوط البوردة من ملف البوردة. يُفحص الخط فقط عبر الأرجل التي يوجد رمز قطعتها ورقم رجلها في ملف البوردة.",
       showDiff: "مختلف", showAll: "الكل", csv: "تصدير CSV",
@@ -76,6 +76,16 @@
     document.body.classList.toggle("light", light);
     for (const k in frames) look(frames[k]);
     renderChips(); renderCheck();
+  }
+  // about / start dialog: shown once on the first visit, then from the About button
+  const dlg = $("intro");
+  function openIntro() { if (dlg && typeof dlg.showModal === "function" && !dlg.open) dlg.showModal(); }
+  if (dlg) {
+    $("bIntro").onclick = openIntro;
+    $("bIntroOk").onclick = () => dlg.close();
+    dlg.addEventListener("close", () => { try { localStorage.setItem("pw_intro_seen", "1"); } catch (e) { /* private mode */ } });
+    let seen = false; try { seen = localStorage.getItem("pw_intro_seen") === "1"; } catch (e) { /* private mode */ }
+    if (!seen && !/[?&]nointro\b/.test(location.search)) setTimeout(openIntro, 0);
   }
   function look(f) { try { f.contentWindow.postMessage({ pw: 1, type: "look", lang, light }, location.origin); } catch (e) { /* not loaded */ } }
   function send(to, m) { m.pw = 1; try { frames[to].contentWindow.postMessage(m, location.origin); } catch (e) { /* not loaded */ } }

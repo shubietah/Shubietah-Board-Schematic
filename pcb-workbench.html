@@ -60,6 +60,19 @@ tr[data-i]:hover{background:var(--panel2)}
 .note{font-size:12px;color:var(--dim);margin:4px 0}
 html[lang=ar] [lang=en]:not(html){display:none!important}
 html[lang=en] [lang=ar]:not(html){display:none!important}
+#intro{max-width:760px;width:calc(100% - 24px);max-height:calc(100% - 24px);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);padding:0}
+#intro::backdrop{background:rgba(0,0,0,.55)}
+#intro .in{padding:18px 20px;overflow:auto}
+#intro h1{font-size:20px;margin:0 0 6px}
+#intro h2{font-size:15px;margin:14px 0 4px}
+#intro p,#intro li{font-size:13.5px;line-height:1.55}
+#intro ol,#intro ul{margin:4px 0;padding-inline-start:20px}
+#intro .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:6px 0}
+#intro .tools a{display:block;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);text-decoration:none;color:var(--fg)}
+#intro .tools a b{color:var(--bv)}
+#intro .tools a span{display:block;font-size:12px;color:var(--dim)}
+#intro .lbl{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px}
+#intro .acts{display:flex;gap:8px;justify-content:flex-end;padding:10px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--panel)}
 @media (max-width:900px){
   #tabsM{display:flex}
   main .pane{display:none}
@@ -82,6 +95,7 @@ html[lang=en] [lang=ar]:not(html){display:none!important}
   <span class="chip" id="cMatch" hidden></span>
   <span class="hsp"></span>
   <button id="bLink" class="on" aria-pressed="true" data-i18n-title="linkTip" title="Click a part or net in one pane to find it in the other"><span aria-hidden="true">⇄</span> <span data-i18n="link">Link</span></button>
+  <button id="bIntro" data-i18n="about" aria-haspopup="dialog">About</button>
   <button id="bLang" data-i18n="langBtn">العربية</button>
   <button id="bTheme" data-i18n="theme" aria-label="Light or dark">Light / dark</button>
 </header>
@@ -113,6 +127,43 @@ html[lang=en] [lang=ar]:not(html){display:none!important}
     <table><thead><tr><th data-i18n="thStatus">Check</th><th data-i18n="thSch">Schematic net (inferred)</th><th data-i18n="thBoard">Board net (file)</th><th data-i18n="thPins">Pins compared</th><th data-i18n="thPage">Page</th></tr></thead><tbody id="tCmp"><tr><td colspan="5" class="dim" data-i18n="cmpWait">Open both files and press "Read wires" in the schematic Nets tab.</td></tr></tbody></table>
   </div>
 </section>
+<dialog id="intro" aria-labelledby="introH">
+  <div class="in" lang="en">
+    <h1 id="introH">PCB Workbench (beta): schematic and boardview together</h1>
+    <p>Free tools for board-level repair. Open the schematic PDF and the boardview file of the same board side by side, click a part or net in one and find it in the other. Every file is read in your browser and never uploaded.</p>
+    <h2>Start in three steps</h2>
+    <ol><li>Open the schematic PDF in the Schematic pane.</li><li>Open the board file (.brd, .bdv, .asc, .bvr, .cad, .fz, .tvw, .kicad_pcb) in the Board pane.</li><li>Click a part or a net: the other pane finds it. "Check" compares the nets read from the drawing with the board file.</li></ol>
+    <h2>The tools</h2>
+    <div class="tools">
+      <a href="boardview.html" target="_blank" rel="noopener"><b>Boardview</b><span>Parts, nets, trace through links or passives, Where to probe, Power rails, measurement Log, rule-based Assist, compare two revisions, board photo overlay, offline copy.</span></a>
+      <a href="schematic.html" target="_blank" rel="noopener"><b>Schematic Reader</b><span>Parts and values from the PDF text (or OCR for scans), pin numbers, nets read from the wires (inferred).</span></a>
+      <a href="https://github.com/shubietah/Shubietah-Board-Schematic" target="_blank" rel="noopener"><b>Free desktop app</b><span>The same Boardview and Schematic Reader for Windows and Linux, open source (Apache-2.0).</span></a>
+    </div>
+    <h2>What the labels mean</h2>
+    <ul><li><span class="lbl">board</span> read from your board file. <span class="lbl">inferred</span> worked out from the drawing, may be wrong. <span class="lbl">measured</span> a reading you logged. <span class="lbl">reference</span> a value you entered with its source. <span class="lbl">unknown</span> not in the files: nothing is guessed.</li>
+    <li>No component values, pinouts, connections or voltages are invented. If the files do not say it, the page says it does not know.</li></ul>
+    <h2>Limits</h2>
+    <p>Beta. Nets read from a schematic are inferred (about 91 to 96 % on the open test boards), so check them against the board. Scanned schematics read less well than PDFs with text. XZZ .pcb and encrypted files without your key are not supported.</p>
+  </div>
+  <div class="in" lang="ar" dir="rtl">
+    <h1>منضدة PCB (تجريبي): المخطط والبوردة معًا</h1>
+    <p>أدوات مجانية لصيانة اللوحات. افتح ملف المخطط PDF وملف البوردة لنفس اللوحة جنبًا إلى جنب، واضغط على قطعة أو خط في أحدهما لتجده في الآخر. كل ملف يُقرأ في متصفحك ولا يُرفع أبدًا.</p>
+    <h2>ابدأ بثلاث خطوات</h2>
+    <ol><li>افتح ملف المخطط PDF في جهة المخطط.</li><li>افتح ملف البوردة (.brd و.bdv و.asc و.bvr و.cad و.fz و.tvw و.kicad_pcb) في جهة البوردة.</li><li>اضغط على قطعة أو خط: الجهة الأخرى تجده. «فحص» يقارن الخطوط المقروءة من الرسم بملف البوردة.</li></ol>
+    <h2>الأدوات</h2>
+    <div class="tools">
+      <a href="boardview.html" target="_blank" rel="noopener"><b>Boardview</b><span>القطع والخطوط، التتبع عبر الوصلات أو القطع الخاملة، أين تقيس، خطوط التغذية، سجل القياسات، المساعد بالقواعد، مقارنة إصدارين، صورة اللوحة فوق الرسم، نسخة دون إنترنت.</span></a>
+      <a href="schematic.html" target="_blank" rel="noopener"><b>قارئ المخططات</b><span>القطع والقيم من نص ملف PDF (أو التعرف الضوئي للصور)، أرقام الأطراف، الخطوط المقروءة من الأسلاك (استنتاج).</span></a>
+      <a href="https://github.com/shubietah/Shubietah-Board-Schematic" target="_blank" rel="noopener"><b>تطبيق سطح المكتب المجاني</b><span>نفس Boardview وقارئ المخططات لويندوز ولينكس، مفتوح المصدر (Apache-2.0).</span></a>
+    </div>
+    <h2>معنى التسميات</h2>
+    <ul><li><span class="lbl">البوردة</span> مقروء من ملف البوردة. <span class="lbl">استنتاج</span> مستخرج من الرسم وقد يكون خطأ. <span class="lbl">قياس</span> قراءة سجلتها. <span class="lbl">مرجع</span> قيمة أدخلتها مع مصدرها. <span class="lbl">غير معروف</span> غير موجود في الملفات: لا يُخمَّن شيء.</li>
+    <li>لا تُخترع قيم القطع أو توزيع الأطراف أو التوصيلات أو الفولتيات. إذا لم تذكرها الملفات، تقول الصفحة إنها لا تعرف.</li></ul>
+    <h2>الحدود</h2>
+    <p>نسخة تجريبية. الخطوط المقروءة من المخطط استنتاج (نحو 91 إلى 96 % على لوحات الاختبار المفتوحة)، فطابقها مع البوردة. المخططات الممسوحة ضوئيًا تُقرأ أقل من ملفات PDF النصية. ملفات XZZ .pcb والملفات المشفرة بدون مفتاحك غير مدعومة.</p>
+  </div>
+  <div class="acts"><button id="bIntroOk" class="on" data-i18n="introOk">Start</button></div>
+</dialog>
 <script src="pcb-workbench/pw-compare.js"></script>
 <script src="pcb-workbench/pw-workbench.js"></script>
 </body>
