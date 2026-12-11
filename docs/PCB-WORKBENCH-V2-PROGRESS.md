@@ -198,6 +198,13 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Tests: `node tools/tests/pw_photo_test.js` (9: exact recovery, noisy clicks give a non-zero error, a wrong point has the largest error, collinear refused, mirrored photo), `node tools/tests/browser/bv_photo_test.js` (18, photo made in the test under a known 90° rotation; a pin not used for alignment lands < 0.5 mm away).
 - Not done: thermal photo overlay (same code would work, not tested with real thermal images); no real board photo in the tests (no openly licensed photo + boardview pair found yet).
 
+## M6 part 3 — test-point finder (11 Dec)
+
+- Every net view (and the pin view, shorter) has "Where to probe": `pcb-workbench/pw-probe.js` ranks the places on that net from the board file only: test pads (nails, one-pad TP parts) → pads of two-pin passives (R, C, L, bead, fuse, diode; laptop PR/PC/PL refs too) → connector pins → vias → IC and other pins (marked "small pin"). The side being viewed first, then the larger pad. A T part with several pads (transformer) is not called a test pad; a 4-pin resistor array is not a two-pin passive.
+- Click a place: that pad is selected and zoomed. 8 places on the net view, 4 on the pin view, with a count of the rest. EN/AR.
+- Tests: `node tools/tests/pw_probe_test.js` (10, includes ESP32-PoE GND), `node tools/tests/browser/bv_probe_test.js` (10).
+- Not done: no distance/nearest-to-cursor ranking; no copper/solder-mask data, so "exposed" is not known for vias.
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.
@@ -217,6 +224,6 @@ Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/S
 
 ## Next tasks
 
-1. M6: test-point finder, offline Boardview, /pcb-workbench landing page.
+1. M6: offline Boardview, /pcb-workbench landing page.
 2. Final traceability update (docs/pcb-workbench/TRACEABILITY.md).
 3. Open: 100 ms main-thread target; KB matching on nets/parts inside a board's cases; paid AI backend (owner decision).

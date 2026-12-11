@@ -15,6 +15,7 @@ run node tools/tests/pw_measure_test.js
 run node tools/tests/pw_assist_test.js
 run node tools/tests/pw_revcompare_test.js
 run node tools/tests/pw_photo_test.js
+run node tools/tests/pw_probe_test.js
 for f in pcb-workbench/*.js schematic/*.js boardview/bv-*.js scripts/*.js; do node --check "$f" || fail=1; done
 if [ "${1:-}" != "--no-browser" ]; then
   bash tools/tests/fixtures/fetch_open_fixtures.sh >/dev/null || true
