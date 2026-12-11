@@ -161,6 +161,11 @@ Checks: `node tools/tests/boardview_formats_test.js` (demo board written as KiCa
 - Measured on a synthetic 50,000-pin Test_Link board (`tools/tests/bench/big_board.js 50000`, Chromium, cloud sandbox): ready in about 1.3-1.4 s; the **longest main-thread task is still about 0.7 s** (earlier baseline 637 ms parse task). The parse itself is now off-thread, but the remaining long task (receiving the board and building the grid and lists on the page) is not yet split. The proposed target (no main-thread task over 100 ms) is **not met**.
 - Tests: `node tools/tests/browser/bv_worker_test.js` (8: worker used, board complete, search works, Stop shown, newer file wins, unknown file message, nothing sent, no errors). m0_security 19, m3_power 13, m4_log 27, m5_assist 19, deeplink 12 still pass.
 
+## Boardview: full part and net lists (11 Dec)
+
+The Parts and Nets tabs no longer stop at 600 / 800 entries: a virtual list keeps only the rows in view (about 50) in the page and draws the rest as the list scrolls, so every part and net is reachable. Filter, click-to-select and RTL work as before.
+- Test: `node tools/tests/browser/bv_lists_test.js` (7: 14,861 parts and 7,475 nets on the 50k-pin board, ~54 rows in the page, last part/net reachable by scrolling, filter, click selects).
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.

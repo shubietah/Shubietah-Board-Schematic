@@ -705,19 +705,42 @@
   // one collator for all list sorting (localeCompare with numeric:true costs ~0.4 s per 8k names)
   const COLL = new Intl.Collator(undefined, { numeric: true });
   function renderLists() {
-    const b = S.board; if (!b) { $("lstParts").innerHTML = ""; $("lstNets").innerHTML = ""; return; }
+    const b = S.board; if (!b) { vlist($("lstParts"), [], null); vlist($("lstNets"), [], null); return; }
     const fp = $("fltParts").value.trim().toUpperCase(), fn = $("fltNets").value.trim().toUpperCase();
     let P = b.parts.map((p, i) => i).filter(i => !fp || b.parts[i].name.toUpperCase().includes(fp));
     P.sort((x, y) => COLL.compare(b.parts[x].name, b.parts[y].name));
-    $("lstParts").innerHTML = P.slice(0, 600).map(i => { const p = b.parts[i]; return `<div data-part="${i}"><span class="mono">${esc(p.name)}</span><span class="dim">${esc(t(partKind(p.name)))} · ${p.pins.length} · ${esc(p.side)}</span></div>`; }).join("") + (P.length > 600 ? `<div class="dim">+${P.length - 600}</div>` : "");
+    vlist($("lstParts"), P, i => { const p = b.parts[i]; return `<div data-part="${i}"><span class="mono">${esc(p.name)}</span><span class="dim">${esc(t(partKind(p.name)))} · ${p.pins.length} · ${esc(p.side)}</span></div>`; });
     let N = Array.from(b.nets.entries()).filter(([n]) => !fn || n.toUpperCase().includes(fn));
     N.sort((x, y) => COLL.compare(x[0], y[0]));
-    $("lstNets").innerHTML = N.slice(0, 800).map(([n, a]) => `<div data-net="${esc(n)}"><span class="mono">${esc(n)}</span><span class="dim">${a.pins.length + a.nails.length}</span></div>`).join("") + (N.length > 800 ? `<div class="dim">+${N.length - 800}</div>` : "");
+    vlist($("lstNets"), N, ([n, a]) => `<div data-net="${esc(n)}"><span class="mono">${esc(n)}</span><span class="dim">${a.pins.length + a.nails.length}</span></div>`);
   }
+  // virtual list: every row is reachable by scrolling, but only the rows in view (plus a margin) are in the page,
+  // so a 50k-part board does not build 50k elements. Rows are wrapped in a <span> so the ".list div" row style
+  // still applies to the rows only.
+  function vlist(el, items, row) {
+    el.__vl = { items, row }; el.style.position = "relative";
+    if (!items.length) { el.style.height = ""; el.innerHTML = ""; return; }
+    if (!el.__rowH) { el.innerHTML = row(items[0]); const h = el.firstElementChild ? el.firstElementChild.offsetHeight : 0; if (h > 8) el.__rowH = h; }
+    vpaint(el);
+  }
+  function vpaint(el) {
+    const v = el.__vl; if (!v || !v.items.length) return;
+    const H = el.__rowH || 29, pane = el.parentElement;
+    el.style.height = v.items.length * H + "px";
+    const top = Math.max(0, pane.scrollTop - el.offsetTop), view = pane.clientHeight || 900;
+    const a = Math.max(0, Math.floor(top / H) - 15), z = Math.min(v.items.length, a + Math.ceil(view / H) + 30);
+    if (el.__range === a + ":" + z + ":" + v.items.length && el.__items === v.items) return;
+    el.__range = a + ":" + z + ":" + v.items.length; el.__items = v.items;
+    let h = ""; for (let i = a; i < z; i++) h += v.row(v.items[i]);
+    el.innerHTML = `<span style="display:block;position:absolute;left:0;right:0;top:${a * H}px">${h}</span>`;
+  }
+  ["pane-parts", "pane-nets"].forEach(id => { let raf = 0; $(id).addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; vpaint($(id === "pane-parts" ? "lstParts" : "lstNets")); }); }, { passive: true }); });
   function showTab(name) {
     document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("act", x.dataset.tab === name));
     document.querySelectorAll(".pane").forEach(x => x.classList.toggle("act", x.id === "pane-" + name));
     if (name === "pdf") PDF.layout();
+    if (name === "parts") { const l = $("lstParts"); l.__range = ""; if (!l.__rowH) l.__vl && vlist(l, l.__vl.items, l.__vl.row); else vpaint(l); }
+    if (name === "nets") { const l = $("lstNets"); l.__range = ""; if (!l.__rowH) l.__vl && vlist(l, l.__vl.items, l.__vl.row); else vpaint(l); }
     if (name === "power") renderPower();
     if (name === "log") renderLog();
     if (name === "ask") renderAsk();
