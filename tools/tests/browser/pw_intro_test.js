@@ -15,7 +15,7 @@ const ok = (c, m) => { n++; if (!c) { fails++; console.log("FAIL", m); } else co
   const vis = await page.locator("#intro").innerText();
   ok(/Start in three steps/.test(vis) && /never uploaded/.test(vis) && !/ابدأ بثلاث خطوات/.test(vis), "English only, says files are never uploaded");
   const hrefs = await page.locator('#intro .in[lang="en"] .tools a').evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-  ok(hrefs.includes("/boardview") && hrefs.includes("/schematic") && hrefs.some((h) => /Shubietah-Board-Schematic/.test(h)), "links to Boardview, Schematic Reader and the free app: " + hrefs.join(" "));
+  ok(hrefs.some((h) => /^\/?boardview(\.html)?$/.test(h)) && hrefs.some((h) => /^\/?schematic(\.html)?$/.test(h)) && /* the free app copy links boardview.html */ hrefs.some((h) => /Shubietah-Board-Schematic/.test(h)), "links to Boardview, Schematic Reader and the free app: " + hrefs.join(" "));
   ok(/nothing is guessed/.test(vis) && /inferred/.test(vis), "explains the evidence labels");
   await page.click("#bIntroOk");
   ok(!(await page.locator("#intro").evaluate((d) => d.open)), "Start closes it");
@@ -24,8 +24,10 @@ const ok = (c, m) => { n++; if (!c) { fails++; console.log("FAIL", m); } else co
   await page.click("#bLang"); await page.waitForTimeout(150); await page.click("#bIntro");
   const ar = await page.locator("#intro").innerText();
   ok(await page.locator("#intro").evaluate((d) => d.open) && /ابدأ بثلاث خطوات/.test(ar) && !/Start in three steps/.test(ar), "About reopens it; Arabic only in Arabic");
-  await page.keyboard.press("Escape");
-  ok(!(await page.locator("#intro").evaluate((d) => d.open)), "Esc closes it");
+  await page.locator("#bIntroOk").focus(); await page.keyboard.press("Escape");
+  const escOk = await page.waitForFunction(() => !document.getElementById("intro").open, null, { timeout: 3000 }).then(() => true, () => false);
+  ok(escOk, "Esc closes it");
+  if (!escOk) await page.evaluate(() => document.getElementById("intro").close());
   await page.click("#bLang");
   await page.setViewportSize({ width: 390, height: 800 }); await page.click("#bIntro"); await page.waitForTimeout(150);
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1) && await page.locator("#bIntroOk").isVisible(), "phone: fits, Start button reachable");

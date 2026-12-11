@@ -83,6 +83,7 @@
   if (dlg) {
     $("bIntro").onclick = openIntro;
     $("bIntroOk").onclick = () => dlg.close();
+    dlg.addEventListener("keydown", (e) => { if (e.key === "Escape" && dlg.open) { e.preventDefault(); dlg.close(); } }); // some browsers ignore Esc on a dialog opened without a click
     dlg.addEventListener("close", () => { try { localStorage.setItem("pw_intro_seen", "1"); } catch (e) { /* private mode */ } });
     let seen = false; try { seen = localStorage.getItem("pw_intro_seen") === "1"; } catch (e) { /* private mode */ }
     if (!seen && !/[?&]nointro\b/.test(location.search)) setTimeout(openIntro, 0);
