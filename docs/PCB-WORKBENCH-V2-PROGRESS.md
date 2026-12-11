@@ -205,6 +205,14 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Tests: `node tools/tests/pw_probe_test.js` (10, includes ESP32-PoE GND), `node tools/tests/browser/bv_probe_test.js` (10).
 - Not done: no distance/nearest-to-cursor ranking; no copper/solder-mask data, so "exposed" is not known for vias.
 
+## M6 part 4 — offline Boardview (11 Dec)
+
+- Opt-in only: the Boardview start screen offers "Save for offline use" with its size (about 5 MB: page, scripts, parse worker, pdf.js with wasm, fonts and cmaps). Nothing is cached until the user asks; board and PDF files are never cached.
+- The file list is `boardview/offline.json`, written by `python3 tools/offline_manifest.py` (version = hash of the listed files; `--check` runs in run_all.sh and fails when it is stale: re-run the script after changing Boardview, pcb-workbench or pdf.js files). boardview.html itself is not hashed, so SEO edits do not make it stale.
+- Files go into Cache Storage `shubietah-tools-v1`. `sw.js` (site-wide) changed in one place: its activate step no longer deletes `shubietah-tools-*` caches. It already falls back to any cache when the network fails. A saved copy is refreshed automatically when the page is opened online and the version changed; "Remove offline copy" deletes it.
+- Website only (the free app is already offline; the button is hidden off the site).
+- Test: `node tools/tests/browser/bv_offline_test.js` (10: save, cut the network, reload: page opens, a board opens through the worker, pdf.js loads; board file not in any cache; remove; Arabic).
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.
@@ -224,6 +232,6 @@ Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/S
 
 ## Next tasks
 
-1. M6: offline Boardview, /pcb-workbench landing page.
+1. M6: /pcb-workbench landing page.
 2. Final traceability update (docs/pcb-workbench/TRACEABILITY.md).
 3. Open: 100 ms main-thread target; KB matching on nets/parts inside a board's cases; paid AI backend (owner decision).
