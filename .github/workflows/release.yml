@@ -1,6 +1,7 @@
 # Builds the Windows and Linux apps and attaches them to a GitHub release.
 # Start it by pushing a tag like v0.3.0 (git tag v0.3.0 && git push origin v0.3.0),
-# or by hand from the Actions tab ("Run workflow").
+# or by hand from the Actions tab ("Run workflow"). The release is named after
+# the version in src-tauri/tauri.conf.json, e.g. v0.3.0.
 name: release
 on:
   push:
@@ -34,8 +35,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', 'manual') }}
-          releaseName: "Shubietah Board & Schematic ${{ github.ref_type == 'tag' && github.ref_name || 'manual build' }}"
+          tagName: v__VERSION__
+          releaseName: "Shubietah Board & Schematic v__VERSION__"
           releaseBody: "Windows: download the .msi (or -setup.exe) and run it. Linux: the .AppImage (chmod +x, then run) or the .deb (sudo apt install ./file.deb). See README for full steps. Files you open never leave your computer."
           releaseDraft: false
           prerelease: false
