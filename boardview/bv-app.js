@@ -37,6 +37,18 @@
       ofPins: "of", pinsShort: "pins", clickToSel: "Click to select", topParts: "on top", botParts: "on bottom", pdfFail: "The PDF viewer could not load.",
       ic: "IC", res: "Resistor", cap: "Capacitor", ind: "Inductor / coil", fet: "Transistor / MOSFET", dio: "Diode", con: "Connector",
       fuse: "Fuse", xtal: "Crystal", fb: "Ferrite bead", sw: "Switch", tp: "Test point", oth: "Part", pinsOf: "Pins",
+      tLog: "Log", lgNote: "Readings stay in this browser. They are saved only when you press Save, and nothing is uploaded.",
+      lgProject: "Project", lgName: "Name", lgModel: "Board model", lgRev: "Revision", lgSave: "Save", lgSaved: "Saved", lgUnsaved: "Not saved yet", lgExport: "Export file", lgImport: "Open project file",
+      lgDelete: "Delete saved project", lgDeleteSure: "Press again to delete", lgDeleted: "Project deleted from this browser", lgFound: "Saved project for this board opened", lgQuota: "This browser's storage is almost full. Export your projects to a file.",
+      lgAdd: "Add a reading", lgPick: "Select a pin or a net on the board first.", lgTarget: "On", lgRole: "Kind", lgReading: "My reading", lgReference: "Reference (what it should be)",
+      lgMode: "Mode", lgValue: "Value", lgUnit: "Unit", lgState: "Power state", lgProbe: "Black probe on", lgTol: "Tolerance (e.g. 5% or 0.05 V)", lgSource: "Reference from", lgSourceNote: "Where exactly (page, case link…)", lgNotes: "Notes", lgAddBtn: "Add",
+      lgNone: "No readings yet.", lgCsv: "CSV", lgUndo: "Undo delete", lgOtherBoard: "This project was saved for a different board file. Readings are shown as saved; check the board before comparing.",
+      lgImported: "Project opened from file", lgSavedList: "Projects saved in this browser", lgOpen: "Open", lgReadings: "readings", lgVerified: "checked twice",
+      m_voltage: "Voltage", m_resistance: "Resistance", m_diode: "Diode mode", m_continuity: "Continuity", m_frequency: "Frequency", m_scope: "Scope", m_current: "Current", m_other: "Other",
+      st_unpowered: "Unpowered", st_off: "Off (charger in)", st_standby: "Standby", st_s0: "Running (S0)", st_charging: "Charging", st_battery: "On battery", st_adapter: "On adapter", st_unknown: "Not noted",
+      src_known_good: "Known-good board", src_schematic: "Schematic", src_datasheet: "Datasheet", src_case: "Repair case", src_other: "Other",
+      cmp_match: "✓ within tolerance", cmp_outlier: "✗ outside tolerance", cmp_pending: "… nothing to compare", cmp_incompatible: "≠ different conditions",
+      why_noRef: "No reference reading for this pin or net.", why_noTol: "The reference has no tolerance, so no verdict.", why_condition: "References exist but with another mode, power state or unit.", why_stateUnknown: "Note the power state to compare.", why_noValue: "No number to compare.",
       tPower: "Power", pwNote: "Read from the board file's connections. What each part does is inferred from its reference, value and wiring; a voltage is shown only when the net name says it. Check against the schematic and the datasheet.",
       pwNone: "No power rails were found by name in this board file.", pwFromName: "from the name", pwNoV: "no voltage in the name", pwPins: "pins", pwTP: "test points",
       pwSources: "Possible sources", pwNoSrc: "No regulator or switch found for this rail in the board file.", pwSeries: "Joined to other rails through", pwFilters: "Filtered supplies fed from here", pwUp: "Upstream rails (through the parts above)", pwSteps: "If this rail is missing, check in this order",
@@ -81,6 +93,18 @@
       ofPins: "من", pinsShort: "أطراف", clickToSel: "اضغط للتحديد", topParts: "في الأعلى", botParts: "في الأسفل", pdfFail: "تعذّر تحميل عارض PDF.",
       ic: "شريحة", res: "مقاومة", cap: "مكثف", ind: "ملف / كويل", fet: "ترانزستور / موسفت", dio: "دايود", con: "موصل",
       fuse: "فيوز", xtal: "كريستالة", fb: "فرايت", sw: "مفتاح", tp: "نقطة فحص", oth: "قطعة", pinsOf: "الأطراف",
+      tLog: "السجل", lgNote: "القراءات تبقى في هذا المتصفح. تُحفظ فقط عند الضغط على حفظ، ولا يُرفع أي شيء.",
+      lgProject: "المشروع", lgName: "الاسم", lgModel: "موديل البوردة", lgRev: "الإصدار", lgSave: "حفظ", lgSaved: "محفوظ", lgUnsaved: "غير محفوظ بعد", lgExport: "تصدير ملف", lgImport: "فتح ملف مشروع",
+      lgDelete: "حذف المشروع المحفوظ", lgDeleteSure: "اضغط مرة أخرى للحذف", lgDeleted: "حُذف المشروع من هذا المتصفح", lgFound: "فُتح المشروع المحفوظ لهذه البوردة", lgQuota: "مساحة التخزين في هذا المتصفح شبه ممتلئة. صدّر مشاريعك إلى ملف.",
+      lgAdd: "إضافة قراءة", lgPick: "اختر رجلًا أو خطًا على البوردة أولًا.", lgTarget: "على", lgRole: "النوع", lgReading: "قراءتي", lgReference: "مرجع (القيمة الصحيحة)",
+      lgMode: "الوضع", lgValue: "القيمة", lgUnit: "الوحدة", lgState: "حالة التشغيل", lgProbe: "المجس الأسود على", lgTol: "السماحية (مثل 5% أو 0.05 V)", lgSource: "مصدر المرجع", lgSourceNote: "أين بالضبط (صفحة، رابط حالة…)", lgNotes: "ملاحظات", lgAddBtn: "إضافة",
+      lgNone: "لا قراءات بعد.", lgCsv: "CSV", lgUndo: "تراجع عن الحذف", lgOtherBoard: "هذا المشروع محفوظ لملف بوردة مختلف. القراءات معروضة كما حُفظت؛ تحقق من البوردة قبل المقارنة.",
+      lgImported: "فُتح المشروع من الملف", lgSavedList: "مشاريع محفوظة في هذا المتصفح", lgOpen: "فتح", lgReadings: "قراءات", lgVerified: "تم التحقق مرتين",
+      m_voltage: "جهد", m_resistance: "مقاومة", m_diode: "وضع الدايود", m_continuity: "استمرارية", m_frequency: "تردد", m_scope: "أوسيلوسكوب", m_current: "تيار", m_other: "أخرى",
+      st_unpowered: "بدون تغذية", st_off: "مطفأ (الشاحن موصول)", st_standby: "استعداد", st_s0: "يعمل (S0)", st_charging: "يشحن", st_battery: "على البطارية", st_adapter: "على الشاحن", st_unknown: "غير مسجلة",
+      src_known_good: "بوردة سليمة", src_schematic: "المخطط", src_datasheet: "ورقة البيانات", src_case: "حالة صيانة", src_other: "أخرى",
+      cmp_match: "✓ ضمن السماحية", cmp_outlier: "✗ خارج السماحية", cmp_pending: "… لا شيء للمقارنة", cmp_incompatible: "≠ ظروف مختلفة",
+      why_noRef: "لا توجد قراءة مرجعية لهذه الرجل أو الخط.", why_noTol: "المرجع بدون سماحية، لذلك لا حكم.", why_condition: "توجد مراجع لكن بوضع أو حالة تشغيل أو وحدة أخرى.", why_stateUnknown: "سجّل حالة التشغيل للمقارنة.", why_noValue: "لا رقم للمقارنة.",
       tPower: "الطاقة", pwNote: "مقروء من توصيلات ملف البوردة. وظيفة كل قطعة استنتاج من رمزها وقيمتها وتوصيلها؛ الجهد يظهر فقط إذا كان مكتوبًا في اسم الخط. طابق مع المخطط وورقة البيانات.",
       pwNone: "لم يوجد أي خط جهد بالاسم في ملف البوردة هذا.", pwFromName: "من الاسم", pwNoV: "لا جهد في الاسم", pwPins: "أطراف", pwTP: "نقاط فحص",
       pwSources: "مصادر محتملة", pwNoSrc: "لم يوجد منظم أو مفتاح لهذا الخط في ملف البوردة.", pwSeries: "متصل بخطوط أخرى عبر", pwFilters: "تغذيات مفلترة من هذا الخط", pwUp: "الخطوط السابقة (عبر القطع أعلاه)", pwSteps: "إذا كان هذا الخط مفقودًا، افحص بهذا الترتيب",
@@ -107,7 +131,7 @@
     document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
     document.querySelectorAll("[data-tp]").forEach(e => { e.placeholder = t(e.dataset.tp); });
     $("bLang").textContent = LANG === "ar" ? "EN" : "ع";
-    renderInfo(); renderLists(); updateStat(); renderPower();
+    renderInfo(); renderLists(); updateStat(); renderPower(); renderLog();
   }
 
   /* ================= state ================= */
@@ -394,6 +418,9 @@
     S.board = b; S.files = data; S.sel = null; S.hover = null; S.measure = null;
     b.fileName = b.fileName || data.map(d => d.name).join(", ");
     S.hash = await fileHash(data);
+    S.proj = null; S.projSaved = null; S.projOther = false; S.lastDeleted = null; S.delArm = false;
+    try { const all = new Uint8Array(data.reduce((n, d) => n + d.data.length, 0)); let o = 0; data.forEach(d => { all.set(d.data, o); o += d.data.length; }); S.boardSha = await PWSchema.sha256(all); } catch (e) { S.boardSha = null; }
+    if (window.PWStore && S.boardSha) PWStore.findByBoard(S.boardSha).then(P => { if (P && S.board === b) { S.proj = P; S.projSaved = P.updated; toast(t("lgFound")); renderLog(); } }).catch(() => {});
     S.notes = LS.get("bv_notes:" + S.hash, { board: "", parts: {}, pins: {} });
     const vs = LS.get("bv_view:" + S.hash, null);
     S.view.rot = vs ? vs.rot | 0 : 0; S.view.mirror = vs ? !!vs.mirror : false; S.view.side = vs && vs.side ? vs.side : "T";
@@ -401,7 +428,7 @@
     if (!vs && b.parts.length && !b.parts.some(p => p.side !== "B")) S.view.side = "B";
     buildGrid(); $("drop").style.display = "none"; $("err").innerHTML = "";
     S.power = null; S.powerSel = null;
-    syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderPower();
+    syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderPower(); renderLog();
     document.title = b.fileName + " · Shubietah Boardview";
     cv.focus();
     applyHint();
@@ -467,6 +494,7 @@
     if (s && s.kind === "pin" && (!s.net || isNC(s.net))) s.net = null;
     S.sel = s; if (S.trace && (!s || s.net !== S.trace.root) && !(opts.keepTrace && s && S.trace.nets.has(s.net))) S.trace = null;
     draw(); renderInfo();
+    if ($("pane-log").classList.contains("act")) renderLog();
     if (opts.tab !== false) showTab("info");
     if (s && opts.zoom) zoomToSel();
     if (s && PDF.doc && opts.pdf !== false) { const q = s.kind === "part" ? b.parts[s.i].name : s.kind === "pin" && opts.pdfPart ? b.parts[b.pins[s.i].part].name : s.net; if (q) pdfSearch(q, { jump: PDF.visible() }); }
@@ -593,7 +621,121 @@
     document.querySelectorAll(".pane").forEach(x => x.classList.toggle("act", x.id === "pane-" + name));
     if (name === "pdf") PDF.layout();
     if (name === "power") renderPower();
+    if (name === "log") renderLog();
   }
+  /* ================= measurement log + saved projects (pw-measure.js, pw-store.js) ================= */
+  function boardSrc(P) { return P.sources.find(x => x.kind === "board"); }
+  function ensureProj() {
+    if (S.proj) return S.proj;
+    const b = S.board, P = PWSchema.newProject({});
+    P.name = b.fileName;
+    PWSchema.addSource(P, { kind: "board", fileName: b.fileName, sha256: S.boardSha, bytes: (S.files || []).reduce((n, d) => n + d.data.length, 0), parser: "Boardview " + b.format, units: "mil" });
+    S.proj = P; S.projSaved = null; return P;
+  }
+  function selTarget() {
+    const b = S.board, s = S.sel; if (!b || !s) return null;
+    if (s.kind === "pin") { const p = b.pins[s.i]; if (p.part < 0) return null; return { ref: b.parts[p.part].name, pin: String(p.num), net: p.net || null }; }
+    if (s.kind === "net" || s.kind === "nail") return s.net ? { net: s.net } : null;
+    return null;
+  }
+  const LOGF = { role: "reading", mode: "voltage", unit: "V", powerState: "unknown", source: "known-good" };
+  function renderLog() {
+    const el = $("pane-log"); if (!el) return;
+    const b = S.board; $("nLog").textContent = S.proj ? S.proj.measurements.length : "–";
+    if (!b || !window.PWMeasure) { el.innerHTML = ""; return; }
+    if (!el.classList.contains("act")) return;
+    const M = PWMeasure, P = S.proj, list = P ? P.measurements : [];
+    const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
+    const tg = selTarget();
+    const fld = (k, label, html) => `<label style="display:flex;flex-direction:column;gap:2px;font-size:12px;flex:1;min-width:120px"><span class="dim">${esc(t(label))}</span>${html}</label>`;
+    let h = `<p class="dim" style="font-size:12px;margin:0 0 8px">${esc(t("lgNote"))}</p>`;
+    if (S.projOther) h += `<div style="border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:6px 8px;font-size:12px;margin-bottom:8px" role="alert">⚠ ${esc(t("lgOtherBoard"))}</div>`;
+    if (S.quotaHigh) h += `<div style="border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:6px 8px;font-size:12px;margin-bottom:8px" role="alert">⚠ ${esc(t("lgQuota"))}</div>`;
+    h += `<div class="box"><h4>${esc(t("lgProject"))} · <span class="dim" id="lgState">${esc(S.projSaved ? t("lgSaved") + " " + new Date(S.projSaved).toLocaleTimeString() : t("lgUnsaved"))}</span></h4>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${fld("", "lgName", `<input data-lg="name" value="${esc(P ? P.name || "" : b.fileName)}">`)}${fld("", "lgModel", `<input data-lg="model" value="${esc(P ? P.board.model || "" : "")}">`)}${fld("", "lgRev", `<input data-lg="revision" value="${esc(P ? P.board.revision || "" : "")}">`)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button data-lga="save" class="pri">${esc(t("lgSave"))}</button><button data-lga="export"${P ? "" : " disabled"}>${esc(t("lgExport"))}</button><button data-lga="import">${esc(t("lgImport"))}</button><button data-lga="csv"${list.length ? "" : " disabled"}>${esc(t("lgCsv"))}</button>${S.projSaved ? `<button data-lga="delete">${esc(t(S.delArm ? "lgDeleteSure" : "lgDelete"))}</button>` : ""}</div></div>`;
+    const f = LOGF, isRef = f.role === "reference";
+    h += `<div class="box"><h4>${esc(t("lgAdd"))}</h4>` + (tg ? `<div style="font-size:13px;margin-bottom:6px">${esc(t("lgTarget"))}: <bdi class="mono">${esc(tg.pin ? tg.ref + "." + tg.pin : "")}</bdi>${tg.pin && tg.net ? " · " : ""}${tg.net ? `<bdi class="mono">${esc(tg.net)}</bdi>` : ""}</div>` : `<div class="dim" style="font-size:13px;margin-bottom:6px">${esc(t("lgPick"))}</div>`) +
+      `<div style="display:flex;gap:6px;flex-wrap:wrap">` +
+      fld("", "lgRole", `<select data-lf="role">${opt("reading", t("lgReading"), f.role)}${opt("reference", t("lgReference"), f.role)}</select>`) +
+      fld("", "lgMode", `<select data-lf="mode">${M.MODES.map(m => opt(m, t("m_" + m), f.mode)).join("")}</select>`) +
+      fld("", "lgValue", `<input data-lf="value" inputmode="decimal" dir="ltr" value="${esc(f.value || "")}">`) +
+      fld("", "lgUnit", `<select data-lf="unit">${(M.UNIT[f.mode].length ? M.UNIT[f.mode] : [""]).map(u => opt(u, u || "—", f.unit)).join("")}</select>`) +
+      fld("", "lgState", `<select data-lf="powerState">${M.STATES.map(x => opt(x, t("st_" + x), f.powerState)).join("")}</select>`) +
+      fld("", "lgProbe", `<input data-lf="probeRef" placeholder="GND" dir="ltr" value="${esc(f.probeRef || "")}">`) +
+      (isRef ? fld("", "lgTol", `<input data-lf="tolerance" dir="ltr" placeholder="5% / 0.05 V" value="${esc(f.tolerance || "")}">`) + fld("", "lgSource", `<select data-lf="source">${M.REF_SOURCES.map(x => opt(x, t("src_" + x.replace("-", "_")), f.source)).join("")}</select>`) + fld("", "lgSourceNote", `<input data-lf="sourceNote" value="${esc(f.sourceNote || "")}">`) : "") +
+      fld("", "lgNotes", `<input data-lf="notes" value="${esc(f.notes || "")}">`) + `</div><button data-lga="add" class="pri" style="margin-top:8px"${tg ? "" : " disabled"}>${esc(t("lgAddBtn"))}</button>` + (S.lastDeleted ? ` <button data-lga="undo" style="margin-top:8px">${esc(t("lgUndo"))}</button>` : "") + `</div>`;
+    if (!list.length) h += `<p class="dim">${esc(t("lgNone"))}</p>`;
+    else h += `<table class="pins" id="lgTable"><thead><tr><th>${esc(t("lgTarget"))}</th><th>${esc(t("lgMode"))}</th><th>${esc(t("lgValue"))}</th><th>${esc(t("lgState"))}</th><th></th><th></th></tr></thead><tbody>` +
+      list.slice().reverse().map(m => {
+        const c = m.role === "reading" ? M.compare(m, list) : null;
+        const tgt = m.target.pin ? `<a class="lnk mono" data-lgpin="${esc(m.target.pin)}">${esc(m.target.pin)}</a>` : `<a class="lnk mono" data-net="${esc(m.target.net)}">${esc(m.target.net)}</a>`;
+        const role = m.role === "reference" ? `<span class="chip">${esc(t("src_" + m.source.replace("-", "_")))}${m.tolerance ? " ±" + esc(String(m.tolerance).replace(/^±/, "")) : ""}</span>` : (c ? `<span class="chip" title="${esc(c.why ? t("why_" + c.why) : "")}" data-st="${c.status}">${esc(t("cmp_" + c.status))}</span>` : "");
+        return `<tr data-m="${esc(m.id)}"><td>${tgt}</td><td>${esc(t("m_" + m.mode))}</td><td class="mono" dir="ltr">${esc(m.value == null ? "—" : m.value)} ${esc(m.unit)}</td><td style="font-size:11px">${esc(t("st_" + m.powerState))}</td><td>${role}${m.notes ? `<div class="dim" style="font-size:11px">${esc(m.notes)}</div>` : ""}</td><td><button data-lga="del" data-id="${esc(m.id)}" aria-label="delete" style="padding:2px 6px">×</button></td></tr>`;
+      }).join("") + `</tbody></table>`;
+    h += `<div id="lgSavedList"></div><input type="file" id="fProj" accept=".json,application/json" hidden>`;
+    el.innerHTML = h;
+    if (window.PWStore) PWStore.list().then(L => {
+      const box = $("lgSavedList"); if (!box || !L.length) return;
+      box.innerHTML = `<h4 style="margin:12px 0 4px;font-size:13px">${esc(t("lgSavedList"))}</h4><div class="list">` + L.map(x => `<div data-lgopen="${esc(x.projectId)}"><span>${esc(x.name || x.boardFile)}${x.boardSha && x.boardSha === S.boardSha ? " ✓" : ""}</span><span class="dim">${x.readings} ${esc(t("lgReadings"))} · ${esc(new Date(x.updated).toLocaleDateString())}</span></div>`).join("") + `</div>`;
+    }).catch(() => {});
+  }
+  function logChanged() { S.projSaved = null; const st = $("lgState"); if (st) st.textContent = t("lgUnsaved"); $("nLog").textContent = S.proj ? S.proj.measurements.length : "–"; }
+  function openProject(P) {
+    S.proj = P; S.projSaved = P.updated || null;
+    const src = boardSrc(P); S.projOther = !!(src && src.sha256 && S.boardSha && src.sha256 !== S.boardSha);
+    renderLog();
+  }
+  $("pane-log").addEventListener("input", e => {
+    const x = e.target;
+    if (x.dataset.lf && ["value", "probeRef", "tolerance", "sourceNote", "notes"].includes(x.dataset.lf)) LOGF[x.dataset.lf] = x.value;
+    if (x.dataset.lg && S.board) { const P = ensureProj(); if (x.dataset.lg === "name") P.name = x.value.slice(0, 120); else P.board[x.dataset.lg] = x.value.slice(0, 80) || null; logChanged(); }
+  });
+  $("pane-log").addEventListener("change", e => {
+    const x = e.target; if (!x.dataset.lf) return;
+    if (x.dataset.lf === "role" || x.dataset.lf === "mode") { LOGF[x.dataset.lf] = x.value; if (x.dataset.lf === "mode") LOGF.unit = (PWMeasure.UNIT[x.value] || [""])[0] || ""; renderLog(); }
+    else if (["unit", "powerState", "source"].includes(x.dataset.lf)) LOGF[x.dataset.lf] = x.value;
+  });
+  $("pane-log").addEventListener("click", async e => {
+    const pin = e.target.closest("[data-lgpin]");
+    if (pin) { const f = findName(pin.dataset.lgpin); if (f) select(f, { zoom: true, tab: false }); return; }
+    const op = e.target.closest("[data-lgopen]");
+    if (op) { const P = await PWStore.load(op.dataset.lgopen).catch(() => null); if (P) openProject(P); return; }
+    const a = e.target.closest("[data-lga]"); if (!a || !S.board) return;
+    const act = a.dataset.lga, el = $("pane-log");
+    if (act !== "delete") S.delArm = false;
+    try {
+      if (act === "add") {
+        const tg = selTarget(); if (!tg) return;
+        const v = k => { const i = el.querySelector(`[data-lf="${k}"]`); return i ? i.value.trim() : ""; };
+        const m = PWMeasure.newReading({ ref: tg.ref, pin: tg.pin, net: tg.net, role: LOGF.role, mode: LOGF.mode, value: v("value").slice(0, 30), unit: v("unit") || LOGF.unit,
+          powerState: v("powerState"), probeRef: v("probeRef").slice(0, 40), tolerance: v("tolerance").slice(0, 20), source: v("source"), sourceNote: v("sourceNote").slice(0, 200), notes: v("notes").slice(0, 500) });
+        ensureProj().measurements.push(m); S.lastDeleted = null; LOGF.value = ""; LOGF.notes = ""; logChanged(); renderLog();
+      } else if (act === "del") {
+        const P = S.proj, i = P.measurements.findIndex(m => m.id === a.dataset.id);
+        if (i >= 0) { S.lastDeleted = { m: P.measurements[i], i }; P.measurements.splice(i, 1); logChanged(); renderLog(); }
+      } else if (act === "undo" && S.lastDeleted && S.proj) {
+        S.proj.measurements.splice(S.lastDeleted.i, 0, S.lastDeleted.m); S.lastDeleted = null; logChanged(); renderLog();
+      } else if (act === "save") {
+        await PWStore.save(ensureProj()); S.projSaved = S.proj.updated;
+        const q = await PWStore.estimate(); S.quotaHigh = q.high; renderLog();
+      } else if (act === "delete") {
+        if (!S.delArm) { S.delArm = true; renderLog(); return; }
+        S.delArm = false; await PWStore.remove(S.proj.projectId); S.projSaved = null; toast(t("lgDeleted")); renderLog();
+      } else if (act === "export") {
+        const txt = await PWStore.exportText(S.proj, "Shubietah Boardview");
+        dl(new Blob([txt], { type: "application/json" }), (S.proj.name || "board").replace(/[^\w.\-]+/g, "_").slice(0, 60) + ".pcbproject.json");
+      } else if (act === "csv") {
+        dl(new Blob(["\ufeff" + PWMeasure.csv(S.proj.measurements)], { type: "text/csv" }), (S.proj.name || "board").replace(/[^\w.\-]+/g, "_").slice(0, 60) + ".readings.csv");
+      } else if (act === "import") {
+        const fi = $("fProj"); fi.onchange = async () => {
+          const f = fi.files[0]; if (!f) return;
+          try { const P = await PWStore.importText(await f.text()); openProject(P); toast(t("lgImported")); } catch (err) { toast(err.message); }
+        }; fi.click();
+      }
+    } catch (err) { toast(err.message || String(err)); }
+  });
+  function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
   /* ================= power rails (pcb-workbench/pw-power.js): sources, series parts, missing-rail checks ================= */
   function renderPower() {
     const el = $("pane-power"), b = S.board, P = window.PWPower; if (!el) return;
@@ -633,10 +775,10 @@
     if (a.dataset.rail != null) { S.powerSel = a.dataset.rail; renderPower(); $("pane-power").scrollTop = 0; select({ kind: "net", net: a.dataset.rail }, { tab: false }); return zoomToNet(a.dataset.rail); }
     if (a.dataset.tab) return showTab(a.dataset.tab);
     if (a.id === "bExport") return exportNotes();
-    if (a.dataset.part != null) return select({ kind: "part", i: +a.dataset.part }, { zoom: true, tab: a.closest("#pane-power") ? false : undefined });
+    if (a.dataset.part != null) return select({ kind: "part", i: +a.dataset.part }, { zoom: true, tab: a.closest("#pane-power,#pane-log") ? false : undefined });
     if (a.dataset.pin != null) return select({ kind: "pin", i: +a.dataset.pin }, { zoom: false });
     if (a.dataset.nail != null) return select({ kind: "nail", i: +a.dataset.nail }, { zoom: true });
-    if (a.dataset.net != null) { select({ kind: "net", net: a.dataset.net }, { zoom: false, tab: a.closest("#pane-power") ? false : undefined }); return zoomToNet(a.dataset.net); }
+    if (a.dataset.net != null) { select({ kind: "net", net: a.dataset.net }, { zoom: false, tab: a.closest("#pane-power,#pane-log") ? false : undefined }); return zoomToNet(a.dataset.net); }
     const v = a.dataset.v;
     if (a.dataset.act === "zoomnet") zoomToNet(v);
     if (a.dataset.act === "trace") setTrace(!(S.trace && S.trace.root === selNet()));

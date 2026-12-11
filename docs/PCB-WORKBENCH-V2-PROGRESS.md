@@ -5,8 +5,8 @@ Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-mer
 
 ## Resume here (checkpoint)
 
-- **Last completed:** M1 (Schematic Reader 0.3.0, PR #343) and the first push of the free public repo (see "Public repo" below).
-- **In progress:** M2 (/pcb-workbench, cross-probe, KiCad boards, schematic-vs-board check). M1 finished in Schematic Reader 0.3.0 (worker + Stop, pin numbers, EN/AR switch); OCR preprocessing moved to M6 polish. M1 part 1 (engine + benchmark) is merged: [M1-CONNECTIVITY.md](pcb-workbench/M1-CONNECTIVITY.md).
+- **Last completed:** M4 part 1 (Boardview Log tab + saved projects). Before it: M3 part 1 (#347), M2 (#345, #346), M1 (#310, #311, #343), public repo (#344).
+- **In progress:** M5 (deterministic, evidence-cited assistant that abstains). M3 part 2 and M4 KB links wait for trusted evidence sources (see their sections).
 - **To resume:** `git fetch origin && git checkout -B claude/project-thread-l86aur origin/main`, read this file, run `bash tools/tests/run_all.sh`, continue with the first unchecked item of the current milestone.
 - Private test files (never commit): project folder `schematic-reader-test/` (PDFs + eval scripts). Open-source ground truth is fetched by `tools/tests/fixtures/fetch_open_fixtures.sh` (added in M1).
 
@@ -17,12 +17,12 @@ Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-mer
 | M0 | Baseline, security audit, tests, architecture decisions | **done** | #307 |
 | M1 | Extraction/OCR + source evidence, vector connectivity with validation | **done** (99 % target not met: 92.6 %, so labelled inferred; OCR preprocessing moved to M6) | #310, #311, #343 |
 | M2 | Shared graph, boardview cross-probe, workbench UI, format improvements (KiCad) | **done** (core; panels listed under M2 part 2 moved) | #345, #346 |
-| M3 | Circuit blocks + power sequence | part 1 done: Power tab (rails, sources, missing-rail checks) from the board netlist | M3a PR |
-| M4 | Measurements, local projects, KB integration | not started | — |
+| M3 | Circuit blocks + power sequence | part 1 done: Power tab (rails, sources, missing-rail checks) from the board netlist | #347 |
+| M4 | Measurements, local projects, KB integration | part 1 done: Log tab (readings vs references), IndexedDB projects, project file with checksum, CSV | M4a PR |
 | M5 | Optional evidence-grounded AI (deterministic first) | not started | — |
 | M6 | Advanced features + SEO | not started | — |
 
-Overall: 3 of 7 milestones complete (M0, M1, M2).
+Overall: 3 of 7 milestones complete (M0, M1, M2); M3 and M4 part 1 done.
 
 ## M0 — done (11 Dec 2026)
 
@@ -131,6 +131,17 @@ Checks: `node tools/tests/boardview_formats_test.js` (demo board written as KiCa
 - Series parts between rails (fuse, bead, coil, 0R), upstream rails (cycles allowed and marked), and missing-rail checks in order: unpowered short check first, series parts, inputs, controls, switch node, then "voltages, enable levels and order come from the schematic/datasheet". No expected voltage, level, timing or power state is produced. Safety note in the card.
 - Tests: `node tools/tests/pw_power_test.js` (19, synthetic + ESP32-PoE), `node tools/tests/browser/m3_power_test.js` (13). ESP32-PoE: +3V3 ← U7 (SY8089 buck) via L2 2.2uH, input +5V through D3/FET2; +3.3VLAN ↔ +3V3 by FET3 (real design). KiCad `video` board: L2/L4/L5 correctly read as LC filters for chip supplies, not regulators. 50k-pin board: 148 ms.
 - Not done yet (M3 part 2): blocks from MPN + trusted datasheet pinouts (needs a reviewed pinout source), state-specific sequence (adapter/battery, S5/S3/S0) and explain-circuit / charger / USB-C / BIOS diagnostics. These need schematic or datasheet evidence and will be built only where that evidence exists.
+
+## M4 part 1 — Log tab + saved projects in Boardview (11 Dec)
+
+`pcb-workbench/pw-measure.js` (readings and comparison) and `pcb-workbench/pw-store.js` (IndexedDB + project files), both browser + Node. Boardview has a new **Log** tab (EN/AR).
+- A reading is on a pin (`U1.1`, with its net) or a net, with mode (voltage, resistance, diode, continuity, frequency, current, scope, other), value, unit, power state, black-probe point and notes. A **reference** is the same plus where it came from (known-good board, schematic, datasheet, repair case, other), a source note and a tolerance written by the user.
+- Comparison only against a reference of the same target, mode, power state and unit family (mV↔V, Ω↔kΩ↔MΩ…). Results: *pending* (no reference, no tolerance, or no value), *within tolerance*, *outside tolerance* (a hint, not a diagnosis), *different conditions* (state/mode differ, or the power state was not noted). **There is no built-in tolerance**: a reference without one never gives a verdict.
+- Projects are saved in this browser (IndexedDB `shubietah-pcb-workbench`) only when Save is pressed; Delete asks twice; undo for the last deleted reading. Opening the same board file again (same SHA-256) reopens its project; opening a project saved for another board shows a warning. Storage over 80 % shows a warning.
+- Project file (`.pcbproject.json`): `{format, manifest:{sha256,…}, project}`; the hash covers the project, so an edited or damaged file is refused. It holds readings and board identity only, not the board or schematic file. CSV export has a status column and is guarded against spreadsheet formulas.
+- Tests: `node tools/tests/pw_measure_test.js` (24), `node tools/tests/browser/m4_log_test.js` (27: pending/match/outlier/incompatible in the UI, delete + undo, save, reload reopens by hash, other-board warning, export/import, edited file refused, CSV, Arabic, two-step delete, phone width, nothing sent).
+- Also: Boardview tab row scrolls instead of overflowing on phones (6 tabs); dropdowns use the page style.
+- Not done yet (M4 part 2): links from a reading or board to matching KB repair cases (needs a reviewed board-model ↔ case mapping so nothing is invented); readings in /schematic and /pcb-workbench (Boardview only for now); photo attachments.
 
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 

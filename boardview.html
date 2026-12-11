@@ -34,8 +34,8 @@ button:hover,.btn:hover{border-color:var(--bv)}
 button.on{background:var(--bv);color:var(--bv-on);border-color:var(--bv)}
 button.pri{background:var(--bv);color:var(--bv-on);border-color:var(--bv);font-weight:600}
 button:disabled{opacity:.45;cursor:default}
-input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
-input:focus,textarea:focus{outline:2px solid var(--bv);outline-offset:-1px}
+input,textarea,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--bv);outline-offset:-1px}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
 .dim{color:var(--dim)}
 /* header */
@@ -83,8 +83,8 @@ main{flex:1;display:flex;min-height:0}
 #split:hover{background:var(--bv)}
 aside{width:380px;flex:none;display:flex;flex-direction:column;background:var(--panel);min-width:260px;max-width:80vw}
 aside.wide{width:50%}
-.tabs{display:flex;border-bottom:1px solid var(--line);flex:none}
-.tabs button{flex:1;border:none;border-radius:0;background:none;padding:10px 4px;color:var(--dim);border-bottom:2px solid transparent;justify-content:center}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:thin}
+.tabs button{flex:1 0 auto;border:none;border-radius:0;background:none;padding:10px 5px;font-size:13px;color:var(--dim);border-bottom:2px solid transparent;justify-content:center}
 .tabs button.act{color:var(--fg);border-bottom-color:var(--bv);font-weight:600}
 .tabs .n{font-size:10px;background:var(--panel2);border-radius:999px;padding:0 6px}
 .pane{flex:1;overflow:auto;padding:12px;display:none;min-height:0}
@@ -216,11 +216,13 @@ html[dir=rtl] .tb, html[dir=rtl] header{direction:rtl}
       <button data-tab="parts"><span data-t="tParts">Parts</span> <span class="n" id="nParts">0</span></button>
       <button data-tab="nets"><span data-t="tNets">Nets</span> <span class="n" id="nNets">0</span></button>
       <button data-tab="power"><span data-t="tPower">Power</span> <span class="n" id="nPower">–</span></button>
+      <button data-tab="log"><span data-t="tLog">Log</span> <span class="n" id="nLog">–</span></button>
       <button data-tab="pdf"><span data-t="tPdf">Schematic</span> <span class="n" id="nPdf">–</span></button>
     </div>
     <div class="pane act" id="pane-info"></div>
     <div class="pane" id="pane-parts"><input class="flt" id="fltParts" type="search" placeholder="Filter" data-tp="filter"><div class="list" id="lstParts"></div></div>
     <div class="pane" id="pane-power"></div>
+    <div class="pane" id="pane-log"></div>
     <div class="pane" id="pane-nets"><input class="flt" id="fltNets" type="search" placeholder="Filter" data-tp="filter"><div class="list" id="lstNets"></div></div>
     <div class="pane" id="pane-pdf">
       <div class="pdfbar">
@@ -250,6 +252,9 @@ html[dir=rtl] .tb, html[dir=rtl] header{direction:rtl}
 <script src="boardview/bv-formats.js"></script>
 <script src="boardview/bv-tvw.js"></script>
 <script src="boardview/bv-demo.js"></script>
+<script src="pcb-workbench/pw-schema.js"></script>
+<script src="pcb-workbench/pw-measure.js"></script>
+<script src="pcb-workbench/pw-store.js"></script>
 <script src="pcb-workbench/pw-power.js"></script>
 <script src="pcb-workbench/pw-bridge.js"></script>
 <script src="boardview/bv-app.js"></script>
