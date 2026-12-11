@@ -173,6 +173,14 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Tests: `boardview_formats_test.js` (cross rule), `node tools/tests/browser/bv_trace_test.js` (11: each mode's nets, hop kinds, notes, Arabic, Stop).
 - Not done: short mode, jumper suggestions (spec §7) need confirmed measurements and electrical checks; not built.
 
+## Boardview: knowledge-base links by board number (11 Dec)
+
+- Board number read from the **file name** with the knowledge base's own patterns (Apple 820-, Compal LA-, Quanta DA…MB…, LCFC NM-, Inventec 6050A, MSI MS-, Wistron 448., NVIDIA PG1xx, plus a few vendor ones; Apple revision letters collapsed). Shown with the label "from the file name", never as verified.
+- Rank: exact KB board page first (`kb/links.json` board map, same-site static file, read only when a number is found), then all cases for that exact number (`/#board/NUM`), then BIOS/schematic search. Part and net links stay "search all cases" and say they are related, not board-specific. Assist adds one labelled (inferred) line with the same links.
+- The free app has no knowledge base: links open the website, and `kb/links.json` is not fetched there (no network by default).
+- Tests: `node tools/tests/browser/bv_kb_test.js` (10: number + label, exact page, board cases, only links.json read, Assist line, unknown number = no page claimed, no number = no box, Arabic, nothing sent), `pw_assist_test.js` (+2).
+- Not done: matching on net/part/symptom inside the cases of that board (needs a per-board case index; the case data does not yet carry nets in a structured way).
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.

@@ -32,7 +32,7 @@
       marking: "Chip marking", markingHint: "Board files have no chip markings. Type the marking printed on the chip to look it up:",
       lookUp: "Look up", notes: "Your notes", notesHint: "Saved in this browser only, for this board file.",
       measured: "Measured", pinsOn: "Parts on this net", testPts: "Test points on this net", gnd: "Ground", rail: "Power rail", sig: "Signal",
-      nc: "Not connected", boardNo: "Board number", biosSch: "BIOS & schematics search", casesBoard: "Cases for this board",
+      nc: "Not connected", boardNo: "Board number", biosSch: "BIOS & schematics search", casesBoard: "Cases for this board", fromName: "from the file name", kbExact: "The knowledge base has a page for this exact board number.", kbBoardPage: "Board page: faults, test points, fixes", kbRank: "Exact board number first. Links on parts and nets search all cases (related, not board-specific).",
       exportNotes: "Export notes", nothing: "Click a pin or a part. Right-click searches it in the schematic.",
       legendPin: "Pin", legendGnd: "Ground", legendRail: "Power rail", legendNc: "Not connected", legendNail: "Test point", legendNet: "Selected net",
       notFound: "Not found on this board", loading: "Reading…", stop: "Stop", stopped: "Stopped. Open the file again to read it.", pdfLoading: "Opening PDF…", pdfIndex: "Indexing text, page ", pdfNoText: "No text found. This PDF may be a scan; search cannot work on it.",
@@ -85,6 +85,7 @@
       a_partFacts: "{part}: {pins} pins, side {side}{desc}.", a_partPins: "Pins of {part}: {list}{more}.", a_partSrc: "{part} is probably a {kind} for {net} ({conf}).",
       a_partSeries: "{part} joins {net} to {other}.", a_partFilter: "{part} is in an LC filter fed from {net}.",
       a_unkPartFn: "The part's function beyond the text in the file is not known; check its marking and datasheet.", a_unkPart: "The board file has no value or part number for {part}; it is not guessed.",
+      a_kbBoard: "Board number {bn} (read from the file name): repair cases for this exact board number are in the knowledge base. {page}", a_kbBoardNoPage: "Board number {bn} (read from the file name): look it up in the knowledge base; no dedicated page exists for it.",
       a_noReadings: "No readings on this board yet. Add them in the Log tab.", a_cmpTotals: "Your readings: {match} within tolerance, {outlier} outside, {incompatible} under different conditions, {pending} with nothing to compare.",
       a_nextRail: "{target} is outside tolerance. Rail {net}, first checks:", a_nextNet: "{target} is outside tolerance. Parts on {net}: {list}{more}. Check them against the schematic.",
       a_nextRef: "{n} reading(s) have no reference with a tolerance yet: {list}. Add one (from a good board, schematic or datasheet) to compare.",
@@ -127,7 +128,7 @@
       marking: "الكتابة على الشريحة", markingHint: "ملفات اللوحات لا تحتوي الكتابة على الشرائح. اكتب ما هو مطبوع على الشريحة للبحث عنها:",
       lookUp: "بحث", notes: "ملاحظاتك", notesHint: "تُحفظ في هذا المتصفح فقط، لهذا الملف.",
       measured: "القياس", pinsOn: "القطع على هذا الخط", testPts: "نقاط الفحص على هذا الخط", gnd: "أرضي", rail: "خط تغذية", sig: "إشارة",
-      nc: "غير موصول", boardNo: "رقم اللوحة", biosSch: "بحث البايوس والمخططات", casesBoard: "حالات لهذه اللوحة",
+      nc: "غير موصول", boardNo: "رقم اللوحة", biosSch: "بحث البايوس والمخططات", casesBoard: "حالات لهذه اللوحة", fromName: "من اسم الملف", kbExact: "في قاعدة المعرفة صفحة لرقم اللوحة هذا بالضبط.", kbBoardPage: "صفحة اللوحة: الأعطال ونقاط الفحص والإصلاحات", kbRank: "رقم اللوحة المطابق أولًا. روابط القطع والخطوط تبحث في كل الحالات (ذات صلة، ليست خاصة بهذه اللوحة).",
       exportNotes: "تصدير الملاحظات", nothing: "اضغط على طرف أو قطعة. الضغط بالزر الأيمن يبحث عنها في المخطط.",
       legendPin: "طرف", legendGnd: "أرضي", legendRail: "تغذية", legendNc: "غير موصول", legendNail: "نقطة فحص", legendNet: "الخط المحدد",
       notFound: "غير موجود في هذه اللوحة", loading: "جارٍ القراءة…", stop: "إيقاف", stopped: "تم الإيقاف. افتح الملف مرة أخرى لقراءته.", pdfLoading: "جارٍ فتح الملف…", pdfIndex: "فهرسة النص، صفحة ", pdfNoText: "لا يوجد نص. قد يكون الملف صوراً ممسوحة؛ البحث لا يعمل عليه.",
@@ -180,6 +181,7 @@
       a_partFacts: "{part}: {pins} طرفًا، الوجه {side}{desc}.", a_partPins: "أطراف {part}: {list}{more}.", a_partSrc: "{part} غالبًا {kind} لـ {net} ({conf}).",
       a_partSeries: "{part} يصل {net} بـ {other}.", a_partFilter: "{part} ضمن فلتر LC يتغذى من {net}.",
       a_unkPartFn: "وظيفة القطعة غير معروفة بما يتجاوز النص في الملف؛ افحص كتابتها وورقة بياناتها.", a_unkPart: "ملف البوردة بلا قيمة أو رقم قطعة لـ {part}؛ ولا يتم تخمينها.",
+      a_kbBoard: "رقم اللوحة {bn} (مقروء من اسم الملف): حالات الصيانة لهذا الرقم بالضبط موجودة في قاعدة المعرفة. {page}", a_kbBoardNoPage: "رقم اللوحة {bn} (مقروء من اسم الملف): ابحث عنه في قاعدة المعرفة؛ لا توجد صفحة خاصة به.",
       a_noReadings: "لا قراءات على هذه البوردة بعد. أضفها في تبويب السجل.", a_cmpTotals: "قراءاتك: {match} ضمن السماحية، {outlier} خارجها، {incompatible} بظروف مختلفة، {pending} بلا شيء للمقارنة.",
       a_nextRail: "{target} خارج السماحية. الخط {net}، أول الفحوصات:", a_nextNet: "{target} خارج السماحية. القطع على {net}: {list}{more}. افحصها مقابل المخطط.",
       a_nextRef: "{n} قراءة بلا مرجع له سماحية: {list}. أضف مرجعًا (من بوردة سليمة أو المخطط أو ورقة البيانات) للمقارنة.",
@@ -657,12 +659,29 @@
   function kindChip(n) { const k = netKind(n); return `<span class="chip ${k === "rail" ? "rail" : ""}">${esc(t(k))}</span>`; }
   const netLink = n => n ? `<a class="lnk mono" data-net="${esc(n)}">${esc(n)}</a>` : `<span class="dim">–</span>`;
   const partLink = i => `<a class="lnk mono" data-part="${i}">${esc(S.board.parts[i].name)}</a>`;
+  // knowledge-base links: on the website they are same-site; in the free app (Shubietah Board & Schematic) they open
+  // the website instead, because the app has no knowledge base of its own.
+  const ON_SITE = /(^|\.)shubietah\.com$|\.workers\.dev$|^site\.test$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && !/tauri/i.test(location.hostname);
+  const KBH = path => (ON_SITE ? "" : "https://www.shubietah.com") + path;
   function kbLinks(q, ic) {
-    return `<a class="btn" href="/#search/${enc(q)}" target="_blank" rel="noopener">${esc(t("cases"))} ↗</a>` + (ic ? ` <a class="btn" href="/#ic/${enc(q)}" target="_blank" rel="noopener">${esc(t("partsIcs"))} ↗</a>` : "");
+    return `<a class="btn" href="${KBH(`/#search/${enc(q)}`)}" target="_blank" rel="noopener">${esc(t("cases"))} ↗</a>` + (ic ? ` <a class="btn" href="${KBH(`/#ic/${enc(q)}`)}" target="_blank" rel="noopener">${esc(t("partsIcs"))} ↗</a>` : "");
   }
+  // board number from the file name: same patterns as the knowledge base (pipeline/boards.py) plus a few vendor
+  // ones; Apple revision letters are one board (820-00165-A = 820-00165). It is read from the NAME, so it is shown
+  // as "from the file name", never as verified.
   function boardNumber(name) {
-    const m = /(820-\d{4,5}(?:-[A-Z0-9])?|LA-[A-Z0-9]{3,5}P|NM-[A-Z0-9]{3,5}|DA0[A-Z0-9]{5,9}|DAZ[A-Z0-9]{5,9}|\d{5}-\d|60NB[0-9A-Z]{4}|BA41-\d{5}[A-Z]?|MS-\d{4,5})/i.exec(name || "");
-    return m ? m[1].toUpperCase() : null;
+    const m = /(?:^|[^A-Z0-9])(820-\d{4,5}(?:-[A-Z0-9])?|LA-?[A-Z]?\d{3,4}[A-Z]{0,2}P?|DA[0-9A-Z]{3,4}MB[0-9A-Z]{3,4}|NM-[A-Z]\d{3,4}|6050A\d{7}|MS-[0-9A-Z]{4,5}|448\.[0-9A-Z]{5}\.[0-9A-Z]{4}|PG1\d{2}|DA0[A-Z0-9]{5,9}|DAZ[A-Z0-9]{5,9}|60NB[0-9A-Z]{4}|BA41-\d{5}[A-Z]?)(?![A-Z0-9])/i.exec(String(name || "").replace(/_/g, " "));
+    if (!m) return null;
+    return m[1].toUpperCase().replace(/^LA(\d|[A-Z]\d)/, "LA-$1").replace(/^(820-\d{4,5})-[A-Z]$/, "$1");
+  }
+  // knowledge-base board pages (kb/links.json: board number -> page). Same-site static file, fetched only when a
+  // board number is found; nothing about the user's file is sent. Missing file (offline app) = no page link.
+  let KBLINKS = null;
+  function kbBoardPage(bn) {
+    if (KBLINKS === null && !ON_SITE) KBLINKS = {};
+    if (KBLINKS === null) { KBLINKS = fetch(new URL("kb/links.json", location.href)).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (KBLINKS = (j && j.board) || {})); }
+    if (KBLINKS && typeof KBLINKS.then === "function") { KBLINKS.then(() => { if (S.board) renderInfo(); }); return null; }
+    return (KBLINKS || {})[bn] || null;
   }
   function renderInfo() {
     const el = $("pane-info"), b = S.board;
@@ -675,7 +694,11 @@
         <b>${esc(t("tParts"))}</b><span>${b.parts.length.toLocaleString()} (${top} ${esc(t("topParts"))}, ${bot} ${esc(t("botParts"))})</span>
         <b>${esc(t("pinsOf"))}</b><span>${b.pins.length.toLocaleString()}</span><b>${esc(t("tNets"))}</b><span>${b.nets.size.toLocaleString()}</span>` +
         (b.nails.length ? `<b>${esc(t("nails"))}</b><span>${b.nails.length}</span>` : "") + `</div>`;
-      if (bn) h += `<div class="box"><h4>${esc(t("boardNo"))}: <span class="mono">${esc(bn)}</span></h4><div class="acts" style="margin:0"><a class="btn" href="/#bios/${enc(bn)}" target="_blank" rel="noopener">${esc(t("biosSch"))} ↗</a><a class="btn" href="/#search/${enc(bn)}" target="_blank" rel="noopener">${esc(t("casesBoard"))} ↗</a></div></div>`;
+      if (bn) { const pg = kbBoardPage(bn);
+        h += `<div class="box" id="kbBoard"><h4>${esc(t("boardNo"))}: <span class="mono">${esc(bn)}</span> <span class="chip">${esc(t("fromName"))}</span></h4>` +
+          (pg ? `<div style="font-size:13px;margin-bottom:6px">${esc(t("kbExact"))}</div>` : "") +
+          `<div class="acts" style="margin:0">${pg ? `<a class="btn pri" data-kb="exact" href="${KBH(`/kb/${esc(pg)}`)}" target="_blank" rel="noopener">${esc(t("kbBoardPage"))} ↗</a>` : ""}<a class="btn" data-kb="board" href="${KBH(`/#board/${enc(bn)}`)}" target="_blank" rel="noopener">${esc(t("casesBoard"))} ↗</a><a class="btn" href="${KBH(`/#bios/${enc(bn)}`)}" target="_blank" rel="noopener">${esc(t("biosSch"))} ↗</a></div>` +
+          `<div class="dim" style="font-size:11px;margin-top:6px">${esc(t("kbRank"))}</div></div>`; }
       h += `<p class="dim">${esc(t("nothing"))}</p>${legend}`;
       h += `<div class="box"><h4>${esc(t("notes"))}</h4><textarea data-note="board">${esc(S.notes.board || "")}</textarea><div class="dim" style="font-size:11px;margin-top:4px">${esc(t("notesHint"))}</div><div class="acts" style="margin-bottom:0"><button id="bExport">${esc(t("exportNotes"))}</button></div></div>`;
     } else if (s.kind === "part" || s.kind === "pin") {
@@ -888,7 +911,7 @@
   function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
   /* ================= repair assistant (pcb-workbench/pw-assist.js): fixed rules, every line labelled ================= */
   const TAGC = { board: "var(--bv)", inferred: "var(--warn)", measured: "#4ea1ff", reference: "#4ea1ff", heuristic: "#b48cff", unknown: "var(--dim)" };
-  function askCtx() { return { board: S.board, power: S.power || (window.PWPower ? (S.power = PWPower.analyze(S.board)) : null), readings: S.proj ? S.proj.measurements : [], projOther: !!S.projOther, project: S.proj, boardSha: S.boardSha }; }
+  function askCtx() { const bn = S.board ? boardNumber(S.board.fileName) : null; return { boardNumber: bn, kbPage: bn ? kbBoardPage(bn) : null, board: S.board, power: S.power || (window.PWPower ? (S.power = PWPower.analyze(S.board)) : null), readings: S.proj ? S.proj.measurements : [], projOther: !!S.projOther, project: S.proj, boardSha: S.boardSha }; }
   function nameLink(nm) {
     const f = findName(nm);
     if (!f) return `<bdi class="mono">${esc(nm)}</bdi>`;
@@ -913,6 +936,8 @@
       if (/^(net|other|up|part|coil|via|target|pin)$/.test(x)) return nameLink(String(v));
       if (/^(list|ups|inputs|controls|caps|examples)$/.test(x)) return `<bdi dir="ltr">${nameList(String(v))}</bdi>`;
       if (x === "name") return `<bdi class="mono">${esc(v)}</bdi>`;
+      if (x === "bn") return `<a class="lnk mono" href="${KBH(`/#board/${enc(v)}`)}" target="_blank" rel="noopener" dir="ltr">${esc(v)} ↗</a>`;
+      if (x === "page") return `<a class="lnk" href="${KBH(`/kb/${esc(v)}`)}" target="_blank" rel="noopener">${esc(t("kbBoardPage"))} ↗</a>`;
       return esc(v);
     });
   }
@@ -922,6 +947,7 @@
   function reportMd(rp) {
     const c = v => String(v == null ? "" : v).replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
     const L = [`# ${t("rpTitle")}`, "", `**${t("rpBoard")}:** ${c(rp.board.file)} (${c(rp.board.format)}, ${rp.board.parts} ${t("tParts")}, ${rp.board.nets} ${t("tNets")})`, `SHA-256: \`${rp.board.sha}\``];
+    if (rp.board.number) L.push(`**${t("boardNo")}:** ${c(rp.board.number)} (${t("fromName")})`);
     if (rp.project) L.push(`**${t("rpProject")}:** ${c(rp.project.name)} · ${c(rp.project.model)} · ${c(rp.project.revision)}`);
     L.push("", `## ${t("rpReadings")}`, "");
     if (!rp.rows.length) L.push(t("rpNone"));
@@ -1012,7 +1038,7 @@
   });
   $("side").addEventListener("submit", e => {
     const f = e.target.closest("form[data-mark]"); if (!f) return; e.preventDefault();
-    const v = f.m.value.trim(); if (v) window.open("/#ic/" + enc(v), "_blank", "noopener");
+    const v = f.m.value.trim(); if (v) window.open(KBH("/#ic/" + enc(v)), "_blank", "noopener");
   });
   $("side").addEventListener("input", e => {
     const x = e.target; let ch = false;

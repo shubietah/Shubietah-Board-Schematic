@@ -238,9 +238,11 @@
       case "part": explainPart(ctx, f.i, out, R); break;
       case "compare": compareAll(ctx, out, R); break;
       case "next": nextChecks(ctx, out, R); break;
-      case "report": return { intent: "report", items: out, report: report(ctx, R), query: Q };
+      case "report": { const rp = report(ctx, R); rp.board.number = ctx.boardNumber || ""; return { intent: "report", items: out, report: rp, query: Q }; }
       default: out.push({ key: Q.notFound.length ? "abstainNames" : "abstain", tag: "unknown", p: { examples: examples(ctx).join(", ") } });
     }
+    // knowledge-base board match: only from the board number in the file name (exact number first; never a guess)
+    if (ctx.boardNumber && ["missing", "next", "part", "net"].includes(Q.intent)) out.push({ key: ctx.kbPage ? "kbBoard" : "kbBoardNoPage", tag: "inferred", p: { bn: ctx.boardNumber, page: ctx.kbPage || "" } });
     if (Q.found.length > 1) out.push({ key: "alsoFound", tag: "board", p: { list: Q.found.slice(1, 6).map((x) => x.name).join(", ") } });
     return { intent: Q.intent || "abstain", items: out, query: Q };
   }

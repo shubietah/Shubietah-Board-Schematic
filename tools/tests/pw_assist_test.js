@@ -81,6 +81,11 @@ const foreign = [R({ ref: "U7000", pin: "3", value: "1" })];
 r = A.ask({ board: b, readings: foreign, projOther: true }, "compare");
 ok(keys(r)[0] === "otherBoard" && r.items.some((x) => x.key === "offBoard" && /U7000\.3/.test(x.p.list)) && r.items.some((x) => x.key === "noReadings"), "project from another board: warned, its pins not used");
 
+// knowledge-base board link: only with a board number from the file name
+r = A.ask({ board: b, boardNumber: "820-00165", kbPage: "board/820-00165" }, "next");
+ok(r.items.some((x) => x.key === "kbBoard" && x.tag === "inferred" && x.p.bn === "820-00165"), "board number from the file name -> exact KB board link (inferred)");
+r = A.ask({ board: b }, "next");
+ok(!r.items.some((x) => /^kbBoard/.test(x.key)), "no board number -> no KB board claim");
 // report
 r = A.ask({ board: b, readings: reads, project: { name: "T", board: { model: "M1", revision: "A" } } }, "report");
 ok(r.intent === "report" && r.report.rows.length === 6 && r.report.totals.outlier === 2 && r.report.project.model === "M1", "report: 6 rows, totals, project details");
