@@ -6,7 +6,7 @@ Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-mer
 ## Resume here (checkpoint)
 
 - **Last completed:** M5 (Boardview Assist tab, rule-based). Before it: M4 part 1 (#351), M3 part 1 (#347), M2 (#345, #346), M1 (#310, #311, #343), public repo (#344).
-- **In progress:** final traceability matrix and acceptance report; then M6. M3 part 2 and M4 KB links wait for trusted evidence sources (see their sections).
+- **In progress:** nothing. M0-M5 as asked by the owner are delivered; requirement-by-requirement status, limitations, rollback and demo: [pcb-workbench/TRACEABILITY.md](pcb-workbench/TRACEABILITY.md). Next candidates: M6, or the open items listed there (board parsing in a worker, virtual lists, trace modes, datasheet blocks, KB case links, optional model backend after owner decision). M3 part 2 and M4 KB links wait for trusted evidence sources (see their sections).
 - **To resume:** `git fetch origin && git checkout -B claude/project-thread-l86aur origin/main`, read this file, run `bash tools/tests/run_all.sh`, continue with the first unchecked item of the current milestone.
 - Private test files (never commit): project folder `schematic-reader-test/` (PDFs + eval scripts). Open-source ground truth is fetched by `tools/tests/fixtures/fetch_open_fixtures.sh` (added in M1).
 
