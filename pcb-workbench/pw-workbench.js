@@ -79,12 +79,15 @@
   }
   // about / start dialog: shown once on the first visit, then from the About button
   const dlg = $("intro");
-  function openIntro() { if (dlg && typeof dlg.showModal === "function" && !dlg.open) dlg.showModal(); }
+  function openIntro() {
+    if (!dlg || typeof dlg.showModal !== "function" || dlg.open) return;
+    dlg.showModal();
+    try { localStorage.setItem("pw_intro_seen", "1"); } catch (e) { /* private mode */ } // shown once: set now, not on close (a reload can come first)
+  }
   if (dlg) {
     $("bIntro").onclick = openIntro;
     $("bIntroOk").onclick = () => dlg.close();
     dlg.addEventListener("keydown", (e) => { if (e.key === "Escape" && dlg.open) { e.preventDefault(); dlg.close(); } }); // some browsers ignore Esc on a dialog opened without a click
-    dlg.addEventListener("close", () => { try { localStorage.setItem("pw_intro_seen", "1"); } catch (e) { /* private mode */ } });
     let seen = false; try { seen = localStorage.getItem("pw_intro_seen") === "1"; } catch (e) { /* private mode */ }
     if (!seen && !/[?&]nointro\b/.test(location.search)) setTimeout(openIntro, 0);
   }

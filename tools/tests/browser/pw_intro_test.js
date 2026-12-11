@@ -20,7 +20,8 @@ const ok = (c, m) => { n++; if (!c) { fails++; console.log("FAIL", m); } else co
   await page.click("#bIntroOk");
   ok(!(await page.locator("#intro").evaluate((d) => d.open)), "Start closes it");
   await page.reload(); await page.waitForTimeout(300);
-  ok(!(await page.locator("#intro").evaluate((d) => d.open)), "not shown again after it was closed");
+  ok(!(await page.locator("#intro").evaluate((d) => d.open)), "not shown again after the first visit");
+  if (await page.locator("#intro").evaluate((d) => d.open)) await page.evaluate(() => document.getElementById("intro").close());
   await page.click("#bLang"); await page.waitForTimeout(150); await page.click("#bIntro");
   const ar = await page.locator("#intro").innerText();
   ok(await page.locator("#intro").evaluate((d) => d.open) && /ابدأ بثلاث خطوات/.test(ar) && !/Start in three steps/.test(ar), "About reopens it; Arabic only in Arabic");

@@ -215,7 +215,7 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 
 ## M6 part 5 — /pcb-workbench start page (11 Dec)
 
-- /pcb-workbench opens with an About dialog on the first visit (EN or AR, one at a time): what it is, start in three steps, the three tools (Boardview, Schematic Reader, free desktop app) with links, what the evidence labels mean, limits. Closed once, it stays closed; the header "About" button reopens it. `?nointro` skips it.
+- /pcb-workbench opens with an About dialog on the first visit (EN or AR, one at a time): what it is, start in three steps, the three tools (Boardview, Schematic Reader, free desktop app) with links, what the evidence labels mean, limits. Shown once (remembered on this device); the header "About" button reopens it. `?nointro` skips it.
 - Robots/indexing unchanged (still noindex): that is the SEO thread's decision. The dialog text is in the HTML, so it is crawlable once indexing is turned on.
 - The Boardview offline button is hidden inside the workbench pane.
 - Test: `node tools/tests/browser/pw_intro_test.js` (10). m2_workbench_test marks the dialog as seen.
