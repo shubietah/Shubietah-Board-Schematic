@@ -189,6 +189,15 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Tests: `node tools/tests/pw_revcompare_test.js` (13), `node tools/tests/browser/bv_compare_test.js` (13).
 - Not done: a merged/split net (one net in A joins another in B, e.g. `Net-(C13-Pad1)` → `Net-(C11-Pad1)`) is shown as pin changes, not named as a merge.
 
+## M6 part 2 — board photo overlay (11 Dec)
+
+- Boardview Info tab (top or bottom shown): "Board photo" opens a photo of that side (local object URL, size and pixel limits from pw-limits). It is drawn under the board drawing with an opacity slider; each side has its own photo.
+- "Pick points": click a pin or test point on the drawing (snaps to its centre), then the same spot on the photo (the drawing is hidden for that click). `pcb-workbench/pw-photo.js` fits a least-squares affine (rotation, scale, shear, mirror) photo → board. Points on one line are refused.
+- Error is reported honestly: with 3 points the fit is always exact, so the page says the error is unknown; from 4 points it shows the rms and worst error in mm and each point's error, and marks the worst point when it stands out. The overlay is labelled "aligned by you".
+- Points are saved on this device per board + side + photo file name/size, so opening the same photo again restores them. Undo, clear, remove, Esc ends pick mode. EN/AR, phone width.
+- Tests: `node tools/tests/pw_photo_test.js` (9: exact recovery, noisy clicks give a non-zero error, a wrong point has the largest error, collinear refused, mirrored photo), `node tools/tests/browser/bv_photo_test.js` (18, photo made in the test under a known 90° rotation; a pin not used for alignment lands < 0.5 mm away).
+- Not done: thermal photo overlay (same code would work, not tested with real thermal images); no real board photo in the tests (no openly licensed photo + boardview pair found yet).
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.
@@ -208,6 +217,6 @@ Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/S
 
 ## Next tasks
 
-1. M6: board photo overlay (3-point alignment, residual shown), test-point finder, offline Boardview, /pcb-workbench landing page.
+1. M6: test-point finder, offline Boardview, /pcb-workbench landing page.
 2. Final traceability update (docs/pcb-workbench/TRACEABILITY.md).
 3. Open: 100 ms main-thread target; KB matching on nets/parts inside a board's cases; paid AI backend (owner decision).

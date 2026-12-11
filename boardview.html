@@ -63,6 +63,8 @@ main{flex:1;display:flex;min-height:0}
 #stage{position:relative;flex:1;min-width:0;background:var(--c-board);touch-action:none;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 #hud{position:absolute;inset-inline-start:10px;bottom:10px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+#alignbar{position:absolute;inset-inline-start:10px;top:10px;max-width:calc(100% - 120px);display:none;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:2px solid var(--c-sel,#e33);z-index:3;pointer-events:none}
+#alignbar button{pointer-events:auto}
 #sidetag{position:absolute;inset-inline-end:10px;top:10px;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);pointer-events:none;display:none}
 #busy{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:10px;font-size:13px;display:none;gap:8px;align-items:center;z-index:21}
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--bv);color:var(--bv-on);padding:6px 12px;border-radius:8px;font-weight:600;font-size:13px;display:none;z-index:20;max-width:90%}
@@ -186,6 +188,7 @@ html[dir=rtl] .tb, html[dir=rtl] header{direction:rtl}
   <section id="stage">
     <canvas id="cv" tabindex="0" aria-label="Board view"></canvas>
     <div id="sidetag"></div>
+    <div id="alignbar" role="status" aria-live="polite"></div>
     <div id="hud"></div>
     <div id="toast"></div>
     <div id="busy" role="status" aria-live="polite"></div>
@@ -262,6 +265,7 @@ html[dir=rtl] .tb, html[dir=rtl] header{direction:rtl}
 <script src="pcb-workbench/pw-power.js"></script>
 <script src="pcb-workbench/pw-assist.js"></script>
 <script src="pcb-workbench/pw-revcompare.js"></script>
+<script src="pcb-workbench/pw-photo.js"></script>
 <script src="pcb-workbench/pw-bridge.js"></script>
 <script src="boardview/bv-app.js"></script>
 </body>

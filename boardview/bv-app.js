@@ -33,7 +33,7 @@
       lookUp: "Look up", notes: "Your notes", notesHint: "Saved in this browser only, for this board file.",
       measured: "Measured", pinsOn: "Parts on this net", testPts: "Test points on this net", gnd: "Ground", rail: "Power rail", sig: "Signal",
       nc: "Not connected", boardNo: "Board number", biosSch: "BIOS & schematics search", casesBoard: "Cases for this board", fromName: "from the file name", kbExact: "The knowledge base has a page for this exact board number.", kbBoardPage: "Board page: faults, test points, fixes", kbRank: "Exact board number first. Links on parts and nets search all cases (related, not board-specific).",
-      exportNotes: "Export notes", cmpT: "Compare with another revision", cmpHelp: "Open a second board file (for example another revision of this board). Parts are matched by reference and pin number, nets by name and by their ref.pin endpoints. Positions are not compared. Both files stay on this device.", cmpOpen: "Open second file…", cmpWith: "Compared with", cmpPartsOnlyA: "Parts only in this file", cmpPartsOnlyB: "Parts only in the other file", cmpChanged: "Parts with pin nets changed", cmpSame: "Parts the same", cmpNetsOnlyA: "Nets only in this file", cmpNetsOnlyB: "Nets only in the other file", cmpRenamed: "Nets renamed", cmpExact: "same endpoints", cmpPartial: "≥ 90 % same endpoints", cmpNone: "No differences in parts, pins or nets.", cmpMore: "and {n} more (all in the CSV)", cmpCsv: "Download differences (CSV)", cmpClear: "Close comparison", cmpNoPin: "no pin", cmpFile: "from the files", nothing: "Click a pin or a part. Right-click searches it in the schematic.",
+      exportNotes: "Export notes", phT: "Board photo", phHelp: "Put a photo of this side under the drawing and line it up with 3 or more points (pins or test points are best). The photo stays on this device.", phOpen: "Open photo of the {side}", phBoth: "Show the top or the bottom to add a photo for that side.", phOpacity: "Photo opacity", phAlign: "Pick points", phDone: "Done", phUndo: "Undo last point", phClear: "Clear points", phRemove: "Remove photo", phNot: "Not aligned yet: placed to fit the board outline only.", phFew: "{n} of 3 points picked.", phExact: "Aligned with 3 points. 3 points always fit exactly, so the error is not known: add a 4th point to measure it.", phFit: "Aligned with {n} points by you: error {rms} mm rms, worst point {max} mm.", phLine: "These points are on one line. Pick points spread over the board.", phStepB: "Point {k}: click a pin or test point on the drawing.", phStepP: "Point {k}: click the same spot on the photo.", phPt: "Point", phWorst: "largest error: check this point", phByYou: "aligned by you", phErrImg: "This image could not be opened.", cmpT: "Compare with another revision", cmpHelp: "Open a second board file (for example another revision of this board). Parts are matched by reference and pin number, nets by name and by their ref.pin endpoints. Positions are not compared. Both files stay on this device.", cmpOpen: "Open second file…", cmpWith: "Compared with", cmpPartsOnlyA: "Parts only in this file", cmpPartsOnlyB: "Parts only in the other file", cmpChanged: "Parts with pin nets changed", cmpSame: "Parts the same", cmpNetsOnlyA: "Nets only in this file", cmpNetsOnlyB: "Nets only in the other file", cmpRenamed: "Nets renamed", cmpExact: "same endpoints", cmpPartial: "≥ 90 % same endpoints", cmpNone: "No differences in parts, pins or nets.", cmpMore: "and {n} more (all in the CSV)", cmpCsv: "Download differences (CSV)", cmpClear: "Close comparison", cmpNoPin: "no pin", cmpFile: "from the files", nothing: "Click a pin or a part. Right-click searches it in the schematic.",
       legendPin: "Pin", legendGnd: "Ground", legendRail: "Power rail", legendNc: "Not connected", legendNail: "Test point", legendNet: "Selected net",
       notFound: "Not found on this board", loading: "Reading…", stop: "Stop", stopped: "Stopped. Open the file again to read it.", pdfLoading: "Opening PDF…", pdfIndex: "Indexing text, page ", pdfNoText: "No text found. This PDF may be a scan; search cannot work on it.",
       hits: "hits", noHits: "No match", measureHint: "Measure: click two points", mm: "mm", mils: "mil",
@@ -129,7 +129,7 @@
       lookUp: "بحث", notes: "ملاحظاتك", notesHint: "تُحفظ في هذا المتصفح فقط، لهذا الملف.",
       measured: "القياس", pinsOn: "القطع على هذا الخط", testPts: "نقاط الفحص على هذا الخط", gnd: "أرضي", rail: "خط تغذية", sig: "إشارة",
       nc: "غير موصول", boardNo: "رقم اللوحة", biosSch: "بحث البايوس والمخططات", casesBoard: "حالات لهذه اللوحة", fromName: "من اسم الملف", kbExact: "في قاعدة المعرفة صفحة لرقم اللوحة هذا بالضبط.", kbBoardPage: "صفحة اللوحة: الأعطال ونقاط الفحص والإصلاحات", kbRank: "رقم اللوحة المطابق أولًا. روابط القطع والخطوط تبحث في كل الحالات (ذات صلة، ليست خاصة بهذه اللوحة).",
-      exportNotes: "تصدير الملاحظات", cmpT: "مقارنة مع إصدار آخر", cmpHelp: "افتح ملف لوحة ثانيًا (مثلًا إصدار آخر من هذه اللوحة). تُطابق القطع بالمرجع ورقم الطرف، والخطوط بالاسم وبنقاط اتصالها. المواضع لا تُقارن. يبقى الملفان على هذا الجهاز.", cmpOpen: "افتح الملف الثاني…", cmpWith: "مقارنة مع", cmpPartsOnlyA: "قطع في هذا الملف فقط", cmpPartsOnlyB: "قطع في الملف الآخر فقط", cmpChanged: "قطع تغيّرت خطوط أطرافها", cmpSame: "قطع متطابقة", cmpNetsOnlyA: "خطوط في هذا الملف فقط", cmpNetsOnlyB: "خطوط في الملف الآخر فقط", cmpRenamed: "خطوط تغيّر اسمها", cmpExact: "نفس نقاط الاتصال", cmpPartial: "≥ 90 % نفس نقاط الاتصال", cmpNone: "لا فروق في القطع أو الأطراف أو الخطوط.", cmpMore: "و{n} أخرى (كلها في ملف CSV)", cmpCsv: "تنزيل الفروق (CSV)", cmpClear: "إغلاق المقارنة", cmpNoPin: "لا طرف", cmpFile: "من الملفات", nothing: "اضغط على طرف أو قطعة. الضغط بالزر الأيمن يبحث عنها في المخطط.",
+      exportNotes: "تصدير الملاحظات", phT: "صورة اللوحة", phHelp: "ضع صورة لهذا الوجه تحت الرسم وطابقها بثلاث نقاط أو أكثر (الأطراف أو نقاط الفحص أفضل). تبقى الصورة على هذا الجهاز.", phOpen: "افتح صورة {side}", phBoth: "اعرض الوجه العلوي أو السفلي لإضافة صورة له.", phOpacity: "شفافية الصورة", phAlign: "اختيار النقاط", phDone: "تم", phUndo: "تراجع عن آخر نقطة", phClear: "مسح النقاط", phRemove: "إزالة الصورة", phNot: "لم تُطابق بعد: موضوعة لتناسب حدود اللوحة فقط.", phFew: "تم اختيار {n} من 3 نقاط.", phExact: "مطابقة بثلاث نقاط. ثلاث نقاط تتطابق دائمًا تمامًا، لذلك الخطأ غير معروف: أضف نقطة رابعة لقياسه.", phFit: "مطابقة منك بـ {n} نقاط: الخطأ {rms} مم (جذر متوسط المربعات)، أسوأ نقطة {max} مم.", phLine: "هذه النقاط على خط واحد. اختر نقاطًا موزعة على اللوحة.", phStepB: "النقطة {k}: اضغط على طرف أو نقطة فحص في الرسم.", phStepP: "النقطة {k}: اضغط على نفس المكان في الصورة.", phPt: "نقطة", phWorst: "أكبر خطأ: راجع هذه النقطة", phByYou: "مطابقة منك", phErrImg: "تعذر فتح هذه الصورة.", cmpT: "مقارنة مع إصدار آخر", cmpHelp: "افتح ملف لوحة ثانيًا (مثلًا إصدار آخر من هذه اللوحة). تُطابق القطع بالمرجع ورقم الطرف، والخطوط بالاسم وبنقاط اتصالها. المواضع لا تُقارن. يبقى الملفان على هذا الجهاز.", cmpOpen: "افتح الملف الثاني…", cmpWith: "مقارنة مع", cmpPartsOnlyA: "قطع في هذا الملف فقط", cmpPartsOnlyB: "قطع في الملف الآخر فقط", cmpChanged: "قطع تغيّرت خطوط أطرافها", cmpSame: "قطع متطابقة", cmpNetsOnlyA: "خطوط في هذا الملف فقط", cmpNetsOnlyB: "خطوط في الملف الآخر فقط", cmpRenamed: "خطوط تغيّر اسمها", cmpExact: "نفس نقاط الاتصال", cmpPartial: "≥ 90 % نفس نقاط الاتصال", cmpNone: "لا فروق في القطع أو الأطراف أو الخطوط.", cmpMore: "و{n} أخرى (كلها في ملف CSV)", cmpCsv: "تنزيل الفروق (CSV)", cmpClear: "إغلاق المقارنة", cmpNoPin: "لا طرف", cmpFile: "من الملفات", nothing: "اضغط على طرف أو قطعة. الضغط بالزر الأيمن يبحث عنها في المخطط.",
       legendPin: "طرف", legendGnd: "أرضي", legendRail: "تغذية", legendNc: "غير موصول", legendNail: "نقطة فحص", legendNet: "الخط المحدد",
       notFound: "غير موجود في هذه اللوحة", loading: "جارٍ القراءة…", stop: "إيقاف", stopped: "تم الإيقاف. افتح الملف مرة أخرى لقراءته.", pdfLoading: "جارٍ فتح الملف…", pdfIndex: "فهرسة النص، صفحة ", pdfNoText: "لا يوجد نص. قد يكون الملف صوراً ممسوحة؛ البحث لا يعمل عليه.",
       hits: "نتيجة", noHits: "لا نتائج", measureHint: "القياس: اضغط على نقطتين", mm: "مم", mils: "mil",
@@ -211,7 +211,7 @@
     document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
     document.querySelectorAll("[data-tp]").forEach(e => { e.placeholder = t(e.dataset.tp); });
     $("bLang").textContent = LANG === "ar" ? "EN" : "ع";
-    renderInfo(); renderLists(); updateStat(); renderPower(); renderLog(); renderAsk();
+    renderInfo(); renderLists(); updateStat(); renderPower(); renderLog(); renderAsk(); alignBar();
   }
 
   /* ================= state ================= */
@@ -220,7 +220,8 @@
     view: { scale: 1, tx: 0, ty: 0, rot: 0, side: "T", mirror: false },
     sel: null,          // {kind:'part'|'pin'|'net'|'nail', i, net}
     hover: null, lines: false, labels: true, vias: true, measure: null, // measure: {a:[x,y], b:[x,y]}
-    notes: { board: "", parts: {}, pins: {} }
+    notes: { board: "", parts: {}, pins: {} },
+    photos: {}, align: null // photos[side]: { img, url, name, key, pairs, op, fit }; align: { side, step: "board"|"photo", b }
   };
   const cv = $("cv"), ctx = cv.getContext("2d");
   let DPR = 1, W = 0, H = 0, C = {};
@@ -390,6 +391,13 @@
       const vx0 = Math.min(...cs.map(c => c[0])), vx1 = Math.max(...cs.map(c => c[0])), vy0 = Math.min(...cs.map(c => c[1])), vy1 = Math.max(...cs.map(c => c[1]));
       ctx.setTransform(m[0] * DPR, m[1] * DPR, m[2] * DPR, m[3] * DPR, m[4] * DPR, m[5] * DPR);
       const px = 1 / sc; // one screen pixel in board units
+      const ph = S.photos[p.side], picking = S.align && S.align.side === p.side && S.align.step === "photo";
+      if (ph && ph.img.naturalWidth) {
+        const mm = mul(m, phMatrix(ph));
+        ctx.save(); ctx.setTransform(mm[0] * DPR, mm[1] * DPR, mm[2] * DPR, mm[3] * DPR, mm[4] * DPR, mm[5] * DPR);
+        ctx.globalAlpha = picking ? 1 : ph.op; ctx.imageSmoothingEnabled = true; ctx.drawImage(ph.img, 0, 0); ctx.restore();
+      }
+      if (picking) continue; // the photo alone while its point is picked
       // outline
       ctx.lineWidth = 2 * px; ctx.strokeStyle = C.outline; ctx.beginPath();
       b.loops.forEach(L => { L.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); });
@@ -483,6 +491,14 @@
         if (l.s2) { ctx.font = "500 " + Math.max(7, fs * 0.62) + "px " + fam; ctx.fillText(l.s2.length > 14 ? l.s2.slice(0, 13) + "…" : l.s2, x, y + fs * 0.55); }
       }
     });
+    // photo alignment points: board point (ring) and where the photo point lands (cross)
+    const phs = S.photos[S.view.side];
+    if (phs && S.align && S.align.side === S.view.side) {
+      const pm = passes()[0].m, A = phMatrix(phs); ctx.lineWidth = 2; ctx.font = "700 11px sans-serif";
+      const ring = (q, k, col) => { const [x, y] = ap(pm, q[0], q[1]); ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.2832); ctx.stroke(); ctx.fillStyle = col; ctx.fillText(String(k), x + 12, y - 10); };
+      phs.pairs.forEach((q, k) => { ring(q.b, k + 1, C.sel); const w = PWPhoto.apply(A, q.p[0], q.p[1]), [x, y] = ap(pm, w[0], w[1]); ctx.strokeStyle = C.net; ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke(); });
+      if (S.align && S.align.b) ring(S.align.b, phs.pairs.length + 1, C.hover);
+    }
     // side labels in both-sides mode
     if (S.view.side === "both") {
       ctx.font = "700 12px sans-serif"; ctx.fillStyle = C.label;
@@ -550,7 +566,7 @@
     // a board with every part on the bottom: start on the bottom
     if (!vs && b.parts.length && !b.parts.some(p => p.side !== "B")) S.view.side = "B";
     buildGrid(); $("drop").style.display = "none"; $("err").innerHTML = "";
-    S.power = null; S.powerSel = null; S.cmp = null;
+    S.power = null; S.powerSel = null; S.cmp = null; Object.keys(S.photos).forEach(removePhoto); S.align = null; alignBar();
     syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderLog(); renderAsk();
     // the Power analysis (≈150 ms on 50k pins) runs after the board is on screen, so the page stays responsive
     setTimeout(() => { if (S.board === b) renderPower(); }, 0);
@@ -683,6 +699,65 @@
     if (KBLINKS && typeof KBLINKS.then === "function") { KBLINKS.then(() => { if (S.board) renderInfo(); }); return null; }
     return (KBLINKS || {})[bn] || null;
   }
+  /* ================= M6: board photo overlay (pcb-workbench/pw-photo.js), aligned by the user ================= */
+  function phMatrix(ph) { return ph.fit && ph.fit.ok ? ph.fit.m : (ph.m0 || (ph.m0 = PWPhoto.initial(ph.img.naturalWidth, ph.img.naturalHeight, S.board.bb))); }
+  const phMm = v => (v * 0.0254).toFixed(2);
+  function phSave(ph) { if (S.hash && ph.key) LS.set("bv_photo:" + S.hash + ":" + ph.key, { pairs: ph.pairs, op: ph.op }); }
+  function phRefit(ph) { ph.fit = ph.pairs.length >= 3 ? PWPhoto.fit(ph.pairs) : null; phSave(ph); }
+  function photoBox() {
+    if (!window.PWPhoto) return "";
+    const side = S.view.side; let h = `<div class="box" id="phBox"><h4>${esc(t("phT"))}</h4>`;
+    if (side === "both") return h + `<div class="dim" style="font-size:12px">${esc(t("phBoth"))}</div></div>`;
+    const ph = S.photos[side], sideName = t(side === "T" ? "top" : "bottom").toLowerCase();
+    if (!ph) return h + `<div class="dim" style="font-size:12px;margin-bottom:6px">${esc(t("phHelp"))}</div><div class="acts" style="margin:0"><button id="bPhOpen" type="button">${esc(t("phOpen").replace("{side}", sideName))}</button></div></div>`;
+    const f = ph.fit, n = ph.pairs.length;
+    let st;
+    if (n < 3) st = (n ? t("phFew").replace("{n}", n) + " " : "") + t("phNot");
+    else if (!f || !f.ok) st = t("phLine");
+    else if (!f.measured) st = t("phExact");
+    else st = t("phFit").replace("{n}", n).replace("{rms}", phMm(f.rms)).replace("{max}", phMm(f.max));
+    h += `<div style="font-size:12px;margin-bottom:6px"><span class="mono" style="word-break:break-all">${esc(ph.name)}</span>${f && f.ok ? ` <span class="chip">${esc(t("phByYou"))}</span>` : ""}</div>`;
+    h += `<p id="phStatus" style="font-size:12px;margin:0 0 6px">${esc(st)}</p>`;
+    if (f && f.ok && f.measured) h += `<div id="phRes" style="font-size:12px;margin-bottom:6px">${f.residuals.map((r, k) => `<div>${esc(t("phPt"))} ${k + 1}: <span class="mono">${phMm(r)} ${esc(t("mm"))}</span>${r === f.max && n >= 4 && f.max > 1.5 * f.rms ? ` <span class="chip">${esc(t("phWorst"))}</span>` : ""}</div>`).join("")}</div>`;
+    h += `<label style="font-size:12px;display:flex;gap:8px;align-items:center">${esc(t("phOpacity"))} <input id="phOp" type="range" min="0" max="100" value="${Math.round(ph.op * 100)}" style="flex:1"></label>`;
+    return h + `<div class="acts" style="margin:6px 0 0"><button id="bPhAlign" type="button" class="${S.align ? "on" : ""}" aria-pressed="${!!S.align}">${esc(t(S.align ? "phDone" : "phAlign"))}</button>${n ? `<button id="bPhUndo" type="button">${esc(t("phUndo"))}</button><button id="bPhClear" type="button">${esc(t("phClear"))}</button>` : ""}<button id="bPhRemove" type="button">${esc(t("phRemove"))}</button></div></div>`;
+  }
+  function openPhoto(file) {
+    const side = S.view.side; if (!file || side === "both" || !S.board) return;
+    try { if (window.PWLimits) PWLimits.checkBytes("image", file.size, LANG); } catch (e) { toast(e.message); return; }
+    const url = URL.createObjectURL(file), img = new Image(), board = S.board;
+    img.onload = () => {
+      try { if (window.PWLimits) PWLimits.checkCount("pixels", img.naturalWidth * img.naturalHeight, LANG); } catch (e) { URL.revokeObjectURL(url); toast(e.message); return; }
+      if (S.board !== board) { URL.revokeObjectURL(url); return; }
+      removePhoto(side);
+      const key = side + ":" + file.name + ":" + file.size, saved = S.hash ? LS.get("bv_photo:" + S.hash + ":" + key, null) : null;
+      const ph = S.photos[side] = { img, url, name: file.name, key, pairs: saved && Array.isArray(saved.pairs) ? saved.pairs : [], op: saved && saved.op != null ? +saved.op : 0.6, fit: null };
+      phRefit(ph); renderInfo(); alignBar(); draw();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast(t("phErrImg")); };
+    img.src = url;
+  }
+  function removePhoto(side) { const ph = S.photos[side]; if (ph) { URL.revokeObjectURL(ph.url); delete S.photos[side]; } if (S.align && S.align.side === side) S.align = null; }
+  function alignBar() {
+    const el = $("alignbar"); if (!el) return;
+    const ph = S.align && S.photos[S.align.side];
+    if (!ph || S.view.side !== S.align.side) { el.style.display = "none"; return; }
+    const k = ph.pairs.length + 1;
+    el.innerHTML = `<span>${esc(t(S.align.step === "board" ? "phStepB" : "phStepP").replace("{k}", k))}</span> <button id="bPhBarDone" type="button">${esc(t("phDone"))}</button>`;
+    el.style.display = "flex"; $("bPhBarDone").onclick = () => { S.align = null; alignBar(); renderInfo(); draw(); };
+  }
+  function alignClick(x, y, h) {
+    const ph = S.photos[S.align.side], p = passes().find(q => q.side === S.align.side); if (!ph || !p) { S.align = null; alignBar(); return; }
+    if (S.align.step === "board") {
+      S.align.b = h && (h.kind === "pin" || h.kind === "nail") ? snap(h) : ap(p.im, x, y);
+      S.align.step = "photo";
+    } else {
+      const w = ap(p.im, x, y), q = PWPhoto.apply(PWPhoto.invert(phMatrix(ph)), w[0], w[1]);
+      ph.pairs.push({ p: [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10], b: S.align.b }); S.align.b = null; S.align.step = "board";
+      phRefit(ph); renderInfo();
+    }
+    alignBar(); draw();
+  }
   /* ================= M6: compare with another revision (pcb-workbench/pw-revcompare.js), files only ================= */
   function cmpBox() {
     if (!window.PWRevCompare) return "";
@@ -737,7 +812,7 @@
           (pg ? `<div style="font-size:13px;margin-bottom:6px">${esc(t("kbExact"))}</div>` : "") +
           `<div class="acts" style="margin:0">${pg ? `<a class="btn pri" data-kb="exact" href="${KBH(`/kb/${esc(pg)}`)}" target="_blank" rel="noopener">${esc(t("kbBoardPage"))} ↗</a>` : ""}<a class="btn" data-kb="board" href="${KBH(`/#board/${enc(bn)}`)}" target="_blank" rel="noopener">${esc(t("casesBoard"))} ↗</a><a class="btn" href="${KBH(`/#bios/${enc(bn)}`)}" target="_blank" rel="noopener">${esc(t("biosSch"))} ↗</a></div>` +
           `<div class="dim" style="font-size:11px;margin-top:6px">${esc(t("kbRank"))}</div></div>`; }
-      h += cmpBox();
+      h += cmpBox() + photoBox();
       h += `<p class="dim">${esc(t("nothing"))}</p>${legend}`;
       h += `<div class="box"><h4>${esc(t("notes"))}</h4><textarea data-note="board">${esc(S.notes.board || "")}</textarea><div class="dim" style="font-size:11px;margin-top:4px">${esc(t("notesHint"))}</div><div class="acts" style="margin-bottom:0"><button id="bExport">${esc(t("exportNotes"))}</button></div></div>`;
     } else if (s.kind === "part" || s.kind === "pin") {
@@ -1059,13 +1134,17 @@
   }
   // clicks inside the side panel
   $("side").addEventListener("click", e => {
-    const a = e.target.closest("[data-part],[data-net],[data-pin],[data-nail],[data-act],[data-tab],[data-rail],#bExport,#bCmp,#bCmpClear,#bCmpCsv");
+    const a = e.target.closest("[data-part],[data-net],[data-pin],[data-nail],[data-act],[data-tab],[data-rail],#bExport,#bCmp,#bCmpClear,#bCmpCsv,#bPhOpen,#bPhAlign,#bPhUndo,#bPhClear,#bPhRemove");
     if (!a) return;
     if (a.dataset.rail != null) { S.powerSel = a.dataset.rail; renderPower(); $("pane-power").scrollTop = 0; select({ kind: "net", net: a.dataset.rail }, { tab: false }); return zoomToNet(a.dataset.rail); }
     if (a.dataset.tab) return showTab(a.dataset.tab);
     if (a.id === "bExport") return exportNotes();
     if (a.id === "bCmp") { const inp = document.createElement("input"); inp.type = "file"; inp.multiple = true; inp.onchange = () => compareFiles(inp.files); inp.click(); return; }
     if (a.id === "bCmpClear") { S.cmp = null; return renderInfo(); }
+    if (a.id === "bPhOpen") { const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.onchange = () => openPhoto(inp.files[0]); inp.click(); return; }
+    if (a.id === "bPhAlign") { const sd = S.view.side; S.align = S.align ? null : { side: sd, step: "board", b: null }; if (S.align) toast(""); alignBar(); renderInfo(); return draw(); }
+    if (a.id === "bPhUndo" || a.id === "bPhClear") { const ph = S.photos[S.view.side]; if (ph) { if (a.id === "bPhUndo") ph.pairs.pop(); else ph.pairs = []; phRefit(ph); } if (S.align) { S.align.step = "board"; S.align.b = null; alignBar(); } renderInfo(); return draw(); }
+    if (a.id === "bPhRemove") { removePhoto(S.view.side); alignBar(); renderInfo(); return draw(); }
     if (a.id === "bCmpCsv" && S.cmp) return dl(new Blob(["\ufeff" + PWRevCompare.csv(S.cmp.r, S.board.fileName, S.cmp.name)], { type: "text/csv" }), (S.board.fileName || "board").replace(/[^\w.\-]+/g, "_").slice(0, 60) + ".compare.csv");
     if (a.dataset.part != null) return select({ kind: "part", i: +a.dataset.part }, { zoom: true, tab: a.closest("#pane-power,#pane-log,#pane-ask") ? false : undefined });
     if (a.dataset.pin != null) return select({ kind: "pin", i: +a.dataset.pin }, { zoom: false });
@@ -1084,6 +1163,7 @@
   });
   $("side").addEventListener("input", e => {
     const x = e.target; let ch = false;
+    if (x.id === "phOp") { const ph = S.photos[S.view.side]; if (ph) { ph.op = (+x.value || 0) / 100; phSave(ph); draw(); } return; }
     if (x.dataset.note === "board") { S.notes.board = x.value; ch = true; }
     if (x.dataset.partnote) { S.notes.parts[x.dataset.partnote] = x.value; ch = true; }
     if (x.dataset.pinnote) { S.notes.pins[x.dataset.pinnote] = x.value; ch = true; }
@@ -1172,6 +1252,7 @@
   function measText(a, e) { const d = Math.hypot(e[0] - a[0], e[1] - a[1]); return `${(d * 0.0254).toFixed(2)} ${t("mm")}  ·  ${Math.round(d)} ${t("mils")}`; }
   function clickAt(x, y, right) {
     if (!S.board) return; const h = hit(x, y);
+    if (S.align) return alignClick(x, y, h);
     if (S.measure) {
       if (!h) return; const pt = snap(h);
       if (!S.measure.a || S.measure.b) S.measure = { a: pt }; else { S.measure.b = pt; $("hud").style.display = "block"; $("hud").textContent = measText(S.measure.a, pt); }
@@ -1183,7 +1264,7 @@
   }
 
   /* ================= toolbar, keys, drop ================= */
-  const setSide = s => { S.view.side = s; syncSideButtons(); fit(); };
+  const setSide = s => { S.view.side = s; syncSideButtons(); fit(); alignBar(); if (!S.sel) renderInfo(); };
   $("vT").onclick = () => setSide("T"); $("vB").onclick = () => setSide("B"); $("vBoth").onclick = () => setSide("both");
   const flip = () => setSide(S.view.side === "T" ? "B" : S.view.side === "B" ? "T" : "T");
   $("bMir").onclick = () => { S.view.mirror = !S.view.mirror; syncSideButtons(); fit(); };
@@ -1220,7 +1301,7 @@
     else if (k === "t" || k === "T") setTrace(!(S.trace && S.trace.root === selNet()));
     else if (k === "+" || k === "=") zoomAt(1.4, W / 2, H / 2);
     else if (k === "-" || k === "_") zoomAt(1 / 1.4, W / 2, H / 2);
-    else if (k === "Escape") $("bClr").click();
+    else if (k === "Escape") { if (S.align) { S.align = null; alignBar(); renderInfo(); draw(); } else $("bClr").click(); }
     else if (k === "Tab") { e.preventDefault(); const pdfOn = $("pane-pdf").classList.contains("act"); showTab(pdfOn ? "info" : "pdf"); if (!pdfOn && S.sel && PDF.doc) { const b = S.board, s = S.sel; pdfSearch(s.kind === "part" ? b.parts[s.i].name : s.net || (s.kind === "pin" ? b.parts[b.pins[s.i].part].name : ""), { jump: true }); } }
     else if (k.startsWith("Arrow")) { e.preventDefault(); const d = 60; if (k === "ArrowLeft") S.view.tx += d; if (k === "ArrowRight") S.view.tx -= d; if (k === "ArrowUp") S.view.ty += d; if (k === "ArrowDown") S.view.ty -= d; draw(); }
   });
@@ -1379,7 +1460,7 @@
 
   /* ================= start ================= */
   readColors(); applyLang(); resize();
-  window.BV = { setTrace, S: S, select: select, loadBoard: loadBoard, pdfSearch: pdfSearch, PDF: PDF, fit: fit };
+  window.BV = { setTrace, passes, S: S, select: select, loadBoard: loadBoard, pdfSearch: pdfSearch, PDF: PDF, fit: fit };
   if (/[?&]demo\b/.test(location.search)) $("bDemo").click();
   applyHint();
   window.BVApp = { state: S }; // for automated checks
