@@ -521,7 +521,9 @@
     if (!vs && b.parts.length && !b.parts.some(p => p.side !== "B")) S.view.side = "B";
     buildGrid(); $("drop").style.display = "none"; $("err").innerHTML = "";
     S.power = null; S.powerSel = null;
-    syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderPower(); renderLog(); renderAsk();
+    syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderLog(); renderAsk();
+    // the Power analysis (≈150 ms on 50k pins) runs after the board is on screen, so the page stays responsive
+    setTimeout(() => { if (S.board === b) renderPower(); }, 0);
     document.title = b.fileName + " · Shubietah Boardview";
     cv.focus();
     applyHint();
@@ -700,14 +702,16 @@
   }
 
   /* ================= side panel: lists ================= */
+  // one collator for all list sorting (localeCompare with numeric:true costs ~0.4 s per 8k names)
+  const COLL = new Intl.Collator(undefined, { numeric: true });
   function renderLists() {
     const b = S.board; if (!b) { $("lstParts").innerHTML = ""; $("lstNets").innerHTML = ""; return; }
     const fp = $("fltParts").value.trim().toUpperCase(), fn = $("fltNets").value.trim().toUpperCase();
     let P = b.parts.map((p, i) => i).filter(i => !fp || b.parts[i].name.toUpperCase().includes(fp));
-    P.sort((x, y) => b.parts[x].name.localeCompare(b.parts[y].name, undefined, { numeric: true }));
+    P.sort((x, y) => COLL.compare(b.parts[x].name, b.parts[y].name));
     $("lstParts").innerHTML = P.slice(0, 600).map(i => { const p = b.parts[i]; return `<div data-part="${i}"><span class="mono">${esc(p.name)}</span><span class="dim">${esc(t(partKind(p.name)))} · ${p.pins.length} · ${esc(p.side)}</span></div>`; }).join("") + (P.length > 600 ? `<div class="dim">+${P.length - 600}</div>` : "");
     let N = Array.from(b.nets.entries()).filter(([n]) => !fn || n.toUpperCase().includes(fn));
-    N.sort((x, y) => x[0].localeCompare(y[0], undefined, { numeric: true }));
+    N.sort((x, y) => COLL.compare(x[0], y[0]));
     $("lstNets").innerHTML = N.slice(0, 800).map(([n, a]) => `<div data-net="${esc(n)}"><span class="mono">${esc(n)}</span><span class="dim">${a.pins.length + a.nails.length}</span></div>`).join("") + (N.length > 800 ? `<div class="dim">+${N.length - 800}</div>` : "");
   }
   function showTab(name) {
