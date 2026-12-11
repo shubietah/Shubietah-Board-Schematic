@@ -12,4 +12,15 @@ for f in ESP32-PoE_Rev_C.pdf ESP32-PoE_Rev_C.kicad_pcb; do
   [ -s "$D/esp32poe/$f" ] || curl -fsSL "$B/$f" -o "$D/esp32poe/$f"
 done
 echo "5ba8e3a36a1cd6e1dd6eab8b079d47f2  $D/esp32poe/ESP32-PoE_Rev_C.pdf" | md5sum -c -
+# KiCad 8 demo boards from the KiCad project (tag 8.0.0), used to check the KiCad boardview reader
+mkdir -p "$D/kicad8"
+K="https://gitlab.com/kicad/code/kicad/-/raw/8.0.0/demos"
+for f in pic_programmer/pic_programmer.kicad_pcb video/video.kicad_pcb; do
+  [ -s "$D/kicad8/$(basename "$f")" ] || curl -fsSL "$K/$f" -o "$D/kicad8/$(basename "$f")"
+done
+md5sum -c - <<EOT
+5d88d5a5785efcf8e696140da8c201a7  $D/esp32poe/ESP32-PoE_Rev_C.kicad_pcb
+47f2aba9c987e84fb4dffa3fd504c9b0  $D/kicad8/pic_programmer.kicad_pcb
+071ca1f075ad32c767eb4855121b2321  $D/kicad8/video.kicad_pcb
+EOT
 echo "fixtures in $D"

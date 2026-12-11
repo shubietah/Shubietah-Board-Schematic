@@ -282,6 +282,68 @@ function tvwFile(m, opts) {
   const got = tr.map(x => x.net + (x.via >= 0 ? "<" + b.parts[x.via].name : "")).join(",");
   ok(got === "SIG_A,SIG_B<R1,PP3V3<L1", "trace: SIG_A -> R1 -> SIG_B -> L1 -> PP3V3, stops at the rail, skips GND and caps: " + got);
 }
+// 7d. KiCad .kicad_pcb, KiCad 8 ("footprint", quoted pad numbers, net names) and KiCad 5 ("module", net table)
+{
+  const mm = v => (v * 0.0254).toFixed(4), q = s => JSON.stringify(s);
+  const kicad = (legacy) => {
+    const L = ["(kicad_pcb (version " + (legacy ? "20171130" : "20240108") + ")"], netIdx = new Map();
+    m.pins.forEach(p => { if (p.net && !netIdx.has(p.net)) netIdx.set(p.net, netIdx.size + 1); });
+    if (legacy) { L.push('  (net 0 "")'); netIdx.forEach((i, n) => L.push(`  (net ${i} ${q(n)})`)); }
+    const pinsOf = m.parts.map(() => []); m.pins.forEach(p => pinsOf[p.part - 1].push(p));
+    m.parts.forEach((part, k) => {
+      const layer = part.side === "B" ? "B.Cu" : "F.Cu";
+      L.push(legacy ? `  (module X:${part.name} (layer ${layer}) (at 0 0)` : `  (footprint "X:${part.name}" (layer "${layer}") (at 0 0)`);
+      L.push(legacy ? `    (fp_text reference ${part.name} (at 0 0) (layer F.SilkS))` : `    (property "Reference" ${q(part.name)} (at 0 0 0) (layer "F.SilkS"))`);
+      pinsOf[k].forEach((p, j) => {
+        const net = p.net ? (legacy ? `(net ${netIdx.get(p.net)} ${q(p.net)})` : `(net ${q(p.net)})`) : "";
+        L.push(`    (pad ${legacy ? j + 1 : q(String(j + 1))} smd rect (at ${mm(p.x)} ${mm(-p.y)}) (size 0.3 0.3) (layers ${layer}) ${net})`);
+      });
+      L.push("  )");
+    });
+    for (let i = 1; i < m.outline.length; i++) { const a = m.outline[i - 1], c = m.outline[i]; L.push(`  (gr_line (start ${mm(a[0])} ${mm(-a[1])}) (end ${mm(c[0])} ${mm(-c[1])}) (layer Edge.Cuts) (width 0.1))`); }
+    L.push(")"); return L.join("\n");
+  };
+  for (const legacy of [false, true]) {
+    const label = legacy ? "KiCad 5" : "KiCad 8";
+    check(label, [{ name: "demo.kicad_pcb", data: enc(kicad(legacy)) }], m.parts.length, m.pins.length, b => {
+      ok(b.format === "KiCad", label + ": recognised as KiCad");
+      const p0 = m.pins[0], g = b.pins.find(p => Math.abs(p.x - p0.x) < 0.5 && Math.abs(p.y - p0.y) < 0.5);
+      ok(g && g.net === p0.net, label + ": a pad lands on the same spot (mils, y up) with its net");
+      ok(b.loops.length >= 1 && Math.abs(b.bb[2] - 3100) < 1, label + ": Edge.Cuts outline read");
+    });
+  }
+  // rotation, bottom side, pin function, through-hole, vias, KiCad 6 arc
+  const t = `(kicad_pcb (version 20221018)
+  (footprint "R_0603" (layer "F.Cu") (at 10 20 90) (property "Reference" "R1") (property "Value" "10k")
+    (pad "1" smd rect (at -1 0 90) (size 0.8 0.9) (layers "F.Cu") (net 1 "VIN") (pinfunction "A"))
+    (pad "2" smd rect (at 1 0 90) (size 0.8 0.9) (layers "F.Cu") (net 2 "VOUT")))
+  (footprint "Conn" (layer "B.Cu") (at 30 20) (property "Reference" "J1")
+    (pad "1" thru_hole circle (at 0 0) (size 1.7 1.7) (drill 1) (layers "*.Cu" "*.Mask") (net 3 "GND"))
+    (pad "" np_thru_hole circle (at 3 0) (size 2 2) (drill 2) (layers "*.Cu")))
+  (via (at 15 25) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net 3 "GND"))
+  (gr_arc (start 0 10) (mid 2.929 2.929) (end 10 0) (layer "Edge.Cuts") (width 0.1))
+)`;
+  const b = F.load([{ name: "t.kicad_pcb", data: enc(t) }]);
+  const pin = (r, n) => { const P = b.parts.find(p => p.name === r); return P && P.pins.map(i => b.pins[i]).find(p => p.num === n); };
+  const r1 = pin("R1", "1"), M = 1000 / 25.4;
+  // footprint turned 90 deg: local (-1, 0) -> board (10, 21) mm (y down) -> (393.7, -826.8) mils
+  ok(r1 && Math.abs(r1.x - 10 * M) < 0.5 && Math.abs(r1.y + 21 * M) < 0.5, "KiCad: pad turned with its footprint (" + (r1 && [r1.x.toFixed(1), r1.y.toFixed(1)]) + ")");
+  ok(r1 && r1.name === "A" && r1.net === "VIN" && pin("R1", "2").net === "VOUT", "KiCad: pin function and nets kept");
+  const j1 = b.parts.find(p => p.name === "J1");
+  ok(j1 && j1.th && j1.pins.length === 1, "KiCad: through-hole part, mounting hole without a number skipped");
+  ok(b.nails.length === 1 && b.nails[0].via && b.nails[0].net === "GND", "KiCad: via kept as a probe point on its net");
+  const L0 = b.loops[0] || [];
+  const onArc = L0.length > 4 && L0.every(p => Math.abs(Math.hypot(p[0] - 10 * M, p[1] + 10 * M) - 10 * M) < 1);
+  ok(onArc, "KiCad: start/mid/end arc drawn on its circle (" + L0.length + " points)");
+  // real open boards, when fetched by tools/tests/fixtures/fetch_open_fixtures.sh (never committed)
+  const fs = require("fs"), D2 = process.env.PW_FIXTURES || "/tmp/pw-fixtures";
+  const real = [["esp32poe/ESP32-PoE_Rev_C.kicad_pcb", 117, 457], ["kicad8/pic_programmer.kicad_pcb", 57, 240], ["kicad8/video.kicad_pcb", 189, 2118]];
+  for (const [f, parts, pins] of real) {
+    const p = path.join(D2, f); if (!fs.existsSync(p)) { console.log("skip", f, "(run fetch_open_fixtures.sh)"); continue; }
+    const rb = F.load([{ name: path.basename(p), data: new Uint8Array(fs.readFileSync(p)) }]);
+    ok(rb.format === "KiCad" && rb.parts.length === parts && rb.pins.length === pins, `real ${f}: parts=${rb.parts.length} pins=${rb.pins.length} nets=${rb.nets.size} vias=${rb.nails.length}`);
+  }
+}
 // 8. refused formats give a clear message
 for (const [n, d] of [ ["b.tvw", new Uint8Array(100)], ["c.brd", new Uint8Array(5000)], ["d.txt", enc("hello world")]]) {
   try { F.load([{ name: n, data: d }]); ok(false, n + " should be refused"); } catch (e) { ok(/not|encrypted|binary/.test(e.message), n + " refused: " + e.message); }

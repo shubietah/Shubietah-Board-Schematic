@@ -6,6 +6,7 @@
  * (src/openboardview/FileFormats/*.cpp).
  *
  * The Teboview .tvw reader (bv-tvw.js) is a port of TRACE Boardviewer (MIT).
+ * The KiCad .kicad_pcb reader was written for this viewer from the public KiCad file format description.
  *
  * OpenBoardView is MIT licensed.
  * Copyright (c) 2016 Chloridite and OpenBoardView contributors.
@@ -777,6 +778,128 @@
     return b;
   }
 
+  /* ---------- KiCad .kicad_pcb (KiCad 4/5 "module" and KiCad 6+ "footprint") ----------
+   * Written for this viewer from the public KiCad file format description (S-expressions).
+   * Millimetres, y down in the file -> mils, y up here. Pad positions are in the footprint frame and are
+   * turned by the footprint angle (KiCad: x' = x cos a + y sin a, y' = -x sin a + y cos a, y down).
+   * Copper pads become pins (net names and pin functions as written in the file), vias become probe
+   * points (via: true), Edge.Cuts drawings become the outline. Nothing is guessed: a pad with no net keeps none. */
+  function kicadTokens(t) {
+    const out = []; let i = 0; const n = t.length;
+    while (i < n) {
+      const c = t.charCodeAt(i);
+      if (c === 40 || c === 41) { out.push(c === 40 ? "(" : ")"); i++; continue; }
+      if (c === 32 || c === 10 || c === 13 || c === 9) { i++; continue; }
+      if (c === 34) {
+        let j = i + 1, s = "";
+        while (j < n && t.charCodeAt(j) !== 34) { if (t.charCodeAt(j) === 92 && j + 1 < n) { s += t[j + 1]; j += 2; } else s += t[j++]; }
+        out.push({ q: s }); i = j + 1; continue;
+      }
+      let j = i; while (j < n) { const d = t.charCodeAt(j); if (d === 32 || d === 10 || d === 13 || d === 9 || d === 40 || d === 41) break; j++; }
+      out.push(t.slice(i, j)); i = j;
+    }
+    return out;
+  }
+  function kicadTree(text) {
+    const t = kicadTokens(text); let i = 0, depth = 0;
+    function node() {
+      if (t[i] !== "(") { const v = t[i++]; return typeof v === "object" ? v.q : v; }
+      i++; if (++depth > 200) throw new Error("KiCad file is nested too deeply.");
+      const a = [];
+      while (i < t.length && t[i] !== ")") a.push(node());
+      i++; depth--; return a;
+    }
+    while (i < t.length && t[i] !== "(") i++;
+    return node();
+  }
+  function parseKiCad(u8) {
+    const MIL = 1000 / 25.4;
+    const root = kicadTree(decodeText(u8));
+    if (!Array.isArray(root) || root[0] !== "kicad_pcb") throw new Error("This is not a KiCad board file.");
+    const kid = (a, name) => { for (let k = 1; k < a.length; k++) { const x = a[k]; if (Array.isArray(x) && x[0] === name) return x; } return null; };
+    const kids = (a, name) => a.filter(x => Array.isArray(x) && x[0] === name);
+    const netNames = {};
+    kids(root, "net").forEach(x => { netNames[x[1]] = x[2]; });
+    const netOf = (a) => {
+      const ne = kid(a, "net"); if (!ne) return "";
+      if (ne.length >= 3) return ne[2] || "";
+      const v = ne[1]; return netNames[v] != null ? netNames[v] : (/^\d+$/.test(v) ? "" : v || "");
+    };
+    const X = x => +x * MIL, Y = y => -(+y) * MIL;
+    const b = { format: "KiCad", parts: [], pins: [], nails: [], outline: [] };
+    const fps = root.filter(x => Array.isArray(x) && (x[0] === "module" || x[0] === "footprint"));
+    fps.forEach(m => {
+      const at = kid(m, "at") || ["at", 0, 0, 0];
+      const fx = +at[1] || 0, fy = +at[2] || 0, a = (+at[3] || 0) * Math.PI / 180;
+      const co = Math.cos(a), si = Math.sin(a);
+      const layer = (kid(m, "layer") || [])[1] || "F.Cu";
+      let ref = null;
+      const ft = kids(m, "fp_text").find(x => x[1] === "reference"); if (ft) ref = ft[2];
+      if (ref == null) { const pr = kids(m, "property").find(x => x[1] === "Reference"); if (pr) ref = pr[2]; }
+      const pads = kids(m, "pad").filter(p => p[2] !== "np_thru_hole");
+      if (!pads.length) return;
+      const part = { name: ref || "?", side: layer === "B.Cu" ? "B" : "T", th: pads.some(p => p[2] === "thru_hole"), pins: [] };
+      const val = kids(m, "fp_text").find(x => x[1] === "value") || kids(m, "property").find(x => x[1] === "Value");
+      if (val) part.value = val[2];
+      part.device = typeof m[1] === "string" ? m[1] : "";
+      if (part.th) part.side = "O";
+      const pi = b.parts.length; b.parts.push(part);
+      pads.forEach(p => {
+        const pa = kid(p, "at") || ["at", 0, 0], sz = kid(p, "size") || ["size", 0, 0];
+        const px = +pa[1] || 0, py = +pa[2] || 0;
+        const x = fx + px * co + py * si, y = fy - px * si + py * co;
+        const ly = (kid(p, "layers") || []).slice(1).join(" ");
+        const top = /\bF\.Cu\b|\*\.Cu/.test(ly), bot = /\bB\.Cu\b|\*\.Cu/.test(ly);
+        const side = top && bot ? "O" : bot ? "B" : top ? "T" : part.side;
+        const fn = kid(p, "pinfunction");
+        const w = +sz[1] || 0, h = +sz[2] || w;
+        b.pins.push({ x: X(x), y: Y(y), part: pi, side: side, net: netOf(p), num: String(p[1] == null ? "" : p[1]),
+          name: fn && fn[1] && !/^unconnected/i.test(fn[1]) ? fn[1] : undefined, r: Math.min(w, h) / 2 * MIL || 0 });
+      });
+    });
+    kids(root, "via").forEach((v, i) => {
+      const at = kid(v, "at"); if (!at) return;
+      const sz = kid(v, "size");
+      b.nails.push({ x: X(at[1]), y: Y(at[2]), side: "O", net: netOf(v), probe: i + 1, via: true, r: sz ? +sz[1] / 2 * MIL : 0 });
+    });
+    // board outline from Edge.Cuts drawings
+    const segs = [];
+    const P = (q) => [X(q[1]), Y(q[2])];
+    const arcPts = (cx, cy, r, a0, a1) => { const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) / (Math.PI / 24))), pts = []; for (let k = 0; k <= n; k++) { const t = a0 + (a1 - a0) * k / n; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return pts; };
+    const addPath = (pts) => { for (let k = 1; k < pts.length; k++) segs.push([pts[k - 1], pts[k]]); };
+    root.forEach(g => {
+      if (!Array.isArray(g) || !/^gr_(line|arc|rect|circle|poly)$/.test(g[0])) return;
+      if ((kid(g, "layer") || [])[1] !== "Edge.Cuts") return;
+      const s = kid(g, "start"), e = kid(g, "end");
+      if (g[0] === "gr_line" && s && e) segs.push([P(s), P(e)]);
+      else if (g[0] === "gr_rect" && s && e) { const p = P(s), q = P(e); addPath([p, [q[0], p[1]], q, [p[0], q[1]], p]); }
+      else if (g[0] === "gr_circle") { const c = kid(g, "center") || s, en = e || kid(g, "end"); if (c && en) { const cc = P(c), ee = P(en), r = Math.hypot(ee[0] - cc[0], ee[1] - cc[1]); addPath(arcPts(cc[0], cc[1], r, 0, 2 * Math.PI)); } }
+      else if (g[0] === "gr_poly") { const pts = kid(g, "pts"); if (pts) { const L = kids(pts, "xy").map(P); if (L.length > 1) addPath(L.concat([L[0]])); } }
+      else if (g[0] === "gr_arc" && s && e) {
+        const mid = kid(g, "mid");
+        if (mid) { // KiCad 6+: start, mid, end on the arc
+          const A = P(s), M = P(mid), B = P(e);
+          const d = 2 * (A[0] * (M[1] - B[1]) + M[0] * (B[1] - A[1]) + B[0] * (A[1] - M[1]));
+          if (Math.abs(d) < 1e-9) { segs.push([A, B]); return; }
+          const ux = ((A[0] ** 2 + A[1] ** 2) * (M[1] - B[1]) + (M[0] ** 2 + M[1] ** 2) * (B[1] - A[1]) + (B[0] ** 2 + B[1] ** 2) * (A[1] - M[1])) / d;
+          const uy = ((A[0] ** 2 + A[1] ** 2) * (B[0] - M[0]) + (M[0] ** 2 + M[1] ** 2) * (A[0] - B[0]) + (B[0] ** 2 + B[1] ** 2) * (M[0] - A[0])) / d;
+          const r = Math.hypot(A[0] - ux, A[1] - uy), an = q => Math.atan2(q[1] - uy, q[0] - ux);
+          let a0 = an(A), am = an(M), a1 = an(B);
+          const norm = v => { while (v < a0) v += 2 * Math.PI; return v; };
+          am = norm(am); a1 = norm(a1);
+          if (am > a1) a1 -= 2 * Math.PI; // the arc goes the other way round
+          addPath(arcPts(ux, uy, r, a0, a1));
+        } else { // KiCad 4/5: start = centre, end = first point, angle in degrees (clockwise on screen, y down)
+          const ang = +((kid(g, "angle") || [])[1] || 0);
+          const C = P(s), E = P(e), r = Math.hypot(E[0] - C[0], E[1] - C[1]), a0 = Math.atan2(E[1] - C[1], E[0] - C[0]);
+          addPath(arcPts(C[0], C[1], r, a0, a0 - ang * Math.PI / 180));
+        }
+      }
+    });
+    if (segs.length) b.loopsPre = chainAll(segs);
+    return b;
+  }
+
   /* ---------- formats we recognise but cannot open ---------- */
   function xzzCheck(u8) {
     if (u8.length < 0x20) return false;
@@ -789,7 +912,6 @@
     { test: (u8, ext) => ext === "cae", msg: "ASRock .cae boards are encrypted. This viewer does not open them." },
     { test: (u8) => xzzCheck(u8), msg: "XZZ .pcb boards are DES-encrypted and need a key. This viewer does not open them." },
     { test: (u8, ext) => ext === "fbv" || ext === "flexbv", msg: "FlexBV's own files are proprietary. Open the original board file instead." },
-    { test: (u8) => hasStr(u8, "(kicad_pcb"), msg: "KiCad boards are not supported yet (planned for a later part)." },
     { test: (u8) => hasStr(u8, "<eagle"), msg: "EAGLE boards are not supported yet (planned for a later part)." },
     { test: (u8, ext) => ext === "brd" && isBinary(u8), msg: "This looks like a binary .brd (for example Cadence Allegro). Only the text boardview .brd formats are supported." },
   ];
@@ -801,6 +923,7 @@
 
   /* ---------- detection, like OBV: by content, not by extension ---------- */
   function detect(u8) {
+    if (isKiCad(u8)) return "KICAD";
     if (isFabmaster(u8)) return "FAB";
     if (isEncodedBRD(u8) || (hasStr(u8, "str_length:") && hasStr(u8, "var_data:"))) return "BRD";
     if (hasStr(u8, "BRDOUT:") && hasStr(u8, "NETS:")) return "BRD2";
@@ -815,7 +938,8 @@
     if (hasStr(u8, "C_PIN") && hasStr(u8, "COMP")) return "CAD";
     return null;
   }
-  const PARSERS = { FAB: parseFabmaster, GENCAD: parseGenCAD, BRD: parseBRD, BRD2: parseBRD2, BVR: parseBVR, BVR3: parseBVR3, BDV: parseBDV, CAD: parseCAD };
+  function isKiCad(u8) { const h = decodeText(u8.subarray(0, 256)).replace(/^\uFEFF/, "").trimStart(); return /^\(kicad_pcb[\s)]/.test(h); }
+  const PARSERS = { KICAD: parseKiCad, FAB: parseFabmaster, GENCAD: parseGenCAD, BRD: parseBRD, BRD2: parseBRD2, BVR: parseBVR, BVR3: parseBVR3, BDV: parseBDV, CAD: parseCAD };
 
   /* ---------- after parsing: link pins to parts, sizes, nets ---------- */
   function finish(b) {

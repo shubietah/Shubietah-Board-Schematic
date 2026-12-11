@@ -5,7 +5,7 @@ Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-mer
 
 ## Resume here (checkpoint)
 
-- **Last completed:** M0 (baseline, security, architecture) — see the M0 row below.
+- **Last completed:** M1 (Schematic Reader 0.3.0, PR #343) and the first push of the free public repo (see "Public repo" below).
 - **In progress:** M2 (/pcb-workbench, cross-probe, KiCad boards, schematic-vs-board check). M1 finished in Schematic Reader 0.3.0 (worker + Stop, pin numbers, EN/AR switch); OCR preprocessing moved to M6 polish. M1 part 1 (engine + benchmark) is merged: [M1-CONNECTIVITY.md](pcb-workbench/M1-CONNECTIVITY.md).
 - **To resume:** `git fetch origin && git checkout -B claude/project-thread-l86aur origin/main`, read this file, run `bash tools/tests/run_all.sh`, continue with the first unchecked item of the current milestone.
 - Private test files (never commit): project folder `schematic-reader-test/` (PDFs + eval scripts). Open-source ground truth is fetched by `tools/tests/fixtures/fetch_open_fixtures.sh` (added in M1).
@@ -14,15 +14,15 @@ Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-mer
 
 | Milestone | Scope (spec §14) | Status | PR |
 |---|---|---|---|
-| M0 | Baseline, security audit, tests, architecture decisions | **done** | this PR |
-| M1 | Extraction/OCR + source evidence, vector connectivity with validation | in progress — part 1 (connectivity engine + benchmark) done | part 1: M1a PR |
-| M2 | Shared graph, boardview cross-probe, workbench UI, format improvements (KiCad) | not started | — |
+| M0 | Baseline, security audit, tests, architecture decisions | **done** | #307 |
+| M1 | Extraction/OCR + source evidence, vector connectivity with validation | **done** (99 % target not met: 92.6 %, so labelled inferred; OCR preprocessing moved to M6) | #310, #311, #343 |
+| M2 | Shared graph, boardview cross-probe, workbench UI, format improvements (KiCad) | in progress — part 1 (KiCad .kicad_pcb reader) done | M2a PR |
 | M3 | Circuit blocks + power sequence | not started | — |
 | M4 | Measurements, local projects, KB integration | not started | — |
 | M5 | Optional evidence-grounded AI (deterministic first) | not started | — |
 | M6 | Advanced features + SEO | not started | — |
 
-Overall: 1 of 7 milestones complete.
+Overall: 2 of 7 milestones complete.
 
 ## M0 — done (11 Dec 2026)
 
@@ -105,9 +105,23 @@ Files: `pcb-workbench/pw-vector.js`, `pcb-workbench/pw-connect.js`, `tools/tests
 
 `/boardview#find=NET`, `/boardview#part=REF`, `/schematic#find=NAME`, `/schematic#part=REF`: the name is put in the search box / filter, and once the user's own file is open the part or net is selected (schematic: parts, rails, grounds, else the Nets tab). Only names of letters, digits and `+-_./#()[]:` up to 64 characters are accepted; the hint loads nothing and sends nothing. Test: `tools/tests/browser/deeplink_test.js` (12 checks).
 
+## M2 part 1 — KiCad boards in Boardview (11 Dec)
+
+`boardview/bv-formats.js` reads `.kicad_pcb` (KiCad 4/5 `module` and KiCad 6-8 `footprint`): pads (rotated with the footprint, mm → mils, y up), nets, pin functions, through-hole parts, vias (as probe points), Edge.Cuts outline (lines, rects, circles, polygons, both arc styles). Written from the public file format description, not a port.
+Checks: `node tools/tests/boardview_formats_test.js` (demo board written as KiCad 8 and KiCad 5, rotation, pin function, TH, via, arc; plus 3 real open boards when fetched). Pads checked against copper tracks of the same net: ESP32-PoE 400/404, KiCad 8 `pic_programmer` 119/119, `video` 1321/1344 (the rest are neighbouring pads). Pad-to-net equal to the independent reader on ESP32-PoE 457/457. Parse time: 32 ms / 30 ms / 252 ms (6.5 MB). Fuzz: 2427 checks.
+
+## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
+
+Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.
+
+- **This repo is where code is written.** The public repo is generated from it by `python3 tools/standalone/export.py <clone of the public repo>` (allow-list of files, same paths, so the same tests run there; owner's LICENSE kept; refuses board/PDF/firmware files, keys, tokens and private paths). Template files (README EN/AR, launcher page, Tauri app, workflows) live in `tools/standalone/template/`.
+- **Every update goes to both repos:** after a Boardview / Schematic / pcb-workbench PR merges here, run the export into a clone of the public repo, run `bash scripts/test.sh` there, commit and push to its `main`.
+- Public repo checks: `.github/workflows/test.yml` (unit + Playwright) on every push. Apps: `.github/workflows/release.yml` builds Windows (.msi, -setup.exe) and Linux (.AppImage, .deb) with Tauri 2 and publishes a release named after the version (`v__VERSION__` from `src-tauri/tauri.conf.json`); start it with a `v*` tag or "Run workflow" in the Actions tab.
+- First push 11 Dec: version 0.3.0, tests workflow green.
+
 ## Known issues / limitations (current)
 
-- Schematic connectivity is **inferred** only (91 % measured on one open board); shown in the Nets tab with that notice. Runs on the main thread (~0.9 s for ESP32-PoE).
+- Schematic connectivity is **inferred** only (92.6 % measured on one open board); shown in the Nets tab with that notice. Runs in a Web Worker with Stop.
 
 - Board parsing still runs on the main thread (637 ms task at 50k pins) until M2.
 - Search over a very large net (GND) takes ~580 ms until lists are virtualised (M2).
