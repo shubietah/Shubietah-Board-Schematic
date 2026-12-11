@@ -30,7 +30,7 @@
       nc: "Not connected", boardNo: "Board number", biosSch: "BIOS & schematics search", casesBoard: "Cases for this board",
       exportNotes: "Export notes", nothing: "Click a pin or a part. Right-click searches it in the schematic.",
       legendPin: "Pin", legendGnd: "Ground", legendRail: "Power rail", legendNc: "Not connected", legendNail: "Test point", legendNet: "Selected net",
-      notFound: "Not found on this board", loading: "Reading…", pdfLoading: "Opening PDF…", pdfIndex: "Indexing text, page ", pdfNoText: "No text found. This PDF may be a scan; search cannot work on it.",
+      notFound: "Not found on this board", loading: "Reading…", stop: "Stop", stopped: "Stopped. Open the file again to read it.", pdfLoading: "Opening PDF…", pdfIndex: "Indexing text, page ", pdfNoText: "No text found. This PDF may be a scan; search cannot work on it.",
       hits: "hits", noHits: "No match", measureHint: "Measure: click two points", mm: "mm", mils: "mil",
       unsupported: "Can't open this file", details: "Details for a bug report", more: "Show more", onBoard: "Shown on the board",
       useKey: "Use this key", badKey: "That is not a valid FZ key (44 numbers, checked by parity)", device: "Part number", markingHint2: "Check the part number against the marking on the chip, then look it up:",
@@ -120,7 +120,7 @@
       nc: "غير موصول", boardNo: "رقم اللوحة", biosSch: "بحث البايوس والمخططات", casesBoard: "حالات لهذه اللوحة",
       exportNotes: "تصدير الملاحظات", nothing: "اضغط على طرف أو قطعة. الضغط بالزر الأيمن يبحث عنها في المخطط.",
       legendPin: "طرف", legendGnd: "أرضي", legendRail: "تغذية", legendNc: "غير موصول", legendNail: "نقطة فحص", legendNet: "الخط المحدد",
-      notFound: "غير موجود في هذه اللوحة", loading: "جارٍ القراءة…", pdfLoading: "جارٍ فتح الملف…", pdfIndex: "فهرسة النص، صفحة ", pdfNoText: "لا يوجد نص. قد يكون الملف صوراً ممسوحة؛ البحث لا يعمل عليه.",
+      notFound: "غير موجود في هذه اللوحة", loading: "جارٍ القراءة…", stop: "إيقاف", stopped: "تم الإيقاف. افتح الملف مرة أخرى لقراءته.", pdfLoading: "جارٍ فتح الملف…", pdfIndex: "فهرسة النص، صفحة ", pdfNoText: "لا يوجد نص. قد يكون الملف صوراً ممسوحة؛ البحث لا يعمل عليه.",
       hits: "نتيجة", noHits: "لا نتائج", measureHint: "القياس: اضغط على نقطتين", mm: "مم", mils: "mil",
       unsupported: "لا يمكن فتح هذا الملف", details: "تفاصيل لبلاغ خطأ", more: "عرض المزيد", onBoard: "ظاهر على اللوحة",
       useKey: "استخدم هذا المفتاح", badKey: "هذا ليس مفتاح FZ صالحاً (44 رقماً)", device: "رقم القطعة", markingHint2: "طابق رقم القطعة مع الكتابة على الشريحة، ثم ابحث عنها:",
@@ -479,10 +479,35 @@
       await loadBoard(data);
     } catch (e) { console.error(e); showError(e); }
   }
+  // board files are read in a worker (bv-parse-worker.js); a new file or Stop ends the previous read.
+  // If workers are not available (old browser, file:// page) the same parser runs on the page.
+  let parseJob = null;
+  function stopParse() { if (parseJob) { parseJob.w.terminate(); const j = parseJob; parseJob = null; const e = new Error(t("stopped")); e.cancelled = true; j.rej(e); } }
+  function parseBoard(data, opts) {
+    stopParse();
+    let w = null;
+    try { if (typeof Worker === "function" && location.protocol !== "file:") w = new Worker("boardview/bv-parse-worker.js"); } catch (e) { w = null; }
+    if (!w) return Promise.resolve().then(() => BVFormats.load(data, opts));
+    return new Promise((res, rej) => {
+      const job = parseJob = { w, rej, id: Math.random() };
+      const done = () => { w.terminate(); if (parseJob === job) parseJob = null; };
+      w.onmessage = ev => {
+        const m = ev.data || {}; if (m.id !== job.id) return; done();
+        if (m.ok) res(m.board); else rej(Object.assign(new Error(m.error.message), m.error));
+      };
+      // the worker could not start (blocked script, CSP): read on the page instead
+      w.onerror = ev => { ev.preventDefault(); done(); try { res(BVFormats.load(data, opts)); } catch (e) { rej(e); } };
+      w.postMessage({ id: job.id, files: data.map(d => ({ name: d.name, data: d.data })), opts });
+    });
+  }
   async function loadBoard(data) {
     let b;
-    try { b = BVFormats.load(data, { fzKey: BVFormats.parseFzKey(LS.get("bv_fzkey", "")) }); }
-    catch (e) { showError(e, data[0], data); return; }
+    const busy = $("busy"); busy.innerHTML = `<span>${esc(t("loading"))}</span> <button id="bStopParse" type="button">${esc(t("stop"))}</button>`; busy.style.display = "flex";
+    $("bStopParse").onclick = stopParse;
+    const hideBusy = () => { if (!parseJob) busy.style.display = "none"; };
+    try { b = await parseBoard(data, { fzKey: BVFormats.parseFzKey(LS.get("bv_fzkey", "")), lang: LANG }); }
+    catch (e) { hideBusy(); if (e.cancelled) { if (!parseJob) toast(t("stopped")); return; } showError(e, data[0], data); return; }
+    hideBusy(); performance.mark("bv-parsed");
     S.board = b; S.files = data; S.sel = null; S.hover = null; S.measure = null;
     b.fileName = b.fileName || data.map(d => d.name).join(", ");
     S.hash = await fileHash(data);

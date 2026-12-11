@@ -154,6 +154,12 @@ Checks: `node tools/tests/boardview_formats_test.js` (demo board written as KiCa
 - Tests: `node tools/tests/pw_assist_test.js` (25, incl. hallucinated names, injection, other-board readings, ESP32-PoE), `node tools/tests/browser/m5_assist_test.js` (19: labels, links, abstention, injection not run, Log readings, report download, Arabic, phone, nothing sent).
 - Not built: the optional model backend (spec: authenticated server, rate limits, cost caps, consent, redaction). It needs a paid service and a server, so it waits for an owner decision. Also not built: historical KB cases in answers (needs a reviewed board ↔ case mapping), image analysis, replacement-part comparison.
 
+## Boardview: board files read in a worker (11 Dec, follow-up)
+
+`boardview/bv-parse-worker.js` runs the same parsers (`bv-formats.js`, `bv-tvw.js`, limits) off the main thread. A **Stop** button appears while reading; choosing another file ends the earlier read (the worker is terminated, so a late result never replaces the newer board). If workers are unavailable (or the page is opened from file://), the page parses as before.
+- Measured on a synthetic 50,000-pin Test_Link board (`tools/tests/bench/big_board.js 50000`, Chromium, cloud sandbox): ready in about 1.3-1.4 s; the **longest main-thread task is still about 0.7 s** (earlier baseline 637 ms parse task). The parse itself is now off-thread, but the remaining long task (receiving the board and building the grid and lists on the page) is not yet split. The proposed target (no main-thread task over 100 ms) is **not met**.
+- Tests: `node tools/tests/browser/bv_worker_test.js` (8: worker used, board complete, search works, Stop shown, newer file wins, unknown file message, nothing sent, no errors). m0_security 19, m3_power 13, m4_log 27, m5_assist 19, deeplink 12 still pass.
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.
