@@ -6,7 +6,7 @@
 
 | Tool | What it does |
 |---|---|
-| **Boardview** | Opens board files: Test_Link BRD (plain and encoded), BRDOUT, BDV, ASC (pins/nails/format), BVR 1 and 3, C_PIN CAD, GenCAD, Fabmaster FATF, Mentor Neutral, TVW (parts and pins), KiCad .kicad_pcb, ASUS FZ (only with a key you own; no key is included). Search parts and nets, top/bottom/mirror, follow a signal through series parts, measure distance, notes, and open the schematic PDF beside the board. |
+| **Boardview** | Opens board files: Test_Link BRD (plain and encoded), BRDOUT, BDV, ASC (pins/nails/format), BVR 1 and 3, C_PIN CAD, GenCAD, Fabmaster FATF, Mentor Neutral, TVW (parts and pins), KiCad .kicad_pcb, ASUS FZ (only with a key you own; no key is included). Search parts and nets, top/bottom/mirror, follow a signal through series parts, a Power tab (rails, the regulator or switch that likely feeds each one, with its evidence, and what to check when a rail is missing), measure distance, notes, and open the schematic PDF beside the board. |
 | **Schematic Reader** | Opens a schematic PDF or picture. Lists parts with values, power rails, grounds and unknown labels; follows the wires drawn in CAD PDFs to list nets (always marked *inferred*: check them on the drawing). Scanned pages are read with the built-in OCR. |
 | **PCB Workbench** (beta) | Schematic and board side by side. Click a part or net in one to find it in the other (exact references only; a board that does not match is flagged and linking pauses until you confirm). Checks the schematic's inferred nets against the board file's nets and lists where they differ. |
 

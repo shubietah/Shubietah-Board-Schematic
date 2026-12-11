@@ -16,13 +16,13 @@ Working branch: `claude/project-thread-l86aur` (one PR per milestone, squash-mer
 |---|---|---|---|
 | M0 | Baseline, security audit, tests, architecture decisions | **done** | #307 |
 | M1 | Extraction/OCR + source evidence, vector connectivity with validation | **done** (99 % target not met: 92.6 %, so labelled inferred; OCR preprocessing moved to M6) | #310, #311, #343 |
-| M2 | Shared graph, boardview cross-probe, workbench UI, format improvements (KiCad) | in progress — part 1 KiCad reader (#345), part 2 /pcb-workbench cross-probe + net check | #345, M2b PR |
-| M3 | Circuit blocks + power sequence | not started | — |
+| M2 | Shared graph, boardview cross-probe, workbench UI, format improvements (KiCad) | **done** (core; panels listed under M2 part 2 moved) | #345, #346 |
+| M3 | Circuit blocks + power sequence | part 1 done: Power tab (rails, sources, missing-rail checks) from the board netlist | M3a PR |
 | M4 | Measurements, local projects, KB integration | not started | — |
 | M5 | Optional evidence-grounded AI (deterministic first) | not started | — |
 | M6 | Advanced features + SEO | not started | — |
 
-Overall: 2 of 7 milestones complete.
+Overall: 3 of 7 milestones complete (M0, M1, M2).
 
 ## M0 — done (11 Dec 2026)
 
@@ -121,6 +121,16 @@ Checks: `node tools/tests/boardview_formats_test.js` (demo board written as KiCa
 - Tests: `node tools/tests/pw_compare_test.js` (16), `node tools/tests/browser/m2_workbench_test.js` (27: both directions, no echo, missing part, Link off, wrong board pause + confirm, Arabic/light/phone, ESP32-PoE real files, standalone pages unchanged).
 - ESP32-PoE Rev C result: 104 of 110 schematic parts on the board (J1-J3, J6, SP1, XTAL2 are drawing-only labels or have other refs on the board); net check 20 agree, 3 differ, 119 not checked (most schematic nets reach fewer than 2 numbered pins). The 3 "differ" rows are real schematic-reading errors that the board netlist exposes (e.g. +3.3V merged with +3.3VLAN).
 - Not done in M2 (moved): left explorer / right inspector / minimap as their own panels (each pane keeps its own lists and info), separate-monitor window, undo/redo, virtualised lists, aliases/candidates for near-matching references.
+
+## M3 part 1 — Power tab in Boardview (11 Dec)
+
+`pcb-workbench/pw-power.js` (browser + Node) reads the board netlist; Boardview has a new **Power** tab (EN/AR).
+- Rails: nets whose name looks like a rail (KiCad sheet paths compared by last part, Apple `PP…` names; `_EN/_PG/_ON`, `PHASE/LX/BOOT` excluded). Voltage shown only when the name says it, marked "from the name".
+- Sources, each with evidence and a confidence word: switching regulator (IC pin on the far side of an inductor from the rail; inductor recognised by its value, `coil?` without a value → low), linear regulator or load switch (IC ≤ 8 pins on two rails + ground; input side unknown), power switch (transistor on two rails, gate net listed). Inputs found directly or through one diode / fuse / coil / transistor (not resistors: pull-ups are not power paths). Control nets only by name.
+- Not sources: an inductor whose far side has a capacitor to ground is an LC **filter** feeding a chip; a chip with more than 4 pins on the node is a load.
+- Series parts between rails (fuse, bead, coil, 0R), upstream rails (cycles allowed and marked), and missing-rail checks in order: unpowered short check first, series parts, inputs, controls, switch node, then "voltages, enable levels and order come from the schematic/datasheet". No expected voltage, level, timing or power state is produced. Safety note in the card.
+- Tests: `node tools/tests/pw_power_test.js` (19, synthetic + ESP32-PoE), `node tools/tests/browser/m3_power_test.js` (13). ESP32-PoE: +3V3 ← U7 (SY8089 buck) via L2 2.2uH, input +5V through D3/FET2; +3.3VLAN ↔ +3V3 by FET3 (real design). KiCad `video` board: L2/L4/L5 correctly read as LC filters for chip supplies, not regulators. 50k-pin board: 148 ms.
+- Not done yet (M3 part 2): blocks from MPN + trusted datasheet pinouts (needs a reviewed pinout source), state-specific sequence (adapter/battery, S5/S3/S0) and explain-circuit / charger / USB-C / BIOS diagnostics. These need schematic or datasheet evidence and will be built only where that evidence exists.
 
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 

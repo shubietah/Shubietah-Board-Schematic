@@ -10,6 +10,7 @@ run node tools/tests/pw_schema_test.js
 run timeout 600 node tools/tests/boardview_fuzz_test.js
 run node tools/tests/pw_connect_test.js
 run node tools/tests/pw_compare_test.js
+run node tools/tests/pw_power_test.js
 for f in pcb-workbench/*.js schematic/*.js boardview/bv-*.js scripts/*.js; do node --check "$f" || fail=1; done
 if [ "${1:-}" != "--no-browser" ]; then
   bash tools/tests/fixtures/fetch_open_fixtures.sh >/dev/null || true

@@ -215,10 +215,12 @@ html[dir=rtl] .tb, html[dir=rtl] header{direction:rtl}
       <button data-tab="info" class="act" data-t="tInfo">Info</button>
       <button data-tab="parts"><span data-t="tParts">Parts</span> <span class="n" id="nParts">0</span></button>
       <button data-tab="nets"><span data-t="tNets">Nets</span> <span class="n" id="nNets">0</span></button>
+      <button data-tab="power"><span data-t="tPower">Power</span> <span class="n" id="nPower">–</span></button>
       <button data-tab="pdf"><span data-t="tPdf">Schematic</span> <span class="n" id="nPdf">–</span></button>
     </div>
     <div class="pane act" id="pane-info"></div>
     <div class="pane" id="pane-parts"><input class="flt" id="fltParts" type="search" placeholder="Filter" data-tp="filter"><div class="list" id="lstParts"></div></div>
+    <div class="pane" id="pane-power"></div>
     <div class="pane" id="pane-nets"><input class="flt" id="fltNets" type="search" placeholder="Filter" data-tp="filter"><div class="list" id="lstNets"></div></div>
     <div class="pane" id="pane-pdf">
       <div class="pdfbar">
@@ -248,6 +250,7 @@ html[dir=rtl] .tb, html[dir=rtl] header{direction:rtl}
 <script src="boardview/bv-formats.js"></script>
 <script src="boardview/bv-tvw.js"></script>
 <script src="boardview/bv-demo.js"></script>
+<script src="pcb-workbench/pw-power.js"></script>
 <script src="pcb-workbench/pw-bridge.js"></script>
 <script src="boardview/bv-app.js"></script>
 </body>

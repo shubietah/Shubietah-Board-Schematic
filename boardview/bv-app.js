@@ -36,7 +36,24 @@
       useKey: "Use this key", badKey: "That is not a valid FZ key (44 numbers, checked by parity)", device: "Part number", markingHint2: "Check the part number against the marking on the chip, then look it up:",
       ofPins: "of", pinsShort: "pins", clickToSel: "Click to select", topParts: "on top", botParts: "on bottom", pdfFail: "The PDF viewer could not load.",
       ic: "IC", res: "Resistor", cap: "Capacitor", ind: "Inductor / coil", fet: "Transistor / MOSFET", dio: "Diode", con: "Connector",
-      fuse: "Fuse", xtal: "Crystal", fb: "Ferrite bead", sw: "Switch", tp: "Test point", oth: "Part", pinsOf: "Pins"
+      fuse: "Fuse", xtal: "Crystal", fb: "Ferrite bead", sw: "Switch", tp: "Test point", oth: "Part", pinsOf: "Pins",
+      tPower: "Power", pwNote: "Read from the board file's connections. What each part does is inferred from its reference, value and wiring; a voltage is shown only when the net name says it. Check against the schematic and the datasheet.",
+      pwNone: "No power rails were found by name in this board file.", pwFromName: "from the name", pwNoV: "no voltage in the name", pwPins: "pins", pwTP: "test points",
+      pwSources: "Possible sources", pwNoSrc: "No regulator or switch found for this rail in the board file.", pwSeries: "Joined to other rails through", pwFilters: "Filtered supplies fed from here", pwUp: "Upstream rails (through the parts above)", pwSteps: "If this rail is missing, check in this order",
+      pwIn: "input", pwCtl: "control signals (by name)", pwVia: "via", pwCycle: "loop", pwConf_medium: "medium confidence", pwConf_low: "low confidence",
+      "pk_switcher": "switching regulator", "pk_switcher-fet": "switching stage (transistor)", "pk_linear-or-switch": "linear regulator or load switch", "pk_power-switch": "power switch",
+      pkS_bead: "ferrite bead", pkS_fuse: "fuse", pkS_coil: "coil", pkS_resistor: "resistor", pkS_link: "link",
+      ps_short: "Power off, charger and battery removed: measure the resistance from {net} to ground. Compare with a good board; a reading near zero means something on this rail is shorted.",
+      ps_series: "Power off: check {part} ({kind}) between {net} and {other} for continuity.",
+      ps_input: "Powered: check that {net} is present at {part} (its input).",
+      ps_control: "Powered: check the signal {net} at {part}; the level it needs is in the datasheet.",
+      ps_switchNode: "Powered: check the switch node at {coil} next to {part}, with a scope if you have one.",
+      ps_noSource: "Find the regulator for {net} in the schematic; the board file alone does not show it.",
+      ps_datasheet: "Expected voltages, enable levels and the power-on order come from the schematic and the datasheet. This tool does not guess them.",
+      ps_inputMaybe: "Powered: check {net} at {part}. It may be the input; the direction is not known from the board file.",
+      ev_sw: "{coil} joins {rail} to {sw}; {part} pin {pins} is on {sw}.", ev_via: "{rail} reaches {part} through {via}.", ev_noval: "The board file has no value for {coil}, so it may be a ferrite bead.",
+      ev_lin: "{part} ({n} pins) has pins on {a}, {b} and ground; which side is the input is not known from the board file.", ev_q: "{part} has pins on {a} and {b}; the direction and the gate drive need the schematic.",
+      pwSafety: "Measure powered only when needed. Mains and battery packs can hurt you. Never bridge a fuse or protection part to make a rail appear."
     },
     ar: {
       title: "عارض اللوحات", sub: "أدوات شبيطة · الملفات تبقى على جهازك", open: "فتح ملف اللوحة", openPdf: "فتح المخطط PDF",
@@ -63,7 +80,24 @@
       useKey: "استخدم هذا المفتاح", badKey: "هذا ليس مفتاح FZ صالحاً (44 رقماً)", device: "رقم القطعة", markingHint2: "طابق رقم القطعة مع الكتابة على الشريحة، ثم ابحث عنها:",
       ofPins: "من", pinsShort: "أطراف", clickToSel: "اضغط للتحديد", topParts: "في الأعلى", botParts: "في الأسفل", pdfFail: "تعذّر تحميل عارض PDF.",
       ic: "شريحة", res: "مقاومة", cap: "مكثف", ind: "ملف / كويل", fet: "ترانزستور / موسفت", dio: "دايود", con: "موصل",
-      fuse: "فيوز", xtal: "كريستالة", fb: "فرايت", sw: "مفتاح", tp: "نقطة فحص", oth: "قطعة", pinsOf: "الأطراف"
+      fuse: "فيوز", xtal: "كريستالة", fb: "فرايت", sw: "مفتاح", tp: "نقطة فحص", oth: "قطعة", pinsOf: "الأطراف",
+      tPower: "الطاقة", pwNote: "مقروء من توصيلات ملف البوردة. وظيفة كل قطعة استنتاج من رمزها وقيمتها وتوصيلها؛ الجهد يظهر فقط إذا كان مكتوبًا في اسم الخط. طابق مع المخطط وورقة البيانات.",
+      pwNone: "لم يوجد أي خط جهد بالاسم في ملف البوردة هذا.", pwFromName: "من الاسم", pwNoV: "لا جهد في الاسم", pwPins: "أطراف", pwTP: "نقاط فحص",
+      pwSources: "مصادر محتملة", pwNoSrc: "لم يوجد منظم أو مفتاح لهذا الخط في ملف البوردة.", pwSeries: "متصل بخطوط أخرى عبر", pwFilters: "تغذيات مفلترة من هذا الخط", pwUp: "الخطوط السابقة (عبر القطع أعلاه)", pwSteps: "إذا كان هذا الخط مفقودًا، افحص بهذا الترتيب",
+      pwIn: "دخل", pwCtl: "إشارات تحكم (بالاسم)", pwVia: "عبر", pwCycle: "حلقة", pwConf_medium: "ثقة متوسطة", pwConf_low: "ثقة منخفضة",
+      "pk_switcher": "منظم تبديلي", "pk_switcher-fet": "مرحلة تبديل (ترانزستور)", "pk_linear-or-switch": "منظم خطي أو مفتاح حمل", "pk_power-switch": "مفتاح طاقة",
+      pkS_bead: "فرايت", pkS_fuse: "فيوز", pkS_coil: "كويل", pkS_resistor: "مقاومة", pkS_link: "وصلة",
+      ps_short: "الجهاز مطفأ والشاحن والبطارية مفصولان: قِس المقاومة من {net} إلى الأرضي. قارن مع بوردة سليمة؛ قراءة قريبة من الصفر تعني وجود قصر على هذا الخط.",
+      ps_series: "الجهاز مطفأ: افحص استمرارية {part} ({kind}) بين {net} و {other}.",
+      ps_input: "الجهاز يعمل: تأكد من وجود {net} عند {part} (دخله).",
+      ps_control: "الجهاز يعمل: افحص الإشارة {net} عند {part}؛ المستوى المطلوب في ورقة البيانات.",
+      ps_switchNode: "الجهاز يعمل: افحص نقطة التبديل عند {coil} بجانب {part}، بالأوسيلوسكوب إن وجد.",
+      ps_noSource: "ابحث عن منظم {net} في المخطط؛ ملف البوردة وحده لا يبيّنه.",
+      ps_datasheet: "الجهود المتوقعة ومستويات التفعيل وترتيب التشغيل تأتي من المخطط وورقة البيانات. هذه الأداة لا تخمّنها.",
+      ps_inputMaybe: "الجهاز يعمل: افحص {net} عند {part}. قد يكون هو الدخل؛ الاتجاه غير معروف من ملف البوردة.",
+      ev_sw: "{coil} يصل {rail} بـ {sw}؛ الطرف {pins} من {part} على {sw}.", ev_via: "{rail} يصل إلى {part} عبر {via}.", ev_noval: "ملف البوردة لا يحتوي قيمة {coil}، لذلك قد يكون فرايت.",
+      ev_lin: "{part} ({n} أطراف) له أطراف على {a} و {b} والأرضي؛ أي جهة هي الدخل غير معروف من ملف البوردة.", ev_q: "{part} له أطراف على {a} و {b}؛ الاتجاه وتشغيل البوابة يحتاجان المخطط.",
+      pwSafety: "قِس والجهاز يعمل فقط عند الحاجة. الكهرباء المنزلية وحزم البطاريات خطرة. لا تقصر فيوزًا أو قطعة حماية لإظهار الخط."
     }
   };
   let LANG = (function () { try { return localStorage.getItem("kb_lang") === "ar" ? "ar" : "en"; } catch (e) { return "en"; } })();
@@ -73,7 +107,7 @@
     document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
     document.querySelectorAll("[data-tp]").forEach(e => { e.placeholder = t(e.dataset.tp); });
     $("bLang").textContent = LANG === "ar" ? "EN" : "ع";
-    renderInfo(); renderLists(); updateStat();
+    renderInfo(); renderLists(); updateStat(); renderPower();
   }
 
   /* ================= state ================= */
@@ -366,7 +400,8 @@
     // a board with every part on the bottom: start on the bottom
     if (!vs && b.parts.length && !b.parts.some(p => p.side !== "B")) S.view.side = "B";
     buildGrid(); $("drop").style.display = "none"; $("err").innerHTML = "";
-    syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat();
+    S.power = null; S.powerSel = null;
+    syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderPower();
     document.title = b.fileName + " · Shubietah Boardview";
     cv.focus();
     applyHint();
@@ -557,17 +592,51 @@
     document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("act", x.dataset.tab === name));
     document.querySelectorAll(".pane").forEach(x => x.classList.toggle("act", x.id === "pane-" + name));
     if (name === "pdf") PDF.layout();
+    if (name === "power") renderPower();
+  }
+  /* ================= power rails (pcb-workbench/pw-power.js): sources, series parts, missing-rail checks ================= */
+  function renderPower() {
+    const el = $("pane-power"), b = S.board, P = window.PWPower; if (!el) return;
+    if (!b || !P) { el.innerHTML = ""; $("nPower").textContent = "–"; return; }
+    if (!S.power) S.power = P.analyze(b);
+    const R = S.power; $("nPower").textContent = R.rails.length;
+    if (!$("pane-power").classList.contains("act") && !S.powerSel) return;
+    const mono = s => `<bdi class="mono">${esc(s)}</bdi>`, nl = n => `<a class="lnk mono" data-net="${esc(n)}" dir="ltr">${esc(n)}</a>`;
+    const fill = (k, o) => esc(t(k)).replace(/\{(\w+)\}/g, (m, x) => o[x] == null ? "" : x === "kind" ? esc(t("pkS_" + o[x])) : /^(net|other|rail|sw|a|b)$/.test(x) ? nl(o[x]) : x === "n" ? esc(o[x]) : mono(o[x]));
+    const evidence = s => /^switcher/.test(s.kind)
+      ? fill("ev_sw", { coil: s.coil + (s.coilValue ? " (" + s.coilValue + ")" : ""), rail: s.rail, sw: s.swNet, part: s.part, pins: s.swPins.join(",") }) + " " + (s.inputVia || []).map(v => fill("ev_via", { rail: v.rail, part: s.part, via: v.via })).join(" ") + (s.coilNoValue ? " " + fill("ev_noval", { coil: s.coil }) : "")
+      : s.kind === "linear-or-switch" ? fill("ev_lin", { part: s.part, n: s.pinCount, a: s.rails[0], b: s.rails[1] }) : fill("ev_q", { part: s.part, a: s.rails[0], b: s.rails[1] });
+    const volt = r => r.volts != null ? `${r.volts} V <span class="dim">(${esc(t("pwFromName"))})</span>` : `<span class="dim">${esc(t("pwNoV"))}</span>`;
+    let h = `<p class="dim" style="font-size:12px;margin:0 0 8px">${esc(t("pwNote"))}</p>`;
+    if (!R.rails.length) { el.innerHTML = h + `<p>${esc(t("pwNone"))}</p>`; return; }
+    const sel = S.powerSel && R.byNet.get(S.powerSel);
+    if (sel) {
+      const r = sel;
+      h += `<div class="box"><h4>${nl(r.net)} · ${volt(r)}</h4><div class="dim" style="font-size:12px">${r.pins} ${esc(t("pwPins"))} · ${r.testPoints} ${esc(t("pwTP"))}</div>`;
+      h += `<h4 style="margin-top:10px">${esc(t("pwSources"))}</h4>` + (r.sources.length ? r.sources.map(s => `<div style="margin:6px 0"><a class="lnk mono" data-part="${s.partIndex}">${esc(s.part)}</a> <span class="chip">${esc(t("pk_" + s.kind))}</span> <span class="chip">${esc(t("pwConf_" + s.confidence))}</span>` +
+        (s.inputs.length ? `<div style="font-size:12px">${esc(t("pwIn"))}: ${s.inputs.map(nl).join(", ")}</div>` : "") + (s.controls.length ? `<div style="font-size:12px">${esc(t("pwCtl"))}: ${s.controls.map(nl).join(", ")}</div>` : "") +
+        `<div class="dim" style="font-size:12px">${evidence(s)}</div></div>`).join("") : `<div class="dim">${esc(t("pwNoSrc"))}</div>`);
+      if (r.series.length) h += `<h4 style="margin-top:10px">${esc(t("pwSeries"))}</h4>` + r.series.map(s => `<div style="font-size:13px"><a class="lnk mono" data-part="${s.partIndex}">${esc(s.part)}</a> (${esc(t("pkS_" + s.kind))}${s.value ? ", " + mono(s.value) : ""}) → ${nl(s.other)}</div>`).join("");
+      if (r.filters.length) h += `<h4 style="margin-top:10px">${esc(t("pwFilters"))}</h4>` + r.filters.map(s => `<div style="font-size:13px"><a class="lnk mono" data-part="${s.partIndex}">${esc(s.part)}</a> → ${nl(s.node)}</div>`).join("");
+      const up = P.upstream(R, r.net);
+      if (up.length) h += `<h4 style="margin-top:10px">${esc(t("pwUp"))}</h4>` + up.map(u => `<div style="font-size:13px;padding-inline-start:${(u.depth - 1) * 14}px">${nl(u.net)} <span class="dim">${esc(t("pwVia"))} ${mono(u.via)}${u.cycle ? " · " + esc(t("pwCycle")) : ""}</span></div>`).join("");
+      h += `<h4 style="margin-top:10px">${esc(t("pwSteps"))}</h4><ol style="padding-inline-start:20px;margin:4px 0;font-size:13px">` + P.missingRailSteps(R, r.net).map(st => `<li style="margin:4px 0">${fill("ps_" + st.key, st)}</li>`).join("") + `</ol>`;
+      h += `<div style="margin-top:8px;font-size:12px;border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:6px 8px" role="note">⚠ ${esc(t("pwSafety"))}</div></div>`;
+    }
+    h += `<div class="list">` + R.rails.map(r => `<div data-rail="${esc(r.net)}"${S.powerSel === r.net ? ' style="background:var(--panel2)"' : ""}><span class="mono" dir="ltr">${esc(r.net)}</span><span class="dim">${r.volts != null ? r.volts + " V · " : ""}${r.sources.length ? r.sources.map(s => esc(s.part)).join(", ") : "–"} · ${r.pins}</span></div>`).join("") + `</div>`;
+    el.innerHTML = h;
   }
   // clicks inside the side panel
   $("side").addEventListener("click", e => {
-    const a = e.target.closest("[data-part],[data-net],[data-pin],[data-nail],[data-act],[data-tab],#bExport");
+    const a = e.target.closest("[data-part],[data-net],[data-pin],[data-nail],[data-act],[data-tab],[data-rail],#bExport");
     if (!a) return;
+    if (a.dataset.rail != null) { S.powerSel = a.dataset.rail; renderPower(); $("pane-power").scrollTop = 0; select({ kind: "net", net: a.dataset.rail }, { tab: false }); return zoomToNet(a.dataset.rail); }
     if (a.dataset.tab) return showTab(a.dataset.tab);
     if (a.id === "bExport") return exportNotes();
-    if (a.dataset.part != null) return select({ kind: "part", i: +a.dataset.part }, { zoom: true });
+    if (a.dataset.part != null) return select({ kind: "part", i: +a.dataset.part }, { zoom: true, tab: a.closest("#pane-power") ? false : undefined });
     if (a.dataset.pin != null) return select({ kind: "pin", i: +a.dataset.pin }, { zoom: false });
     if (a.dataset.nail != null) return select({ kind: "nail", i: +a.dataset.nail }, { zoom: true });
-    if (a.dataset.net != null) { select({ kind: "net", net: a.dataset.net }, { zoom: false }); return zoomToNet(a.dataset.net); }
+    if (a.dataset.net != null) { select({ kind: "net", net: a.dataset.net }, { zoom: false, tab: a.closest("#pane-power") ? false : undefined }); return zoomToNet(a.dataset.net); }
     const v = a.dataset.v;
     if (a.dataset.act === "zoomnet") zoomToNet(v);
     if (a.dataset.act === "trace") setTrace(!(S.trace && S.trace.root === selNet()));
