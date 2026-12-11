@@ -166,6 +166,13 @@ Checks: `node tools/tests/boardview_formats_test.js` (demo board written as KiCa
 The Parts and Nets tabs no longer stop at 600 / 800 entries: a virtual list keeps only the rows in view (about 50) in the page and draws the rest as the list scrolls, so every part and net is reachable. Filter, click-to-select and RTL work as before.
 - Test: `node tools/tests/browser/bv_lists_test.js` (7: 14,861 parts and 7,475 nets on the 50k-pin board, ~54 rows in the page, last part/net reachable by scrolling, filter, click selects).
 
+## Boardview: trace modes (11 Dec)
+
+When tracing a net, three modes (spec §7): **Same net** (only pins joined by copper in the file), **Through links** (also jumpers, fuses, ferrite beads and resistors whose value in the file is 0 Ω), **Through passives** (any series R, L, bead, fuse or jumper; the old behaviour and still the default for the Trace button and the T key). Every hop shows the kind of part it crosses; the note says the next net is a different net, not the same signal. Capacitors are never crossed; rails end the path; ground is never crossed. Functional path inference stays in the Power tab (inferred, labelled).
+- `BVFormats.traceSignal(b, net, {cross})` takes a rule for which parts may be crossed.
+- Tests: `boardview_formats_test.js` (cross rule), `node tools/tests/browser/bv_trace_test.js` (11: each mode's nets, hop kinds, notes, Arabic, Stop).
+- Not done: short mode, jumper suggestions (spec §7) need confirmed measurements and electrical checks; not built.
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.

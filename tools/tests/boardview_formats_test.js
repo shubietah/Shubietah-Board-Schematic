@@ -281,6 +281,8 @@ function tvwFile(m, opts) {
   const tr = F.traceSignal(b, "SIG_A", { stop: n => /^PP/.test(n), skip: n => n === "GND" });
   const got = tr.map(x => x.net + (x.via >= 0 ? "<" + b.parts[x.via].name : "")).join(",");
   ok(got === "SIG_A,SIG_B<R1,PP3V3<L1", "trace: SIG_A -> R1 -> SIG_B -> L1 -> PP3V3, stops at the rail, skips GND and caps: " + got);
+  const tr2 = F.traceSignal(b, "SIG_A", { stop: n => /^PP/.test(n), skip: n => n === "GND", cross: p => /^L\d/.test(p.name) });
+  ok(tr2.length === 1, "trace with a cross rule: R1 is not crossed when the rule allows only coils");
 }
 // 7d. KiCad .kicad_pcb, KiCad 8 ("footprint", quoted pad numbers, net names) and KiCad 5 ("module", net table)
 {

@@ -1048,7 +1048,7 @@
         const a = b.nets.get(n); if (!a) continue;
         const parts = new Set(); a.pins.forEach(i => { const pp = b.pins[i].part; if (pp >= 0) parts.add(pp); });
         for (const pi of parts) {
-          const part = b.parts[pi]; if (!SERIES.test(part.name)) continue;
+          const part = b.parts[pi]; if (!(opts.cross ? opts.cross(part) : SERIES.test(part.name))) continue;
           const nets = new Set(part.pins.map(i => b.pins[i].net).filter(Boolean));
           if (nets.size !== 2 || part.pins.length > 4) continue;
           for (const o of nets) {

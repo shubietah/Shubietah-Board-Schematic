@@ -23,6 +23,11 @@
       keys: "Keys: Space flip side · R rotate · X mirror · F fit · N net lines · L labels · M measure · T trace · / search · Tab schematic · Esc clear",
       parts: "parts", pins: "pins", nets: "nets", nails: "test points", format: "Format", file: "File", side: "Side",
       sideT: "Top", sideB: "Bottom", sideO: "Both sides (through-hole)", type: "Type", net: "Net", part: "Part", pin: "Pin",
+      tr_same: "Same net", tr_links: "Through links", tr_passive: "Through passives", trMode: "Trace mode",
+      trNote_same: "Only this net: the pins listed above are joined by copper, as the board file says.",
+      trNote_links: "Also crosses jumpers, fuses, ferrite beads and 0 Ω resistors (value from the file). They join nets at DC but are separate nets; power rails end the path.",
+      trNote_passive: "Crosses any series resistor, coil, bead, fuse or jumper. Each step crosses a part, so the next net is a different net, not the same signal. Capacitors are never crossed; power rails end the path.",
+      trNoneLinks: "No jumper, fuse, bead or 0 Ω resistor on this net.", hop_jumper: "jumper", hop_fuse: "fuse", hop_bead: "bead", hop_zeroR: "0 Ω", hop_resistor: "resistor", hop_coil: "coil", hop_other: "part",
       zoomPart: "Zoom to part", zoomNet: "Zoom to net", trace: "Trace signal", traceOff: "Stop tracing", traceH: "Signal path", traceNone: "No series resistor, coil, bead, fuse or jumper on this net.", traceHint: "Followed through series parts; power rails end the path, ground is never crossed.", traceMore: "nets", findPdf: "Find in schematic", cases: "Repair cases", partsIcs: "Parts & ICs",
       marking: "Chip marking", markingHint: "Board files have no chip markings. Type the marking printed on the chip to look it up:",
       lookUp: "Look up", notes: "Your notes", notesHint: "Saved in this browser only, for this board file.",
@@ -113,6 +118,11 @@
       keys: "المفاتيح: المسافة قلب الوجه · R تدوير · X عكس · F ملاءمة · N خطوط · L أسماء · M قياس · T تتبع · / بحث · Tab المخطط · Esc مسح",
       parts: "قطعة", pins: "طرف", nets: "خط", nails: "نقطة فحص", format: "الصيغة", file: "الملف", side: "الوجه",
       sideT: "علوي", sideB: "سفلي", sideO: "الوجهان (ثقوب)", type: "النوع", net: "الخط", part: "القطعة", pin: "الطرف",
+      tr_same: "نفس الخط", tr_links: "عبر الوصلات", tr_passive: "عبر القطع الخاملة", trMode: "وضع التتبع",
+      trNote_same: "هذا الخط فقط: الأطراف أعلاه موصولة بالنحاس حسب ملف البوردة.",
+      trNote_links: "يعبر أيضًا الجسور والفيوزات والفرايت ومقاومات 0 Ω (القيمة من الملف). تصل الخطوط في التيار المستمر لكنها خطوط منفصلة؛ خطوط التغذية تنهي المسار.",
+      trNote_passive: "يعبر أي مقاومة أو ملف أو فرايت أو فيوز أو جسر على التوالي. كل خطوة تعبر قطعة، فالخط التالي خط مختلف وليس نفس الإشارة. لا تُعبر المكثفات أبدًا؛ خطوط التغذية تنهي المسار.",
+      trNoneLinks: "لا يوجد جسر أو فيوز أو فرايت أو مقاومة 0 Ω على هذا الخط.", hop_jumper: "جسر", hop_fuse: "فيوز", hop_bead: "فرايت", hop_zeroR: "0 Ω", hop_resistor: "مقاومة", hop_coil: "ملف", hop_other: "قطعة",
       zoomPart: "تكبير على القطعة", zoomNet: "تكبير على الخط", trace: "تتبع الإشارة", traceOff: "إيقاف التتبع", traceH: "مسار الإشارة", traceNone: "لا توجد مقاومة أو ملف أو خرزة أو فيوز أو جسر على التوالي في هذا الخط.", traceHint: "يتبع القطع الموصولة على التوالي؛ خطوط الطاقة تنهي المسار، والأرضي لا يُعبر أبداً.", traceMore: "خطوط", findPdf: "ابحث في المخطط", cases: "حالات الإصلاح", partsIcs: "القطع والشرائح",
       marking: "الكتابة على الشريحة", markingHint: "ملفات اللوحات لا تحتوي الكتابة على الشرائح. اكتب ما هو مطبوع على الشريحة للبحث عنها:",
       lookUp: "بحث", notes: "ملاحظاتك", notesHint: "تُحفظ في هذا المتصفح فقط، لهذا الملف.",
@@ -337,12 +347,30 @@
     draw();
   }
   function selNet() { const s = S.sel; if (!s) return null; return s.net || null; }
-  function setTrace(on) {
+  // Trace modes (spec §7): "same" = only this net (pins that are electrically common by the board file);
+  // "links" = also across jumpers, fuses, ferrite beads and 0 Ω resistors; "passive" = across any series
+  // resistor, coil, bead, fuse or jumper. Capacitors are never crossed, and every hop names the part it crosses:
+  // the nets on either side are different nets, never treated as the same.
+  const ZERO_R = /^(0|0R|0R0|0\.0|0Ω|0 ?OHMS?|0E|ZERO)$/i;
+  function hopKind(part) {
+    const n = String(part.name).toUpperCase().replace(/^P(?=[A-Z])(?!(AD|AT|OW))/, ""), v = String(part.value || part.device || "").trim();
+    if (/^(XW|JP|SJ|SH|NT)\d/.test(n)) return "jumper";
+    if (/^F\d/.test(n)) return "fuse";
+    if (/^(FB|FL|BD)\d/.test(n)) return "bead";
+    if (/^R(A)?\d/.test(n)) return ZERO_R.test(v) ? "zeroR" : "resistor";
+    if (/^L\d/.test(n)) return "coil";
+    return "other";
+  }
+  const TRACE_CROSS = { links: p => ["jumper", "fuse", "bead", "zeroR"].includes(hopKind(p)), passive: null };
+  function setTrace(on, mode) {
     const net = selNet(), b = S.board;
+    mode = mode || (S.trace && S.trace.mode) || "passive";
     if (!on || !net || !b || isGnd(net) || isNC(net)) S.trace = null;
+    else if (mode === "same") S.trace = { root: net, mode, list: [{ net, depth: 0, via: -1, from: null }], nets: new Set([net]), parts: new Set() };
     else {
-      const list = BVFormats.traceSignal(b, net, { stop: n => isRail(n), skip: n => isGnd(n) || isNC(n) });
-      S.trace = { root: net, list: list, nets: new Set(list.map(x => x.net)), parts: new Set(list.filter(x => x.via >= 0).map(x => x.via)) };
+      const o = { stop: n => isRail(n), skip: n => isGnd(n) || isNC(n) }; if (TRACE_CROSS[mode]) o.cross = TRACE_CROSS[mode];
+      const list = BVFormats.traceSignal(b, net, o);
+      S.trace = { root: net, mode, list: list, nets: new Set(list.map(x => x.net)), parts: new Set(list.filter(x => x.via >= 0).map(x => x.via)) };
     }
     draw(); renderInfo();
   }
@@ -677,12 +705,12 @@
     const list = Array.from(by.entries()).sort((x, y) => (b.parts[x[0]] ? b.parts[x[0]].name : "").localeCompare(b.parts[y[0]] ? b.parts[y[0]].name : "", undefined, { numeric: true }));
     const lim = small ? 40 : 400;
     let h = `<div class="box"><h4>${small ? esc(t("net")) + " " + netLink(net) + " · " : ""}${a.pins.length} ${esc(t("pins"))} · ${by.size} ${esc(t("parts"))}</h4>
-      <div class="acts" style="margin-top:0"><button data-act="zoomnet" data-v="${esc(net)}">${esc(t("zoomNet"))}</button>${!small && !isNC(net) && !isGnd(net) ? `<button data-act="trace" class="${S.trace && S.trace.root === net ? "on" : ""}">${esc(t(S.trace && S.trace.root === net ? "traceOff" : "trace"))}</button>` : ""}${PDF.doc ? `<button data-act="pdf" data-v="${esc(net)}">${esc(t("findPdf"))}</button>` : ""}${isNC(net) || isGnd(net) ? "" : kbLinks(net)}</div>
+      <div class="acts" style="margin-top:0"><button data-act="zoomnet" data-v="${esc(net)}">${esc(t("zoomNet"))}</button>${!small && !isNC(net) && !isGnd(net) ? `<button data-act="trace" class="${S.trace && S.trace.root === net ? "on" : ""}">${esc(t(S.trace && S.trace.root === net ? "traceOff" : "trace"))}</button>` : ""}${!small && !isNC(net) && !isGnd(net) && S.trace && S.trace.root === net ? `<span role="group" aria-label="${esc(t("trMode"))}" style="display:inline-flex;gap:0">${["same", "links", "passive"].map(m => `<button data-act="tracemode" data-v="${m}" class="${S.trace.mode === m ? "on" : ""}" aria-pressed="${S.trace.mode === m}" style="border-radius:0">${esc(t("tr_" + m))}</button>`).join("")}</span>` : ""}${PDF.doc ? `<button data-act="pdf" data-v="${esc(net)}">${esc(t("findPdf"))}</button>` : ""}${isNC(net) || isGnd(net) ? "" : kbLinks(net)}</div>
       <div style="font-size:12px;line-height:1.9">${list.slice(0, lim).map(([pi, nums]) => (pi >= 0 ? partLink(pi) : "?") + `<span class="dim">.${esc(nums.slice(0, 6).join(","))}${nums.length > 6 ? "…" : ""}</span>`).join(" &nbsp; ")}${list.length > lim ? ` <span class="dim">+${list.length - lim}</span>` : ""}</div>`;
     if (!small && S.trace && S.trace.root === net) {
-      const L = S.trace.list.slice(1);
-      h += `<div style="font-size:12px;margin-top:8px"><b>${esc(t("traceH"))}</b>` + (L.length ? `<div class="dim" style="font-size:11px;margin:2px 0 4px">${esc(t("traceHint"))}</div><div style="line-height:1.9">` +
-        L.map(x => `<div style="padding-inline-start:${(x.depth - 1) * 14}px"><span class="dim">${esc(x.from)} →</span> ${partLink(x.via)} <span class="dim">→</span> ${netLink(x.net)}${isRail(x.net) ? ` <span class="chip rail">${esc(t("rail"))}</span>` : ""}</div>`).join("") + `</div>` : `<div class="dim">${esc(t("traceNone"))}</div>`) + `</div>`;
+      const L = S.trace.list.slice(1), md = S.trace.mode;
+      h += `<div style="font-size:12px;margin-top:8px"><b>${esc(t("traceH"))}</b> <span class="chip">${esc(t("tr_" + md))}</span><div class="dim" style="font-size:11px;margin:2px 0 4px">${esc(t("trNote_" + md))}</div>` + (md === "same" ? "" : L.length ? `<div style="line-height:1.9">` +
+        L.map(x => `<div style="padding-inline-start:${(x.depth - 1) * 14}px"><span class="dim">${esc(x.from)} →</span> ${partLink(x.via)} <span class="chip" data-hop="${hopKind(b.parts[x.via])}">${esc(t("hop_" + hopKind(b.parts[x.via])))}</span> <span class="dim">→</span> ${netLink(x.net)}${isRail(x.net) ? ` <span class="chip rail">${esc(t("rail"))}</span>` : ""}</div>`).join("") + `</div>` : `<div class="dim">${esc(t(md === "links" ? "trNoneLinks" : "traceNone"))}</div>`) + `</div>`;
     }
     if (a.nails.length) h += `<div style="font-size:12px;margin-top:6px"><b class="dim">${esc(t("testPts"))}:</b> ${a.nails.slice(0, 60).map(i => `<a class="lnk mono" data-nail="${i}">${b.nails[i].via ? "VIA" : "TP"}${esc(b.nails[i].probe)}</a>`).join(" ")}${a.nails.length > 60 ? ` <span class="dim">+${a.nails.length - 60}</span>` : ""}</div>`;
     return h + `</div>`;
@@ -978,6 +1006,7 @@
     const v = a.dataset.v;
     if (a.dataset.act === "zoomnet") zoomToNet(v);
     if (a.dataset.act === "trace") setTrace(!(S.trace && S.trace.root === selNet()));
+    if (a.dataset.act === "tracemode") setTrace(true, v);
     if (a.dataset.act === "zoompart") zoomToSel();
     if (a.dataset.act === "pdf") { showTab("pdf"); pdfSearch(v, { jump: true }); }
   });
