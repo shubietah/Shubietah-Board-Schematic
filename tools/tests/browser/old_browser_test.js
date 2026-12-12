@@ -1,5 +1,5 @@
 // Older browsers: the Schematic Reader, Boardview and the Workbench on Chrome 109 (the last Chrome for
-// Windows 7/8.1). pdf.js 6 needs Promise.withResolvers, Promise.try and URL.parse there (pcb-workbench/pw-polyfill.js).
+// Windows 7/8.1). pdf.js 6 needs Promise.withResolvers, Promise.try, URL.parse and ArrayBuffer.transferToFixedLength there (pcb-workbench/pw-polyfill.js).
 // Needs an old Chromium: OLD_CHROME=/path/to/chrome (e.g. Chromium snapshot 1070081 = 109.0.5414) or
 // /tmp/oldchrome/chrome-linux/chrome. Skips when none is found.
 // Run: node tools/tests/browser/old_browser_test.js
@@ -30,6 +30,10 @@ const ok = (c, m) => { n++; if (!c) { fails++; console.log("FAIL", m); } else co
   if (pdf) ok(await page.evaluate(() => SRApp.state.parts ? SRApp.state.parts.length : document.querySelectorAll("#tParts tr, tbody tr").length) > 50, "parts read from the ESP32-PoE PDF");
   const drawn = await page.evaluate(() => [...document.querySelectorAll("canvas")].some((c) => c.width > 100 && c.height > 100));
   ok(drawn, "the page is drawn (pdf.js worker runs)");
+  if (pdf) { // the drawing itself, not only the canvas: a missing API inside the worker leaves the page blank
+    const ops = await page.evaluate(async () => { const doc = SRApp.state.doc; return (await (await doc.getPage(1)).getOperatorList()).fnArray.length; }).catch((e) => "error " + e.message);
+    ok(ops > 10000, "page 1 drawing commands in full (" + ops + ", 35785 expected)");
+  }
   if (pdf) {
     await page.click('#tabs [data-t="nets"]');
     const conn = await page.waitForFunction(() => SRApp.state.conn && SRApp.state.conn.done, null, { timeout: 90000 }).then(() => true, () => false);

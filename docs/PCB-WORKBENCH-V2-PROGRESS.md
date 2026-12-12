@@ -226,6 +226,14 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - `pcb-workbench/pw-polyfill.js` adds them only when missing; `pw-pdf.js` loads it before pdf.js, and the pdf.js worker is now `pcb-workbench/pw-pdf-worker.mjs` (imports the polyfill, then the original worker). Both are in the offline file list.
 - Test: `node tools/tests/browser/old_browser_test.js` on a real Chromium 109.0.5414 (snapshot 1070081 from storage.googleapis.com/chromium-browser-snapshots; set OLD_CHROME, skips when absent): reproduced the error before the fix; after it, 9 passed (ESP32-PoE PDF read and drawn, Nets worker, Boardview board + PDF, Workbench). OCR of an image also checked on 109.
 
+## Firefox (12 Dec)
+
+- Owner asked whether it works on Firefox (Windows 7: last Firefox is 115 ESR). Tested stock Firefox 115.14 ESR and 153.9 ESR (Debian builds) with geckodriver.
+- Found and fixed: on Firefox 115 **and on Chrome 109** the schematic page was drawn almost blank (954 of 35,785 drawing commands on ESP32-PoE page 1). pdf.js trims font buffers with `ArrayBuffer.prototype.transferToFixedLength` (Chrome 114+, Firefox 122+); in the worker the error was only a warning, so every glyph and most paths were dropped. `pw-polyfill.js` now adds `transferToFixedLength`/`transfer` (copy) when missing. The 9 Chrome 109 checks above only looked for a canvas; `old_browser_test.js` now also counts page-1 drawing commands (fails without the fix).
+- Current Firefox: the parts table wrapped the part icon above its ref (BAT1); the Ref column is now `nowrap`.
+- Test: `FIREFOX=/path/firefox node tools/tests/browser/firefox_test.js` (needs geckodriver and selenium-webdriver, not a repo dependency; skips otherwise; OCR_IMAGE=<png> adds an OCR check). 16 of 16 on Firefox 115.14 ESR and on 153.9 ESR: Schematic Reader reads 138 rows and draws the full page, Nets worker, OCR, Boardview board + PDF + Where to probe + trace, Workbench links both panes, no script errors. Chrome 109: 10 of 10.
+- Free app version 0.4.1 (tools/standalone/VERSION).
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.
