@@ -4,7 +4,7 @@
    Nothing is uploaded; no AI or outside service is used. */
 (function () {
   "use strict";
-  const VERSION = "0.3.1";
+  const VERSION = "0.3.2";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   $("ver").textContent = VERSION;
@@ -317,7 +317,7 @@
       const pg = S.pages[p.at[0].page - 1], box = $("pv");
       const want = 14 / Math.max(1, p.at[0].h, p.at[0].w < p.at[0].h ? p.at[0].w : 0);
       const fit = Math.min((box.clientWidth - 16) / pg.w, (box.clientHeight - 16) / pg.h);
-      if (!S.pv.zoom || S.pv.zoom < want) S.pv.zoom = Math.max(fit, Math.min(want, 8));
+      if (!S.pv.zoom || S.pv.zoom < want) { S.pv.zoom = Math.max(fit, Math.min(want, 8)); S.pv.auto = false; }
       showPage(p.at[0].page, p);
     }
   });
@@ -528,7 +528,7 @@
     $("pvEmpty").style.display = "none"; $("pvin").style.display = "block";
     const pg = S.pages[n - 1], box = $("pv");
     const fit = Math.min((box.clientWidth - 16) / pg.w, (box.clientHeight - 16) / pg.h) || 1;
-    if (!S.pv.zoom) S.pv.zoom = fit;
+    if (!S.pv.zoom) { S.pv.zoom = fit; S.pv.auto = true; }
     const z = S.pv.zoom;
     const inner = $("pvin");
     inner.style.width = pg.w * z + "px"; inner.style.height = pg.h * z + "px";
@@ -563,9 +563,12 @@
   const curPart = () => S.sel && S.res ? S.res.parts.find((x) => x.ref === S.sel) : null;
   $("pvPrev").onclick = () => showPage(S.pv.page - 1, curPart());
   $("pvNext").onclick = () => showPage(S.pv.page + 1, curPart());
-  $("pvIn").onclick = () => { S.pv.zoom = (S.pv.zoom || 1) * 1.5; showPage(S.pv.page, curPart()); };
-  $("pvOut").onclick = () => { S.pv.zoom = (S.pv.zoom || 1) / 1.5; showPage(S.pv.page, curPart()); };
+  $("pvIn").onclick = () => { S.pv.zoom = (S.pv.zoom || 1) * 1.5; S.pv.auto = false; showPage(S.pv.page, curPart()); };
+  $("pvOut").onclick = () => { S.pv.zoom = (S.pv.zoom || 1) / 1.5; S.pv.auto = false; showPage(S.pv.page, curPart()); };
   $("pvFit").onclick = () => { S.pv.zoom = 0; showPage(S.pv.page, curPart()); };
+  // a fitted page stays fitted when the view changes size (e.g. "Larger" in the Workbench)
+  let fitT = 0;
+  window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { if (S.pv.auto && S.pages.length) { S.pv.zoom = 0; showPage(S.pv.page, null); } }, 150); });
   // hand tool: drag the page with the mouse (touch already scrolls natively)
   (function () {
     const box = $("pv"); let drag = null;

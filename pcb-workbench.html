@@ -36,6 +36,12 @@ header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(-
 main{flex:1;display:flex;min-height:0}
 .pane{flex:1;min-width:0;display:flex;flex-direction:column}
 .pane iframe{flex:1;border:0;width:100%;background:var(--bg)}
+.cap{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(--panel);border-top:1px solid var(--line);font-size:12.5px;color:var(--dim);flex:none}
+.cap b{color:var(--fg);font-weight:600;white-space:nowrap}
+.cap span{flex:1;min-width:0}
+.cap button{padding:3px 8px;font-size:12px}
+body.max-sch #pBoard,body.max-board #pSch,body.max-sch #split,body.max-board #split{display:none}
+body.max-sch #pSch,body.max-board #pBoard{flex:1 1 100%!important}
 #split{width:6px;cursor:col-resize;background:var(--line);flex:none}
 #split:hover,#split.drag{background:var(--bv)}
 #drawer{background:var(--panel);border-top:1px solid var(--line);max-height:42vh;display:flex;flex-direction:column}
@@ -78,6 +84,7 @@ html[lang=en] [lang=ar]:not(html){display:none!important}
   main .pane{display:none}
   main .pane.act{display:flex}
   #split{display:none}
+  .cap button{display:none}
   .chip{max-width:200px}
   #drawer{max-height:none;flex:none}
   body.m-check #drawer{flex:1}
@@ -105,9 +112,11 @@ html[lang=en] [lang=ar]:not(html){display:none!important}
   <button data-v="check" data-i18n="check">Check</button>
 </nav>
 <main>
-  <section class="pane act" id="pSch" aria-label="Schematic"><iframe id="fSch" title="Schematic Reader" src="schematic.html?embed=1"></iframe></section>
+  <section class="pane act" id="pSch" aria-label="Schematic"><iframe id="fSch" title="Schematic Reader" src="schematic.html?embed=1"></iframe>
+    <div class="cap" id="capSch"><b data-i18n="capSchT">Schematic Reader</b><span data-i18n="capSch">Your schematic PDF. Left: parts, rails and nets read from it. Right: the page; drag it to move, + / − to zoom.</span><button class="bMax" data-p="sch" aria-pressed="false" data-i18n="larger">⤢ Larger</button></div></section>
   <div id="split" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize"></div>
-  <section class="pane" id="pBoard" aria-label="Board"><iframe id="fBoard" title="Boardview" src="boardview.html?embed=1"></iframe></section>
+  <section class="pane" id="pBoard" aria-label="Board"><iframe id="fBoard" title="Boardview" src="boardview.html?embed=1"></iframe>
+    <div class="cap" id="capBoard"><b data-i18n="capBoardT">Boardview</b><span data-i18n="capBoard">Your board file (.brd, .bvr, .kicad_pcb and more). Click a part or pin to find it in the schematic.</span><button class="bMax" data-p="board" aria-pressed="false" data-i18n="larger">⤢ Larger</button></div></section>
 </main>
 <section id="drawer" class="closed">
   <div id="dHead">

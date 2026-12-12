@@ -276,6 +276,12 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - First release run (v0.5.0): Linux AppImage + .deb published; Windows failed because WiX cannot take "&" in productName (CNDL0104). productName is now "Shubietah Board and Schematic" (window title keeps "&"). Free app 0.5.1: owner runs Actions > release again.
 - m3_power_test waits for the Power count to fill in (it is set after the board unpacks since #374).
 
+## Workbench layout (owner 12 Dec: "make both windows larger and add note or label below each")
+- Caption bar under each pane (what it is + how to use, EN/AR) with a "Larger" / "Show both" button (one pane full width; hidden on phones).
+- Embedded panes give the drawing more room (pw-bridge.js, screens wider than 900 px per pane): schematic page view 58% (was 44%), Boardview side panel 300 px (was 380).
+- Schematic page view re-fits on resize while the user has not zoomed by hand (S.pv.auto).
+- Test: tools/tests/browser/pw_layout_test.js (12). Free app 0.5.2.
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.

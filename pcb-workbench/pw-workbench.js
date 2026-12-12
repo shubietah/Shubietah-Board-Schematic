@@ -11,6 +11,9 @@
       schematic: "Schematic", board: "Board", notOpen: "not open", check: "Check", link: "Link", linkTip: "Click a part or net in one pane to find it in the other",
       langBtn: "العربية", theme: "Light / dark", about: "About", introOk: "Start",
       hint: "Open a schematic PDF in the Schematic pane and its board file in the Board pane. Files stay on your computer.",
+      capSchT: "Schematic Reader", capSch: "Your schematic PDF. Left: parts, rails and nets read from it. Right: the page; drag it to move, + / − to zoom.",
+      capBoardT: "Boardview", capBoard: "Your board file (.brd, .bvr, .kicad_pcb and more). Click a part or pin to find it in the schematic.",
+      larger: "⤢ Larger", both: "⤡ Show both",
       netNote: "Schematic nets are read from the drawn wires, so they are inferred, not verified. Board nets come from the board file. A net is checked only through pins whose reference and pin number both exist on the board.",
       showDiff: "Differs", showAll: "All", csv: "Export CSV",
       thStatus: "Check", thSch: "Schematic net (inferred)", thBoard: "Board net (file)", thPins: "Pins compared", thPage: "Page",
@@ -38,6 +41,9 @@
       schematic: "المخطط", board: "البوردة", notOpen: "غير مفتوح", check: "فحص", link: "ربط", linkTip: "اضغط قطعة أو خطًا في جهة لتجده في الجهة الأخرى",
       langBtn: "English", theme: "فاتح / داكن", about: "حول", introOk: "ابدأ",
       hint: "افتح ملف المخطط PDF في جهة المخطط وملف البوردة في جهة البوردة. الملفات تبقى على جهازك.",
+      capSchT: "قارئ المخططات", capSch: "ملف المخطط PDF. يسارًا: القطع وخطوط التغذية والخطوط المقروءة منه. يمينًا: الصفحة؛ اسحبها لتحريكها، و + / − للتكبير.",
+      capBoardT: "عارض البوردة", capBoard: "ملف البوردة (‎.brd و ‎.bvr و ‎.kicad_pcb وغيرها). اضغط قطعة أو رجلًا لتجدها في المخطط.",
+      larger: "⤢ تكبير", both: "⤡ عرض الاثنين",
       netNote: "خطوط المخطط مقروءة من الأسلاك المرسومة، لذلك هي استنتاج وليست مؤكدة. خطوط البوردة من ملف البوردة. يُفحص الخط فقط عبر الأرجل التي يوجد رمز قطعتها ورقم رجلها في ملف البوردة.",
       showDiff: "مختلف", showAll: "الكل", csv: "تصدير CSV",
       thStatus: "الفحص", thSch: "خط المخطط (استنتاج)", thBoard: "خط البوردة (من الملف)", thPins: "الأرجل المقارنة", thPage: "الصفحة",
@@ -73,6 +79,7 @@
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = t(e.dataset.i18n); });
     document.querySelectorAll("[data-i18n-title]").forEach((e) => { e.title = t(e.dataset.i18nTitle); });
+    if (typeof maxLabel === "function") try { maxLabel(); } catch (e) { /* before the buttons are wired */ }
     document.body.classList.toggle("light", light);
     for (const k in frames) look(frames[k]);
     renderChips(); renderCheck();
@@ -202,6 +209,13 @@
     $("pSch").classList.toggle("act", b.dataset.v === "sch"); $("pBoard").classList.toggle("act", b.dataset.v === "board");
     document.body.classList.toggle("m-check", b.dataset.v === "check"); if (b.dataset.v === "check") openDrawer(true);
   };
+  // "Larger": one pane takes the full width, the button again shows both (owner 12 Dec 2026)
+  function maxLabel() { document.querySelectorAll(".bMax").forEach((b) => { const on = document.body.classList.contains("max-" + b.dataset.p); b.setAttribute("aria-pressed", String(on)); b.textContent = t(on ? "both" : "larger"); }); }
+  document.querySelectorAll(".bMax").forEach((b) => (b.onclick = () => {
+    const k = "max-" + b.dataset.p, on = !document.body.classList.contains(k);
+    document.body.classList.remove("max-sch", "max-board"); if (on) document.body.classList.add(k);
+    maxLabel();
+  }));
   // draggable splitter (pointer + keyboard)
   (function () {
     const sp = $("split"), a = $("pSch"); let drag = false;

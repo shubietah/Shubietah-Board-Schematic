@@ -21,7 +21,8 @@
     if (!embedded) return false;
     document.documentElement.classList.add("pw-embed");
     const st = document.createElement("style");
-    st.textContent = ".pw-embed #bLang,.pw-embed #bTheme,.pw-embed .about,.pw-embed footer,.pw-embed .brand small,.pw-embed .proto{display:none!important}";
+    st.textContent = ".pw-embed #bLang,.pw-embed #bTheme,.pw-embed .about,.pw-embed footer,.pw-embed .brand small,.pw-embed .proto{display:none!important}" +
+      "@media (min-width:901px){.pw-embed #right{width:58%}.pw-embed aside:not(.wide){width:300px;min-width:220px}}";  // drawing gets more room inside the workbench
     document.head.appendChild(st);
     G.addEventListener("message", function (e) {
       if (e.source !== G.parent || e.origin !== G.location.origin) return;
