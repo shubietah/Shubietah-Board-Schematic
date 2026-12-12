@@ -30,6 +30,7 @@ const BOARD = kicad([
   await page.evaluate(() => localStorage.setItem("kb_lang", "en"));
   await page.setInputFiles("#fBoard", BOARD);
   await page.waitForFunction(() => window.BVApp.state.board, null, { timeout: 30000 });
+  await page.waitForFunction(() => /\d/.test(document.getElementById("nPower").textContent), null, { timeout: 10000 }).catch(() => {});  // the count fills in after the board unpacks
   ok(await page.locator("#nPower").innerText() === "3", "Power tab counts 3 rails (+5V, +3V3, VIN_RAW): " + await page.locator("#nPower").innerText());
   await page.click('.tabs button[data-tab="power"]');
   await page.click('#pane-power [data-rail="+3V3"]');

@@ -270,6 +270,12 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Test: `FIREFOX=/path/firefox node tools/tests/browser/firefox_test.js` (needs geckodriver and selenium-webdriver, not a repo dependency; skips otherwise; OCR_IMAGE=<png> adds an OCR check). 16 of 16 on Firefox 115.14 ESR and on 153.9 ESR: Schematic Reader reads 138 rows and draws the full page, Nets worker, OCR, Boardview board + PDF + Where to probe + trace, Workbench links both panes, no script errors. Chrome 109: 10 of 10.
 - Free app version 0.4.1 (tools/standalone/VERSION).
 
+## Hand tool, menu link, Windows installer fix (12 Dec)
+- Schematic Reader page view: drag with the mouse to move the page (hand cursor), also in the Workbench pane. Touch keeps native scrolling. Test: tools/tests/browser/sr_pan_test.js (current Chromium; OLD_CHROME=... for Chrome 109); firefox_test.js has a drag check (passed on Firefox 115.14 and 153.9).
+- Side menu: "PCB Workbench (beta)" / "منصة PCB (تجريبية)" links to /pcb-workbench under Engineering tools (owner "yes", 12 Dec). Page stays noindex.
+- First release run (v0.5.0): Linux AppImage + .deb published; Windows failed because WiX cannot take "&" in productName (CNDL0104). productName is now "Shubietah Board and Schematic" (window title keeps "&"). Free app 0.5.1: owner runs Actions > release again.
+- m3_power_test waits for the Power count to fill in (it is set after the board unpacks since #374).
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.

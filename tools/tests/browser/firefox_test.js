@@ -38,6 +38,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     ok(got && !err, "Schematic Reader opens the ESP32-PoE PDF " + err);
     ok(await js("return document.querySelectorAll('tbody tr').length") > 50, "parts listed: " + await js("return document.querySelectorAll('tbody tr').length"));
     ok(await waitJs("[...document.querySelectorAll('canvas')].some(c=>c.width>100&&c.height>100)", 20000), "page drawn (pdf.js worker)");
+    // hand tool: drag the page with the mouse
+    await js("document.getElementById('pvIn').click();document.getElementById('pvIn').click();");
+    await sleep(800);
+    const pv = await d.findElement(By.id("pv"));
+    const s0 = await js("const b=document.getElementById('pv');b.scrollIntoView();b.scrollLeft=150;b.scrollTop=150;return [b.scrollLeft,b.scrollTop]");
+    await d.actions({ async: true }).move({ origin: pv, x: 0, y: -40 }).press().move({ origin: pv, x: -100, y: -100, duration: 200 }).release().perform();
+    const s1 = await js("const b=document.getElementById('pv');return [b.scrollLeft,b.scrollTop]");
+    ok(Math.abs(s1[0] - s0[0] - 100) <= 3 && Math.abs(s1[1] - s0[1] - 60) <= 3, "hand tool: dragging the page scrolls it (" + s0 + " -> " + s1 + ")");
     await d.findElement(By.css('#tabs [data-t="nets"]')).click();
     { const ops = await d.executeAsyncScript("const done=arguments[arguments.length-1]; SRApp.state.doc.getPage(1).then(p=>p.getOperatorList()).then(o=>done(o.fnArray.length), e=>done(-1))");
       ok(ops > 10000, "page 1 drawing commands in full (" + ops + ", 35785 expected)"); }

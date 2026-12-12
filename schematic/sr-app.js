@@ -4,7 +4,7 @@
    Nothing is uploaded; no AI or outside service is used. */
 (function () {
   "use strict";
-  const VERSION = "0.3.0";
+  const VERSION = "0.3.1";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   $("ver").textContent = VERSION;
@@ -566,6 +566,24 @@
   $("pvIn").onclick = () => { S.pv.zoom = (S.pv.zoom || 1) * 1.5; showPage(S.pv.page, curPart()); };
   $("pvOut").onclick = () => { S.pv.zoom = (S.pv.zoom || 1) / 1.5; showPage(S.pv.page, curPart()); };
   $("pvFit").onclick = () => { S.pv.zoom = 0; showPage(S.pv.page, curPart()); };
+  // hand tool: drag the page with the mouse (touch already scrolls natively)
+  (function () {
+    const box = $("pv"); let drag = null;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.pointerType === "touch" || $("pvin").style.display !== "block") return;
+      const r = box.getBoundingClientRect();
+      if (e.clientX - r.left >= box.clientWidth || e.clientY - r.top >= box.clientHeight) return;  // on a scrollbar
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop };
+      try { box.setPointerCapture(e.pointerId); } catch (err) {}
+      box.classList.add("drag"); e.preventDefault();
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      box.scrollLeft = drag.l - (e.clientX - drag.x); box.scrollTop = drag.t - (e.clientY - drag.y);
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) { drag = null; box.classList.remove("drag"); } };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end); box.addEventListener("lostpointercapture", end);
+  })();
 
   // for automated checks
   window.SRApp = { state: S, version: VERSION, openFile, readNets, stop: () => S.cancel && S.cancel() };
