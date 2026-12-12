@@ -229,6 +229,11 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Part panel for resistors, capacitors (with a "Tantalum / electrolytic" switch) and inductors: "Code on the part". The code the user types (103, 4R7, 01C EIA-96, 104, J3, 107C, 2R2 …) is decoded with the site's own decoders from Calculators & codes (`kb-codes/kb-codes.js`, now also loadable outside the home page: it only wires into the Calculators page when that page exists). Shows the value, how it was read and other possible readings; says it is not checked against the board file or schematic. ICs, transistors and diodes keep the chip-marking look-up (KB IC pages).
 - Test: `node tools/tests/browser/bv_marking_test.js` (13: 103, 4R7, 01C, nonsense, 104, tantalum 107C, 2R2, IC form, Arabic, nothing sent).
 
+## M6 part 11 — several boards open as tabs (12 Dec)
+
+- Boardview: opening a board while one is open adds a tab (bottom left of the board view, up to 8; the 9th replaces the board on screen, with a message). Each tab keeps its own board, view (side, rotation, mirror, zoom), selection, notes, photos/thermal, comparison, Log project, BOM line, Power and Assist state; switching restores them. × closes a tab; a file that cannot be read shows the error but the open boards stay in their tabs. The bar is hidden with one board. Not in the Workbench (its Boardview pairs one board with one PDF and still replaces it). Free app version 0.5.0.
+- Test: `node tools/tests/browser/bv_tabs_test.js` (14). All bv_*, m0-m5, deeplink, old_browser, pw_intro tests pass with tabs.
+
 ## M6 part 3 — test-point finder (11 Dec)
 
 - Every net view (and the pin view, shorter) has "Where to probe": `pcb-workbench/pw-probe.js` ranks the places on that net from the board file only: test pads (nails, one-pad TP parts) → pads of two-pin passives (R, C, L, bead, fuse, diode; laptop PR/PC/PL refs too) → connector pins → vias → IC and other pins (marked "small pin"). The side being viewed first, then the larger pad. A T part with several pads (transformer) is not called a test pad; a 4-pin resistor array is not a two-pin passive.
