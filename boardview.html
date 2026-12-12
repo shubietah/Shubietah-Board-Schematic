@@ -227,7 +227,7 @@ html[dir=rtl] .tb, html[dir=rtl] header{direction:rtl}
       <button data-tab="pdf"><span data-t="tPdf">Schematic</span> <span class="n" id="nPdf">–</span></button>
     </div>
     <div class="pane act" id="pane-info"></div>
-    <div class="pane" id="pane-parts"><input class="flt" id="fltParts" type="search" placeholder="Filter" data-tp="filter"><div class="list" id="lstParts"></div></div>
+    <div class="pane" id="pane-parts"><div style="display:flex;gap:6px;align-items:center"><input class="flt" id="fltParts" type="search" placeholder="Filter" data-tp="filter" style="flex:1;min-width:0"><button id="bBom" type="button" aria-pressed="false" data-t="bom">BOM</button></div><button id="bBomCsv" type="button" data-t="bomCsv" style="display:none;margin:4px 0">Download BOM (CSV)</button><div class="list" id="lstParts"></div></div>
     <div class="pane" id="pane-power"></div>
     <div class="pane" id="pane-log"></div>
     <div class="pane" id="pane-ask"></div>
@@ -270,6 +270,7 @@ html[dir=rtl] .tb, html[dir=rtl] header{direction:rtl}
 <script src="pcb-workbench/pw-photo.js"></script>
 <script src="pcb-workbench/pw-thermal.js"></script>
 <script src="pcb-workbench/pw-bga.js"></script>
+<script src="pcb-workbench/pw-bom.js"></script>
 <script src="pcb-workbench/pw-probe.js"></script>
 <script src="pcb-workbench/pw-bridge.js"></script>
 <script src="boardview/bv-app.js"></script>

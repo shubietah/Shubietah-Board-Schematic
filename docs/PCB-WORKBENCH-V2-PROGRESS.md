@@ -214,6 +214,11 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Not shown for QFP/QFN/PLCC (pins only on the outer rings), headers and connectors (fewer than 4 rows), sparse grids.
 - Tests: `node tools/tests/pw_bga_test.js` (18: JEDEC rows, named 23x23 with empty centre, numbered grid turned 30°, mirror, QFP/header not maps, demo U1000 14x14, and no false map on any part of the real KiCad files video, pic_programmer, ESP32-PoE), `node tools/tests/browser/bv_bga_test.js` (11: map, counts, click ball → pin, net marked, bottom part note, QFP none, Arabic, phone width, nothing sent). Synthetic boards: `tools/tests/lib/bga-board.js`. No real board file with a BGA in the open fixtures yet.
 
+## M6 part 8 — BOM from the board file (12 Dec)
+
+- Parts tab: "BOM" switches the list to lines grouped by what the board file says (value, part number, device/footprint) and the type from the reference prefix; quantity, references in natural order, sides. The filter also searches values. A line opens in Info (parts as links, outlined on the board). "Download BOM (CSV)" (formula-safe). Parts with no value/part number/footprint in the file are listed as "not in the file" (e.g. most .brd files); nothing is looked up. `pcb-workbench/pw-bom.js`.
+- Tests: `node tools/tests/pw_bom_test.js` (8: grouping, natural order, CSV + formula neutralised, demo .brd with no values, real ESP32-PoE: all 117 parts in 61 lines), `node tools/tests/browser/bv_bom_test.js` (11: button, lines, filter, line → parts + outline, CSV download, part click, off again, Arabic, nothing sent).
+
 ## M6 part 3 — test-point finder (11 Dec)
 
 - Every net view (and the pin view, shorter) has "Where to probe": `pcb-workbench/pw-probe.js` ranks the places on that net from the board file only: test pads (nails, one-pad TP parts) → pads of two-pin passives (R, C, L, bead, fuse, diode; laptop PR/PC/PL refs too) → connector pins → vias → IC and other pins (marked "small pin"). The side being viewed first, then the larger pad. A T part with several pads (transformer) is not called a test pad; a 4-pin resistor array is not a two-pin passive.
