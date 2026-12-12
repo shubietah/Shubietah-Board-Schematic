@@ -197,7 +197,15 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Error is reported honestly: with 3 points the fit is always exact, so the page says the error is unknown; from 4 points it shows the rms and worst error in mm and each point's error, and marks the worst point when it stands out. The overlay is labelled "aligned by you".
 - Points are saved on this device per board + side + photo file name/size, so opening the same photo again restores them. Undo, clear, remove, Esc ends pick mode. EN/AR, phone width.
 - Tests: `node tools/tests/pw_photo_test.js` (9: exact recovery, noisy clicks give a non-zero error, a wrong point has the largest error, collinear refused, mirrored photo), `node tools/tests/browser/bv_photo_test.js` (18, photo made in the test under a known 90° rotation; a pin not used for alignment lands < 0.5 mm away).
-- Not done: thermal photo overlay (same code would work, not tested with real thermal images); no real board photo in the tests (no openly licensed photo + boardview pair found yet).
+- Thermal overlay: see M6 part 6 below. No real board photo in the tests (no openly licensed photo + boardview pair found yet).
+
+## M6 part 6 — thermal image overlay (12 Dec)
+
+- Board photo box: "This is a thermal camera image". The image is lined up like a photo (3+ points). `pcb-workbench/pw-thermal.js` reads a relative heat level from each pixel's colour on the palette the user picks (Iron, Rainbow, White hot, Black hot); pixels off the palette (text, scale bar) are left out, a 3x3 median drops one-pixel lines (crosshair, text strokes).
+- Hottest spots: true local peaks that stand out from the median by at least 0.05 and by a quarter of the way to the hottest level (so a flat image, or the wrong palette, lists none). Up to 5, numbered on the board; once aligned, each names the part it is on or near (links), else "not on a part (check the alignment)".
+- Temperature: never from the camera data (not read). Only when the user types the low/high °C printed on the image, shown as "≈ x °C (estimate from the colour and your scale)". Palette and scale are saved on this device with the alignment.
+- Tests: `node tools/tests/pw_thermal_test.js` (20, synthetic images on all 4 palettes, off-palette pixels, white lines, flat image, scale, parts under a point), `node tools/tests/browser/bv_thermal_test.js` (14: synthetic Iron image with spots on R1 and U3 and white camera text: R1 first, U3 second, text not listed, scale 25-75 °C gives ≈ 69 °C labelled an estimate, saved, part links, wrong palette lists nothing, Arabic only, nothing sent).
+- Not tested with a real camera image (no openly licensed thermal image + board file pair found). Radiometric data (FLIR etc.) is not read.
 
 ## M6 part 3 — test-point finder (11 Dec)
 
