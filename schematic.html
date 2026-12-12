@@ -186,6 +186,7 @@ footer{font-size:11px;color:var(--dim);padding:4px 12px;background:var(--panel);
         <button data-t="gnd"><span data-i18n="tGnd">Grounds</span> <span class="n" id="nGnd">0</span></button>
         <button data-t="unk"><span data-i18n="tUnk">Unknown labels</span> <span class="n" id="nUnk">0</span></button>
         <button data-t="nets"><span data-i18n="tNets">Nets (wires)</span> <span class="n" id="nNets">…</span></button>
+        <button data-t="sym"><span data-i18n="tSym">Symbols</span> <span class="n" id="nSym">0</span></button>
       </div>
       <div class="tools">
         <input id="flt" placeholder="Filter: R12, 100nF, capacitor, +3V3…" type="search" data-i18n-ph="fltPh">
@@ -201,6 +202,9 @@ footer{font-size:11px;color:var(--dim);padding:4px 12px;background:var(--panel);
       <div class="pane" id="pane-gnd"><table><thead><tr><th data-i18n="hGnd">Ground net</th><th data-i18n="hSeen">Seen</th><th data-i18n="hPages">Pages</th><th data-i18n="hHow">How read</th></tr></thead><tbody id="tGnd"></tbody></table></div>
       <div class="pane" id="pane-unk"><div class="note" lang="ar" dir="rtl" style="margin:8px 0">تبدو هذه رموز قطع لكن حروفها ليست في قائمة القارئ. اكتب ما هي؛ وفعّل «الكل» لتطبيق ذلك على كل رمز بالحروف نفسها (يُحفظ في هذا المتصفح).</div><div class="note" lang="en" style="margin:8px 0">These look like part labels but their letters are not in the reader's list. Type what they are; tick “all” to treat every label with the same letters that way (saved in this browser).</div>
         <table><thead><tr><th data-i18n="hLabel">Label</th><th data-i18n="hSeen">Seen</th><th data-i18n="hPages">Pages</th><th data-i18n="hHow">How read</th><th data-i18n="hWhatIs">What is it?</th></tr></thead><tbody id="tUnk"></tbody></table></div>
+      <div class="pane" id="pane-sym"><p class="note" id="symNote" style="margin:8px 0" data-i18n="symNote">Symbols and meanings follow the usual reference letters (R resistor, C capacitor, Q transistor …). A maker can use its own letters: check the legend page of your schematic. Click a line to list those parts.</p>
+        <table><thead><tr><th data-i18n="hSym">Symbol</th><th data-i18n="hPrefix">Letters</th><th data-i18n="hWhat">What it is</th><th data-i18n="hInDoc">In this file</th></tr></thead><tbody id="tSym"></tbody></table>
+        <details style="margin:10px 0"><summary style="cursor:pointer" data-i18n="symAll">All reference letters the reader knows</summary><table><tbody id="tSymAll"></tbody></table></details></div>
       <div class="pane" id="pane-nets"><div class="note" id="netNote" style="margin:8px 0" data-i18n="netNoteStart">Nets are read from the wires drawn in the PDF when you open this tab.</div>
         <div class="note" lang="en" style="margin:4px 0"><b>Inferred, not verified.</b> Connections come from following drawn lines, labels and power symbols on each page. In our test against a real board netlist about 91% of pin connections were right, and many pins are not reached at all. Check every connection on the drawing or with a meter. Nets marked <span class="how ocr">conflict</span> carry two different names and are not claimed.</div>
         <div class="note" lang="ar" dir="rtl" style="margin:4px 0"><b>استنتاج وليس تأكيدًا.</b> تُقرأ التوصيلات من تتبع الخطوط المرسومة والأسماء ورموز التغذية في كل صفحة. في اختبارنا مقارنةً بملف بوردة حقيقي كانت نحو 91% من توصيلات الأرجل صحيحة، وكثير من الأرجل لا يُوصل إليها أصلًا. تحقّق من كل توصيلة على المخطط أو بالملتيميتر.</div>

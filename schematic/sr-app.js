@@ -226,7 +226,22 @@
   const howTag = (how, label) => '<span class="how ' + how + '">' + esc(label) + "</span>";
   const sym = (k) => (window.KBVIS ? KBVIS.svg(k || "ic", 18) : "");
 
-  function renderAll() { renderParts(); renderRails(); renderUnk(); }
+  function renderAll() { renderParts(); renderRails(); renderUnk(); renderSyms(); }
+  // symbol library: the reference letters found in this file with their usual symbol and meaning, and every
+  // letter the reader knows (general convention, not read from the file's own legend)
+  function renderSyms() {
+    const R = S.res; if (!$("tSym")) return;
+    const by = new Map();
+    (R ? R.parts : []).forEach((p) => { let g = by.get(p.prefix); if (!g) by.set(p.prefix, g = { prefix: p.prefix, meaning: p.meaning.replace(/ \(zone .*$/, ""), sym: p.sym, refs: [] }); g.refs.push(p.ref); });
+    const G = [...by.values()].sort((a, b) => b.refs.length - a.refs.length || a.prefix.localeCompare(b.prefix));
+    $("nSym").textContent = G.length;
+    $("tSym").innerHTML = G.map((g) => '<tr data-sym="' + esc(g.meaning) + '" style="cursor:pointer"><td>' + (window.KBVIS ? KBVIS.svg(g.sym || "ic", 28) : "") + '</td><td class="mono">' + esc(g.prefix) + "</td><td>" + esc(I.meaning(g.meaning)) + '</td><td><b>' + g.refs.length + '</b> <span class="dim mono" style="font-size:11px">' + esc(g.refs.slice(0, 8).join(" ") + (g.refs.length > 8 ? " …" : "")) + "</span></td></tr>").join("") ||
+      '<tr><td colspan="4" class="dim">' + esc(t("noneSym")) + "</td></tr>";
+    {
+      const A = Object.entries(SRParse.PREFIX).sort((a, b) => (a[1].sym || "").localeCompare(b[1].sym || "") || a[0].localeCompare(b[0]));
+      $("tSymAll").innerHTML = A.map(([k, v]) => "<tr><td>" + (window.KBVIS ? KBVIS.svg(v.sym || "ic", 22) : "") + '</td><td class="mono">' + esc(k) + "</td><td>" + esc(I.meaning(v.m)) + "</td></tr>").join("");
+    }
+  }
   function matches(p, q) {
     if (!q) return true;
     return (p.ref + " " + p.meaning + " " + p.value + " " + p.valueRaw + " " + p.detail).toLowerCase().includes(q);
@@ -275,6 +290,11 @@
     document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("act", p.id === "pane-" + S.tab));
     if (S.tab === "nets") readNets();
   };
+  $("tSym").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr[data-sym]"); if (!tr) return;
+    const sel = $("fType"); if ([...sel.options].some((o) => o.value === tr.dataset.sym)) sel.value = tr.dataset.sym; $("flt").value = "";
+    document.querySelector('#tabs button[data-t="parts"]').click(); renderAll();
+  });
   ["flt", "fType", "fUnk"].forEach((id) => $(id).addEventListener("input", () => { renderAll(); renderNets(); }));
   document.querySelector("#pane-parts thead").onclick = (e) => {
     const th = e.target.closest("th"); if (!th) return;
