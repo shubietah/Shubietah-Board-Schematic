@@ -34,6 +34,14 @@ for (const pal of T.PALETTES) {
 // one-pixel white lines (camera text strokes, crosshair) on the Iron palette are not reported as hot spots
 { const f = blob(60, 60, 8, 0.6), img = image(200, 150, "iron", (x, y) => 0.2 + f(x, y), (d, W) => { for (const yy of [20]) for (let x = 120; x < 190; x++) { const i = (yy * W + x) * 4; d[i] = d[i + 1] = d[i + 2] = 255; } for (let y = 100; y < 140; y++) { const i = (y * W + 170) * 4; d[i] = d[i + 1] = d[i + 2] = 255; } });
   const hs = T.hotSpots(T.heatMap(img, "iron", { step: 1 }), {}); ok(hs.spots.length === 1 && Math.hypot(hs.spots[0].u - 60, hs.spots[0].v - 60) < 4, "white lines left out: only the real spot (" + hs.spots.length + ")"); }
+// bold white camera text (3-pixel strokes) over a cold area is not a hot spot
+{ const f = blob(50, 80, 9, 0.6), img = image(300, 200, "iron", (x, y) => 0.2 + f(x, y), (d, W) => {
+    const box = (x0, y0, w, h) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const i = (y * W + x) * 4; d[i] = d[i + 1] = d[i + 2] = 255; } };
+    for (let k = 0; k < 6; k++) { box(180 + k * 18, 10, 3, 22); box(180 + k * 18, 10, 12, 3); box(180 + k * 18, 20, 12, 3); } }); // "EEEEEE"
+  const hs = T.hotSpots(T.heatMap(img, "iron", { step: 1 }), {}); ok(hs.spots.length === 1 && Math.hypot(hs.spots[0].u - 50, hs.spots[0].v - 80) < 4, "bold white text left out: only the real spot (" + hs.spots.map((q) => Math.round(q.u) + "," + Math.round(q.v)).join(" ") + ")"); }
+// wrong palette: most pixels off the palette, so no spots at all
+{ const f = blob(60, 60, 10, 0.7), img = image(160, 120, "iron", (x, y) => 0.2 + f(x, y)), hs = T.hotSpots(T.heatMap(img, "rainbow"), {});
+  ok(hs.offPalette && hs.spots.length === 0 && hs.cover < 0.3, "Iron image read as Rainbow: off-palette (" + Math.round(hs.cover * 100) + " % on palette), no spots"); }
 // temperatures only from the user's scale
 ok(T.tempOf(0.5, null) === null && T.tempOf(0.5, { min: 30, max: 30 }) === null, "no scale (or a bad one): no temperature");
 ok(T.tempOf(0.5, { min: 20, max: 80 }) === 50 && T.tempOf(1, { min: 20, max: 80 }) === 80, "scale 20-80 °C: middle level reads 50 °C");

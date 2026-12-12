@@ -37,7 +37,7 @@ const BOARD = kicad([["U1", [10, 10], ["A", "B"]], ["U2", [60, 12], ["C", "D"]],
       const h = Math.min(1, 0.2 + 0.7 * Math.exp(-((x - hot[0]) ** 2 + (y - hot[1]) ** 2) / 200) + 0.35 * Math.exp(-((x - warm[0]) ** 2 + (y - warm[1]) ** 2) / 300));
       const q = col(h), i = (y * W + x) * 4; id.data[i] = q[0]; id.data[i + 1] = q[1]; id.data[i + 2] = q[2]; id.data[i + 3] = 255;
     }
-    g.putImageData(id, 0, 0); g.fillStyle = "#fff"; g.font = "16px sans-serif"; g.fillText("Max 71.3°C", W - 110, 24); // camera text
+    g.putImageData(id, 0, 0); g.fillStyle = "#fff"; g.font = "bold 18px sans-serif"; g.fillText("Max 71.3°C", W - 120, 24); g.fillRect(W - 40, 60, 2, 300); // camera text and scale bar edge
     const pins = b.parts.filter((p) => /^U/.test(p.name)).map((p) => b.pins[p.pins[0]]);
     const pairs = pins.map((q) => ({ p: T(q.x, q.y), b: [q.x, q.y] }));
     return { png: c.toDataURL("image/png").split(",")[1], pairs };
@@ -78,7 +78,7 @@ const BOARD = kicad([["U1", [10, 10], ["A", "B"]], ["U2", [60, 12], ["C", "D"]],
   const [fc2] = await Promise.all([page.waitForEvent("filechooser"), page.click("#bPhOpen")]);
   await fc2.setFiles({ name: "thermal.png", mimeType: "image/png", buffer: buf });
   await page.waitForFunction(() => BV.S.photos.T && BV.S.photos.T.th);
-  ok(/لا توجد نقطة أسخن بوضوح/.test(await page.locator("#phBox").innerText()), "wrong palette (rainbow on an Iron image): says nothing stands out, no made-up spots");
+  ok(/فقط من هذه الصورة بألوان هذه اللوحة/.test(await page.locator("#phBox").innerText()) && await page.locator("#phBox", { hasText: "1. " }).count() === 0, "wrong palette (rainbow on an Iron image): says the colours do not match, no made-up spots");
   await page.selectOption("#phPal", "iron"); await page.waitForTimeout(200);
   const ar = await page.locator("#phBox").innerText();
   ok(/صورة كاميرا حرارية/.test(ar) && /أسخن النقاط/.test(ar) && !/Hottest/.test(ar), "Arabic: thermal box in Arabic only");

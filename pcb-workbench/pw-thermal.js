@@ -44,13 +44,29 @@
   // hottest spots: local maxima of a median-filtered map, at or above the `top` share of pixels, kept apart
   function hotSpots(map, opts) {
     opts = opts || {};
-    const { w, h, heat } = map, max = opts.max || 5, top = opts.top || 0.03, sep = opts.sep || Math.max(3, Math.round(Math.max(w, h) / 20));
-    // 3x3 median: thin lines (camera text, crosshair, scale ticks) drop out, real warm areas stay
+    // most of the picture off the palette: wrong palette (or not a thermal image), so nothing is said
+    const cover = map.total ? map.used / map.total : 0;
+    if (cover < (opts.minCover == null ? 0.3 : opts.minCover)) return { spots: [], level: null, median: null, coldest: null, hottest: null, cover, offPalette: true };
+    const { w, h } = map, max = opts.max || 5, top = opts.top || 0.03, sep = opts.sep || Math.max(3, Math.round(Math.max(w, h) / 20));
+    // camera overlays (white text, scale bar, crosshair) are drawn sharp on top of a blurred thermal picture: a very
+    // hot cell with a much colder cell within 2 cells is taken as overlay and left out with its neighbours
+    const heat = map.heat.slice();
+    if (opts.overlay !== false) {
+      const mark = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = map.heat[y * w + x]; if (!(v >= 0.85)) continue;
+        out: for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const u = map.heat[Y * w + X]; if (u === u && u <= v - 0.45) { mark[y * w + x] = 1; break out; } }
+      }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mark[y * w + x]) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < w && Y < h) heat[Y * w + X] = NaN; }
+    }
+    // median filter: thin lines (camera text, crosshair, scale ticks) drop out, real warm areas stay. 3x3 on
+    // small maps, 5x5 when the map is 150 cells or more across (text strokes are then up to 2 cells wide)
+    const rad = opts.radius || (Math.min(w, h) >= 150 ? 2 : 1), need = rad === 1 ? 5 : 13;
     const sm = new Float32Array(w * h), nb = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       nb.length = 0;
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const v = heat[Y * w + X]; if (v === v) nb.push(v); }
-      if (nb.length < 5) { sm[y * w + x] = NaN; continue; }
+      for (let j = -rad; j <= rad; j++) for (let i = -rad; i <= rad; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const v = heat[Y * w + X]; if (v === v) nb.push(v); }
+      if (nb.length < need) { sm[y * w + x] = NaN; continue; }
       nb.sort((a, b) => a - b); sm[y * w + x] = nb[nb.length >> 1];
     }
     const vals = []; for (const v of sm) if (v === v) vals.push(v);
@@ -72,7 +88,7 @@
       spots.push({ gx: x, gy: y, u: (x + 0.5) * map.step, v: (y + 0.5) * map.step, heat: v, area: area * map.step * map.step });
       if (spots.length >= max) break;
     }
-    return { spots, level, median, coldest: vals[0], hottest: vals[vals.length - 1] };
+    return { spots, level, median, coldest: vals[0], hottest: vals[vals.length - 1], cover };
   }
   // temperature only from the user's scale (lowest/highest °C printed on the image); otherwise null
   function tempOf(heat, scale) {
