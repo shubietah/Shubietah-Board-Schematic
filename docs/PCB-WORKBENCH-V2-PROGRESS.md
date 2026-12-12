@@ -207,6 +207,13 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Tests: `node tools/tests/pw_thermal_test.js` (20, synthetic images on all 4 palettes, off-palette pixels, white lines, flat image, scale, parts under a point), `node tools/tests/browser/bv_thermal_test.js` (14: synthetic Iron image with spots on R1 and U3 and white camera text: R1 first, U3 second, text not listed, scale 25-75 °C gives ≈ 69 °C labelled an estimate, saved, part links, wrong palette lists nothing, Arabic only, nothing sent).
 - Not tested with a real camera image (no openly licensed thermal image + board file pair found). Radiometric data (FLIR etc.) is not read.
 
+## M6 part 7 — BGA ball maps (12 Dec)
+
+- Part panel: "Ball map" for parts whose pins sit on a regular grid (`pcb-workbench/pw-bga.js`). Ball names come from the board file when every pin is named like A1/AB12 (JEDEC rows without I O Q S X Z, A1 top left). Otherwise the grid is laid out from pin positions (turned to the main pin direction, empty rows/columns kept, bottom parts mirrored like the bottom view) and rows/columns are only numbered, with a note that the real ball names are in the datasheet.
+- Balls coloured by net kind (ground, rail, signal, not connected), empty places shown as dots, counts, pitch in mm; the selected pin and every ball on the selected net are marked; clicking a ball selects that pin.
+- Not shown for QFP/QFN/PLCC (pins only on the outer rings), headers and connectors (fewer than 4 rows), sparse grids.
+- Tests: `node tools/tests/pw_bga_test.js` (18: JEDEC rows, named 23x23 with empty centre, numbered grid turned 30°, mirror, QFP/header not maps, demo U1000 14x14, and no false map on any part of the real KiCad files video, pic_programmer, ESP32-PoE), `node tools/tests/browser/bv_bga_test.js` (11: map, counts, click ball → pin, net marked, bottom part note, QFP none, Arabic, phone width, nothing sent). Synthetic boards: `tools/tests/lib/bga-board.js`. No real board file with a BGA in the open fixtures yet.
+
 ## M6 part 3 — test-point finder (11 Dec)
 
 - Every net view (and the pin view, shorter) has "Where to probe": `pcb-workbench/pw-probe.js` ranks the places on that net from the board file only: test pads (nails, one-pad TP parts) → pads of two-pin passives (R, C, L, bead, fuse, diode; laptop PR/PC/PL refs too) → connector pins → vias → IC and other pins (marked "small pin"). The side being viewed first, then the larger pad. A T part with several pads (transformer) is not called a test pad; a 4-pin resistor array is not a two-pin passive.

@@ -15,7 +15,7 @@ All tests below run with `bash tools/tests/run_all.sh` (unit, fuzz, KB, SEO and 
 | M3 power rails / sequence | partial: Power tab from board netlist; MPN/datasheet blocks and state sequence not done | #347 |
 | M4 measurements, local projects, KB links | partial: Log tab + IndexedDB + project file + CSV + KB links by board number done; net/part matching inside a board's cases, ZIP with sources not done | #351, #363 |
 | M5 assistant | partial: deterministic assistant done; optional model backend not built (owner decision: paid service + server) | #352 |
-| M6 advanced features | partial: revision compare, photo overlay, test-point finder, offline Boardview, /pcb-workbench start dialog, thermal overlay (colour-based, 12 Dec) done; BGA maps, BOM/symbol library, marking decoder, multi-project tabs, multimeter import, SPICE export not done | #364-#368 |
+| M6 advanced features | partial: revision compare, photo overlay, test-point finder, offline Boardview, /pcb-workbench start dialog, thermal overlay (colour-based, 12 Dec), BGA ball maps (12 Dec) done; BOM/symbol library, marking decoder, multi-project tabs, multimeter import, SPICE export not done | #364-#368 |
 | Public repo "Shubietah Board & Schematic" | done (export + tests; release run by owner) | #344 |
 
 ## Matrix
@@ -66,7 +66,7 @@ All tests below run with `bash tools/tests/run_all.sh` (unit, fuzz, KB, SEO and 
 | 11 | Revision comparison by reference/net/pin | done (geometry not compared) | `pw_revcompare_test.js` (13, real ESP32-PoE Rev C vs D), `bv_compare_test.js` (13), #364 |
 | 11 | Test point locator | done | `pw_probe_test.js` (10), `bv_probe_test.js` (10), #366 |
 | 11 | Installable/offline | done for Boardview (opt-in copy, versioned file list) | `bv_offline_test.js` (10, network cut), `tools/offline_manifest.py --check`, #367 |
-| 11 | Thermal overlay: done 12 Dec (heat from image colours, parts under hot spots, °C only from the user's scale; `pw_thermal_test`, `bv_thermal_test`). BGA maps, BOM/symbol library, marking decoder, multi-project tabs, copper layer viewer | not done | — |
+| 11 | Thermal overlay: done 12 Dec (heat from image colours, parts under hot spots, °C only from the user's scale; `pw_thermal_test`, `bv_thermal_test`). BGA ball maps: done 12 Dec (names from the file or numbered grid from positions; `pw_bga_test`, `bv_bga_test`). BOM/symbol library, marking decoder, multi-project tabs, copper layer viewer | not done | — |
 | 11 | Multimeter import, SPICE export | not done | excluded: needs device permissions / verified models |
 | 12 | SEO: /boardview indexed; /schematic indexed on owner request (11 Dec); /pcb-workbench noindex beta with a crawlable About text (#368) | as decided by owner/SEO thread | SEO thread owns robots |
 | 13 | 50-schematic corpus with ground truth | not done | 1 open CAD board + 2 KiCad demos + private test set (not in git) |
