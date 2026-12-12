@@ -15,17 +15,20 @@ const BIG = require("child_process").execFileSync(process.execPath, [path.join(_
   await page.goto(ORIGIN + "/boardview.html");
   await page.evaluate(() => localStorage.setItem("kb_lang", "en"));
   // long tasks on the main thread while the big board is read
-  await page.evaluate(() => { window.__lt = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__lt.push(e.duration))).observe({ type: "longtask", buffered: false }); });
+  // (only tasks after the file input fires: the test tool's own file hand-over is a long task of its own)
+  await page.evaluate(() => { window.__lt = []; window.__t0 = 0; document.getElementById("fBoard").addEventListener("change", () => { window.__t0 = performance.now(); }, true);
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (window.__t0 && e.startTime >= window.__t0) window.__lt.push(e.duration); })).observe({ type: "longtask", buffered: false }); });
   const t0 = Date.now();
   await page.setInputFiles("#fBoard", { name: "big.brd", mimeType: "application/octet-stream", buffer: BIG });
   await page.waitForFunction(() => window.BVApp.state.board && window.BVApp.state.board.pins.length > 40000, null, { timeout: 60000 });
-  const ms = Date.now() - t0;
+  await page.waitForTimeout(1500); // first paint and the Power tab count
+  const ms = Date.now() - t0 - 1500;
   ok(log.served.includes("/boardview/bv-parse-worker.js") && log.served.includes("/boardview/bv-formats.js"), "board read in the background worker");
   const lt = await page.evaluate(() => window.__lt.slice().sort((a, b) => b - a).slice(0, 3).map(Math.round));
   console.log("     50k-pin board ready in " + ms + " ms; longest main-thread tasks (ms): " + JSON.stringify(lt));
   // shared CI runners are about 2x slower than a desktop, so the limit there is wider (env CI is set by GitHub Actions)
-  const LIM = process.env.CI ? 600 : 300;
-  ok(lt.length && lt[0] < LIM, "longest main-thread task on the 50k-pin board under " + LIM + " ms (was ~700 ms here; target 100 ms not met)");
+  const LIM = process.env.CI ? 200 : 100;
+  ok((lt[0] || 0) < LIM, "longest main-thread task on the 50k-pin board under " + LIM + " ms (was ~700 ms, then ~260 ms)");
   const pins = await page.evaluate(() => window.BVApp.state.board.pins.length);
   ok(pins > 40000 && await page.evaluate(() => window.BVApp.state.board.nets instanceof Map), "board arrives whole (" + pins + " pins, nets map)");
   // search still works on a board that came from the worker

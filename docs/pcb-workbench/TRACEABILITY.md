@@ -37,7 +37,7 @@ All tests below run with `bash tools/tests/run_all.sh` (unit, fuzz, KB, SEO and 
 | 5 | Size/page/pixel/pin/decompression limits, fuzzing | done | `pw-limits.js`, `boardview_fuzz_test.js` (2427) |
 | 5 | Cancel previous task / dispose | partial | image URLs revoked; full dispose not done |
 | 5 | No network transfer by default | done | every browser test checks 0 off-site requests and 0 uploads |
-| 5 | Performance measured, not asserted | done | 50k-pin board: longest main-thread task 0.7 s → 0.26 s (#360), still above the 100 ms target (receiving the board from the worker); `bv_worker_test.js` asserts < 300 ms |
+| 5 | Performance measured, not asserted | done | 50k-pin board: longest main-thread task 0.7 s → 0.26 s (#360) → about 55 ms (12 Dec: closePath-free outlines, packed board in slices, Power in the worker); `bv_worker_test.js` asserts < 100 ms (200 ms on CI), `bv_pack_test.js` checks the packed board is identical |
 | 6 | Text with page/bbox; vendor prefixes; value normalisation | partial (existing reader; vendor profiles not added) | `schematic_parse_test.js` |
 | 6 | Symbol boundaries, global value matching, alternatives | not done | adjacent-value swap still possible |
 | 6 | OCR adaptive resolution/deskew/retry | not done | dense scans still flagged unreliable |
@@ -76,7 +76,6 @@ All tests below run with `bash tools/tests/run_all.sh` (unit, fuzz, KB, SEO and 
 ## Known limitations
 
 - Schematic connectivity is inferred only; never shown as verified.
-- Board parsing runs in a worker; receiving a 50k-pin board still blocks the page ~0.26 s (target 100 ms).
 - Power analysis works from net names and wiring only; it never states expected voltages, enable levels or timing.
 - The assistant answers from fixed rules; it cannot read datasheets or repair cases yet. KB links match the board number only.
 - Revision compare does not name merged/split nets; it shows them as pin changes.

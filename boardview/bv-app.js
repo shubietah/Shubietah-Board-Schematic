@@ -377,6 +377,13 @@
     }
     draw(); renderInfo();
   }
+  // Path2D.closePath() is quadratic in Chromium (20k closed parts: 1.5 s; 5k: 0.1 s), so shapes are closed by
+  // drawing back to the first corner and on to the second (the extra segment overlaps, so the corner join is drawn).
+  function addPoly(path, poly) {
+    const n = poly.length; if (!n) return;
+    path.moveTo(poly[0][0], poly[0][1]); for (let k = 1; k < n; k++) path.lineTo(poly[k][0], poly[k][1]);
+    path.lineTo(poly[0][0], poly[0][1]); if (n > 1) path.lineTo(poly[1][0], poly[1][1]);
+  }
   function paint() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = C.board; ctx.fillRect(0, 0, W, H);
@@ -408,13 +415,13 @@
         if (!q.poly || !visibleOn(q.side, p.side)) return;
         if (q.bb[2] < vx0 || q.bb[0] > vx1 || q.bb[3] < vy0 || q.bb[1] > vy1) return;
         const path = q.side === "O" ? pTh : pOut;
-        q.poly.forEach((c, k) => k ? path.lineTo(c[0], c[1]) : path.moveTo(c[0], c[1])); path.closePath();
+        addPoly(path, q.poly);
         if (S.labels) { const wpx = (q.bb[2] - q.bb[0]) * sc, hpx = (q.bb[3] - q.bb[1]) * sc; if (Math.max(wpx, hpx) > 26 && Math.min(wpx, hpx) > 9) labels.push({ m: m, x: q.cx, y: q.cy, s: q.name, w: wpx, h: hpx, kind: "part" }); }
       });
       ctx.fillStyle = C.partfill; ctx.fill(pOut); ctx.fill(pTh);
       ctx.lineWidth = 1 * px; ctx.strokeStyle = C.part; ctx.stroke(pOut); ctx.strokeStyle = C.th; ctx.stroke(pTh);
       if (selPart >= 0 && b.parts[selPart].poly && visibleOn(b.parts[selPart].side, p.side)) {
-        const q = b.parts[selPart], path = new Path2D(); q.poly.forEach((c, k) => k ? path.lineTo(c[0], c[1]) : path.moveTo(c[0], c[1])); path.closePath();
+        const q = b.parts[selPart], path = new Path2D(); addPoly(path, q.poly);
         ctx.fillStyle = hexA(C.sel, .18); ctx.fill(path); ctx.lineWidth = 2.5 * px; ctx.strokeStyle = C.sel; ctx.stroke(path);
       }
       // pins, batched by colour
@@ -440,7 +447,7 @@
       const vl = new Path2D();
       b.nails.forEach(n => { if (!visibleOn(n.side, p.side)) return; if (n.x < vx0 || n.x > vx1 || n.y < vy0 || n.y > vy1) return;
         if (n.via) { if (sc * 6 > 1) { vl.moveTo(n.x + 6, n.y); vl.arc(n.x, n.y, 6, 0, 6.2832); } return; }
-        const r = Math.max(n.r, 3 * px); nl.moveTo(n.x, n.y + r); nl.lineTo(n.x + r, n.y); nl.lineTo(n.x, n.y - r); nl.lineTo(n.x - r, n.y); nl.closePath(); });
+        const r = Math.max(n.r, 3 * px); nl.moveTo(n.x, n.y + r); nl.lineTo(n.x + r, n.y); nl.lineTo(n.x, n.y - r); nl.lineTo(n.x - r, n.y); nl.lineTo(n.x, n.y + r); nl.lineTo(n.x + r, n.y); });
       ctx.lineWidth = 1.5 * px; ctx.strokeStyle = C.nail; ctx.stroke(nl);
       if (S.vias) { ctx.lineWidth = 1 * px; ctx.strokeStyle = C.gnd; ctx.stroke(vl); }
       // selected net: lines and pins
@@ -528,6 +535,7 @@
   // board files are read in a worker (bv-parse-worker.js); a new file or Stop ends the previous read.
   // If workers are not available (old browser, file:// page) the same parser runs on the page.
   let parseJob = null;
+  const PRE_POWER = new WeakMap(); // Power analysis done in the worker, by board
   function stopParse() { if (parseJob) { parseJob.w.terminate(); const j = parseJob; parseJob = null; const e = new Error(t("stopped")); e.cancelled = true; j.rej(e); } }
   function parseBoard(data, opts) {
     stopParse();
@@ -538,8 +546,16 @@
       const job = parseJob = { w, rej, id: Math.random() };
       const done = () => { w.terminate(); if (parseJob === job) parseJob = null; };
       w.onmessage = ev => {
-        const m = ev.data || {}; if (m.id !== job.id) return; done();
-        if (m.ok) res(m.board); else rej(Object.assign(new Error(m.error.message), m.error));
+        const m = ev.data || {}; if (m.id !== job.id) return;
+        if (!m.ok) { done(); rej(Object.assign(new Error(m.error.message), m.error)); return; }
+        // the board comes in columns (bv-pack.js) and is rebuilt in short slices; Stop still works meanwhile
+        w.terminate();
+        const B = window.BVPack, slice = () => new Promise(r => setTimeout(r, 0));
+        Promise.resolve(B ? B.unpack(m.board, { budget: 20, yieldFn: slice }) : m.board).then(b => {
+          if (parseJob !== job) return; done();
+          if (b && m.power) PRE_POWER.set(b, m.power);
+          res(b);
+        }, e => { if (parseJob === job) { done(); rej(e); } });
       };
       // the worker could not start (blocked script, CSP): read on the page instead
       w.onerror = ev => { ev.preventDefault(); done(); try { res(BVFormats.load(data, opts)); } catch (e) { rej(e); } };
@@ -565,8 +581,10 @@
     S.view.rot = vs ? vs.rot | 0 : 0; S.view.mirror = vs ? !!vs.mirror : false; S.view.side = vs && vs.side ? vs.side : "T";
     // a board with every part on the bottom: start on the bottom
     if (!vs && b.parts.length && !b.parts.some(p => p.side !== "B")) S.view.side = "B";
+    // a short pause so receiving the board and drawing it are separate tasks (no main-thread task over 100 ms)
+    await new Promise(r => setTimeout(r, 0)); if (S.board !== b) return;
     buildGrid(); $("drop").style.display = "none"; $("err").innerHTML = "";
-    S.power = null; S.powerSel = null; S.cmp = null; Object.keys(S.photos).forEach(removePhoto); S.align = null; alignBar();
+    S.power = PRE_POWER.get(b) || null; S.powerSel = null; S.cmp = null; Object.keys(S.photos).forEach(removePhoto); S.align = null; alignBar();
     syncSideButtons(); resize(); fit(); renderInfo(); renderLists(); updateStat(); renderLog(); renderAsk();
     // the Power analysis (≈150 ms on 50k pins) runs after the board is on screen, so the page stays responsive
     setTimeout(() => { if (S.board === b) renderPower(); }, 0);

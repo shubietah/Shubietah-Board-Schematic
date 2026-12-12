@@ -158,6 +158,7 @@ Checks: `node tools/tests/boardview_formats_test.js` (demo board written as KiCa
 
 `boardview/bv-parse-worker.js` runs the same parsers (`bv-formats.js`, `bv-tvw.js`, limits) off the main thread. A **Stop** button appears while reading; choosing another file ends the earlier read (the worker is terminated, so a late result never replaces the newer board). If workers are unavailable (or the page is opened from file://), the page parses as before.
 - Follow-up (same PR line): the part and net lists sort with one `Intl.Collator` (was `localeCompare` numeric, about 0.4 s); the Power analysis runs right after the board is shown. Longest main-thread task on the 50,000-pin board fell from about 0.7 s to about 0.26 s. Target (under 100 ms) still not met; the remaining task is receiving the board from the worker.
+- **12 Dec: 100 ms target met.** Longest main-thread task on the 50,000-pin board is now about 50-60 ms (was 0.26 s; board ready in about 0.7 s instead of 1.3 s), measured by `bv_worker_test.js` (limit 100 ms, 200 ms on CI), counting only tasks after the file input fires. Three changes: (1) `Path2D.closePath()` is quadratic in Chromium (20k closed part outlines took 1.5 s in a micro-benchmark, 0.23 s per first paint here), so outlines are closed by drawing back to the first corners (`addPoly` in bv-app.js); (2) the worker sends the board in columns (`boardview/bv-pack.js`: typed arrays and string tables, buffers moved, not copied) and the page rebuilds it in 20 ms slices; Stop still works meanwhile; (3) the Power analysis runs in the worker and comes with the board, and a short pause separates receiving from drawing. `node tools/tests/bv_pack_test.js` (44: every demo format, the 50k board and the real KiCad fixtures give the exact same board and Power analysis after packing).
 - Measured on a synthetic 50,000-pin Test_Link board (`tools/tests/bench/big_board.js 50000`, Chromium, cloud sandbox): ready in about 1.3-1.4 s; the **longest main-thread task is still about 0.7 s** (earlier baseline 637 ms parse task). The parse itself is now off-thread, but the remaining long task (receiving the board and building the grid and lists on the page) is not yet split. The proposed target (no main-thread task over 100 ms) is **not met**.
 - Tests: `node tools/tests/browser/bv_worker_test.js` (8: worker used, board complete, search works, Stop shown, newer file wins, unknown file message, nothing sent, no errors). m0_security 19, m3_power 13, m4_log 27, m5_assist 19, deeplink 12 still pass.
 
@@ -247,7 +248,7 @@ Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/S
 
 - Schematic connectivity is **inferred** only (92.6 % measured on one open board); shown in the Nets tab with that notice. Runs in a Web Worker with Stop.
 
-- Board parsing runs in a worker; the longest main-thread task on a 50k-pin board is ~0.26 s (receiving the board), above the 100 ms target.
+- Board parsing runs in a worker; the longest main-thread task on a 50k-pin board is ~50-60 ms (target 100 ms met 12 Dec).
 - `frame-ancestors` cannot be set from `<meta>`; needs a header (owner decision, affects all pages).
 - Node tests print pdf.js warnings about `@napi-rs/canvas`/`DOMMatrix` (Node only, rendering not used there).
 
@@ -255,4 +256,4 @@ Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/S
 
 1. M6 done except items listed as not done above (thermal overlay, BGA maps, BOM/symbol library, marking decoder, multi-project tabs, multimeter import, SPICE export).
 2. Final traceability update (docs/pcb-workbench/TRACEABILITY.md).
-3. Open: 100 ms main-thread target; KB matching on nets/parts inside a board's cases; paid AI backend (owner decision).
+3. Open: KB matching on nets/parts inside a board's cases; paid AI backend (owner decision).
