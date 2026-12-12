@@ -1,6 +1,6 @@
 {
-"version": "de1c20fdeb93622b",
-"bytes": 5070924,
+"version": "cbb057dd9616825f",
+"bytes": 5072646,
 "files": [
 "boardview/fflate/fflate.min.js",
 "pcb-workbench/pw-limits.js",
@@ -22,6 +22,8 @@
 "boardview/bv-parse-worker.js",
 "boardview/pdfjs/pdf.min.mjs",
 "boardview/pdfjs/pdf.worker.min.mjs",
+"pcb-workbench/pw-polyfill.js",
+"pcb-workbench/pw-pdf-worker.mjs",
 "boardview/pdfjs/wasm/jbig2.wasm",
 "boardview/pdfjs/wasm/jbig2_nowasm_fallback.js",
 "boardview/pdfjs/wasm/openjpeg.wasm",

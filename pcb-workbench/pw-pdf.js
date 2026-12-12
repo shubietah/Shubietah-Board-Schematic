@@ -8,9 +8,11 @@
   // Folder of pdf.js, from this script's own URL so pages in any folder work.
   const me = document.currentScript && document.currentScript.src;
   const base = new URL("../boardview/pdfjs/", me || location.href).href;
+  const here = new URL("./", me || new URL("pcb-workbench/", location.href).href).href;
   function load() {
-    if (!p) p = import(base + "pdf.min.mjs").then((lib) => {
-      lib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs";
+    // polyfills for older browsers (Chrome 109 on Windows 7) first, here and in the worker (pw-pdf-worker.mjs)
+    if (!p) p = import(here + "pw-polyfill.js").then(() => import(base + "pdf.min.mjs")).then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc = here + "pw-pdf-worker.mjs";
       window.pdfjsLib = lib; // the existing readers use the global name
       return lib;
     }).catch((e) => { p = null; throw new Error("The PDF reader could not load (" + (e && e.message || e) + ")."); });

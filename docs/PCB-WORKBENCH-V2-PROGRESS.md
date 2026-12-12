@@ -220,6 +220,12 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - The Boardview offline button is hidden inside the workbench pane.
 - Test: `node tools/tests/browser/pw_intro_test.js` (10). m2_workbench_test marks the dialog as seen.
 
+## Fix: older browsers (12 Dec)
+
+- Owner report: /schematic on Chrome 109 (Windows 7) said "Could not read this file: Promise.withResolvers is not a function". pdf.js 6.5 calls Promise.withResolvers, Promise.try and URL.parse without checking, and its bundled core-js does not add them.
+- `pcb-workbench/pw-polyfill.js` adds them only when missing; `pw-pdf.js` loads it before pdf.js, and the pdf.js worker is now `pcb-workbench/pw-pdf-worker.mjs` (imports the polyfill, then the original worker). Both are in the offline file list.
+- Test: `node tools/tests/browser/old_browser_test.js` on a real Chromium 109.0.5414 (snapshot 1070081 from storage.googleapis.com/chromium-browser-snapshots; set OLD_CHROME, skips when absent): reproduced the error before the fix; after it, 9 passed (ESP32-PoE PDF read and drawn, Nets worker, Boardview board + PDF, Workbench). OCR of an image also checked on 109.
+
 ## Public repo "Shubietah Board & Schematic" (owner, 11 Dec)
 
 Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/Shubietah-Board-Schematic (public, Apache-2.0, created by the owner). Site names are unchanged; only the public repo uses that name.
