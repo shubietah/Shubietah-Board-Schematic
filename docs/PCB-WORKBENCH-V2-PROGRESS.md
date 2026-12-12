@@ -224,6 +224,11 @@ When tracing a net, three modes (spec §7): **Same net** (only pins joined by co
 - Schematic Reader: "Symbols" tab. The reference letters found in this file (R, C, Q, U …) with their usual symbol drawing (kb-visuals), meaning (EN/AR) and the parts using them, most used first; a line opens the Parts tab filtered to that type. "All reference letters the reader knows" lists the reader's whole table (62 letters). The tab says this is the usual convention, not read from the file's own legend page.
 - Test: `node tools/tests/browser/sr_symbols_test.js` (10: made-up PDF with R/C/Q/U, symbol drawings, the note, full list, click → filtered parts, Arabic only, real ESP32-PoE: 15 letter groups cover all 110 parts, nothing sent).
 
+## M6 part 10 — marking decoder (12 Dec)
+
+- Part panel for resistors, capacitors (with a "Tantalum / electrolytic" switch) and inductors: "Code on the part". The code the user types (103, 4R7, 01C EIA-96, 104, J3, 107C, 2R2 …) is decoded with the site's own decoders from Calculators & codes (`kb-codes/kb-codes.js`, now also loadable outside the home page: it only wires into the Calculators page when that page exists). Shows the value, how it was read and other possible readings; says it is not checked against the board file or schematic. ICs, transistors and diodes keep the chip-marking look-up (KB IC pages).
+- Test: `node tools/tests/browser/bv_marking_test.js` (13: 103, 4R7, 01C, nonsense, 104, tantalum 107C, 2R2, IC form, Arabic, nothing sent).
+
 ## M6 part 3 — test-point finder (11 Dec)
 
 - Every net view (and the pin view, shorter) has "Where to probe": `pcb-workbench/pw-probe.js` ranks the places on that net from the board file only: test pads (nails, one-pad TP parts) → pads of two-pin passives (R, C, L, bead, fuse, diode; laptop PR/PC/PL refs too) → connector pins → vias → IC and other pins (marked "small pin"). The side being viewed first, then the larger pad. A T part with several pads (transformer) is not called a test pad; a 4-pin resistor array is not a two-pin passive.

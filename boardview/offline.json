@@ -1,6 +1,6 @@
 {
-"version": "e270e3fece6ad609",
-"bytes": 5116181,
+"version": "899e33687d4758e6",
+"bytes": 5155530,
 "files": [
 "boardview/fflate/fflate.min.js",
 "pcb-workbench/pw-limits.js",
@@ -19,6 +19,7 @@
 "pcb-workbench/pw-thermal.js",
 "pcb-workbench/pw-bga.js",
 "pcb-workbench/pw-bom.js",
+"kb-codes/kb-codes.js",
 "pcb-workbench/pw-probe.js",
 "pcb-workbench/pw-bridge.js",
 "boardview/bv-app.js",
