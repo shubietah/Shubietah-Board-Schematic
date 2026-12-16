@@ -259,7 +259,10 @@
     if (o) o.innerHTML = outHtml(r);
     diag(inp, inp.value.trim(), r);
   }
-  window.kbCodes = { run: run, decode: function (k, s) { return DEC[k](s); } };
+  var TVOLT = [["e", "2.5 V"], ["G", "4 V"], ["J", "6.3 V"], ["A", "10 V"], ["C", "16 V"], ["D", "20 V"], ["E", "25 V"], ["V", "35 V"], ["H or T", "50 V"]];
+  var VCODE = [["0G", "4 V"], ["0J", "6.3 V"], ["1A", "10 V"], ["1C", "16 V"], ["1E", "25 V"], ["1V", "35 V"], ["1H", "50 V"], ["1J", "63 V"], ["2A", "100 V"], ["2C", "160 V"], ["2D", "200 V"], ["2E", "250 V"], ["2V", "350 V"], ["2G", "400 V"], ["2W", "450 V"], ["2J", "630 V"]];
+  // tables are also read by tools/codes/export_codes.js for the static /kb/codes/ pages
+  window.kbCodes = { run: run, decode: function (k, s) { return DEC[k](s); }, tables: { E96: E96, CAPL: CAPL, TOL: TOL, TVOLT: TVOLT, VCODE: VCODE } };
 
   var EX = {
     r: ["e.g. 103, 4E7, 01C", "مثال: 103 أو 4E7 أو 01C",
@@ -308,8 +311,8 @@
     var rkm = mini(["letter", "value"], [["R or E", "Ω   4R7 = 4.7 Ω"], ["K", "kΩ   2K2 = 2.2 kΩ"], ["M", "MΩ   1M0 = 1 MΩ"], ["L", "mΩ   1L5 = 1.5 mΩ"]]);
     var keys = Object.keys(CAPL);
     var cap = '<div class="kbc-e96 kbc-cap" dir="ltr">' + keys.map(function (k) { return "<span><b>" + k + "</b> " + CAPL[k].toFixed(1) + "</span>"; }).join("") + "</div>";
-    var volt = mini(["letter", "volt"], [["e", "2.5 V"], ["G", "4 V"], ["J", "6.3 V"], ["A", "10 V"], ["C", "16 V"], ["D", "20 V"], ["E", "25 V"], ["V", "35 V"], ["H or T", "50 V"]]);
-    var vc = mini(["code", "volt"], [["0G", "4 V"], ["0J", "6.3 V"], ["1A", "10 V"], ["1C", "16 V"], ["1E", "25 V"], ["1V", "35 V"], ["1H", "50 V"], ["1J", "63 V"], ["2A", "100 V"], ["2C", "160 V"], ["2D", "200 V"], ["2E", "250 V"], ["2V", "350 V"], ["2G", "400 V"], ["2W", "450 V"], ["2J", "630 V"]]);
+    var volt = mini(["letter", "volt"], TVOLT);
+    var vc = mini(["code", "volt"], VCODE);
     var tol = mini(["letter", "tol"], Object.keys(TOL).map(function (k) { return [k, TOL[k][1] + (TOL[k][0] ? "   (< 10 pF: " + TOL[k][0] + ")" : "")]; }));
     return '<div class="kbc-tabs">' +
       "<details><summary>" + sp("t96") + "</summary>" + e96 + "</details>" +
