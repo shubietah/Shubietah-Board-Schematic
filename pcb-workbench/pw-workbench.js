@@ -35,6 +35,9 @@
       noLink: "Unnamed schematic net and none of its pins are on the board.",
       part: "part", net: "net", pin: "pin", paused: "Linking is off.",
       tabSch: "Schematic", tabBoard: "Board",
+      sample: "Load sample", sampleTip: "Open a free sample: a schematic and its matching board file",
+      sampleBusy: "Opening the sample…", sampleFail: "The sample could not be opened.",
+      sampleOk: "Sample open: OLIMEX ESP32-PoE Rev C, schematic and KiCad board (Apache-2.0, © OLIMEX Ltd.).", sampleLic: "Licence and source",
     },
     ar: {
       brand: "منضدة PCB", beta: "تجريبي", betaTip: "نسخة أولى. طابق كل نتيجة مع المخطط والبوردة.",
@@ -65,6 +68,9 @@
       noLink: "خط بدون اسم في المخطط ولا توجد أي من أرجله في البوردة.",
       part: "القطعة", net: "الخط", pin: "الرجل", paused: "الربط متوقف.",
       tabSch: "المخطط", tabBoard: "البوردة",
+      sample: "افتح مثالًا", sampleTip: "افتح مثالًا مجانيًا: مخطط وملف البوردة المطابق له",
+      sampleBusy: "جارٍ فتح المثال…", sampleFail: "تعذّر فتح المثال.",
+      sampleOk: "المثال مفتوح: OLIMEX ESP32-PoE الإصدار C، المخطط وبوردة KiCad (رخصة Apache-2.0، ‏© OLIMEX Ltd.).", sampleLic: "الرخصة والمصدر",
     },
   };
   let lang = "en", light = false;
@@ -226,6 +232,30 @@
     sp.addEventListener("pointerup", end); sp.addEventListener("pointercancel", end);
     sp.addEventListener("keydown", (e) => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const r = sp.parentElement.getBoundingClientRect(); const cur = a.getBoundingClientRect().width / r.width; set(cur + ((e.key === "ArrowRight") !== (document.documentElement.dir === "rtl") ? 0.05 : -0.05)); });
   })();
+  // "Load sample" (owner 16 Dec 2026): an open-licence schematic + board pair, fed to each pane's own file input,
+  // exactly as if the user had picked the files. Site only: the free app's export removes the button (no samples there).
+  const SAMPLE = { dir: "pcb-workbench/samples/olimex-esp32-poe-rev-c/", sch: "ESP32-PoE_Rev_C.pdf", board: "ESP32-PoE_Rev_C.kicad_pcb", type: { sch: "application/pdf", board: "" } };
+  const bS = $("bSample");
+  if (bS && typeof DataTransfer !== "function") bS.hidden = true;  // very old browsers cannot hand files to an input
+  else if (bS) {
+    const input = (frame, sel) => new Promise((res, rej) => {
+      let n = 0;
+      (function poll() {
+        let el = null; try { el = frame.contentDocument && frame.contentDocument.querySelector(sel); } catch (e) { /* not same origin */ }
+        if (el && frame.contentWindow.document.readyState === "complete") return res(el);
+        if (++n > 100) return rej(new Error("pane not ready")); setTimeout(poll, 100);
+      })();
+    });
+    const give = (el, file) => { const dt = new DataTransfer(); dt.items.add(file); el.files = dt.files; el.dispatchEvent(new Event("change", { bubbles: true })); };
+    const get = (k) => fetch(SAMPLE.dir + SAMPLE[k]).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => new File([b], SAMPLE[k], { type: SAMPLE.type[k] }));
+    bS.onclick = () => {
+      bS.disabled = true; say(esc(t("sampleBusy")));
+      Promise.all([get("sch"), get("board"), input(frames.schematic, 'input[type="file"]#file'), input(frames.board, "#fBoard")])
+        .then(([fs, fb, is, ib]) => { give(is, fs); give(ib, fb); say(esc(t("sampleOk")) + ' <a href="' + SAMPLE.dir + 'NOTICE.txt" target="_blank" rel="noopener">' + esc(t("sampleLic")) + "</a>"); })
+        .catch(() => say(esc(t("sampleFail"))))
+        .finally(() => { bS.disabled = false; });
+    };
+  }
   for (const k in frames) frames[k].addEventListener("load", () => look(frames[k]));
   applyLang();
   window.PWWorkbench = { state: S }; // for automated checks

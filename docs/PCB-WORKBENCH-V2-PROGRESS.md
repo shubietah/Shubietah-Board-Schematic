@@ -291,6 +291,12 @@ Free public copy of Boardview + Schematic Reader: https://github.com/shubietah/S
 - Public repo checks: `.github/workflows/test.yml` (unit + Playwright) on every push. Apps: `.github/workflows/release.yml` builds Windows (.msi, -setup.exe) and Linux (.AppImage, .deb) with Tauri 2 and publishes a release named after the version (`v__VERSION__` from `src-tauri/tauri.conf.json`); start it with a `v*` tag or "Run workflow" in the Actions tab.
 - First push 11 Dec: version 0.3.0, tests workflow green.
 
+## Load sample (16 Dec 2026)
+
+- `/pcb-workbench` "Load sample" button (owner chose a public open-hardware demo): OLIMEX ESP32-PoE Rev C schematic PDF + `.kicad_pcb` (Apache-2.0, unchanged, LICENSE + NOTICE.txt) in `pcb-workbench/samples/olimex-esp32-poe-rev-c/`. The files go into each pane's own file input (DataTransfer + change), as a user pick would. Matches 104/110.
+- `tools/seo_audit.py` allows board files only inside `pcb-workbench/samples/<dir>/` while that folder has LICENSE and NOTICE.txt. `export.py` skips `samples/` and removes the button from the free app.
+- Test: `tools/tests/browser/pw_sample_test.js` (site only).
+
 ## Known issues / limitations (current)
 
 - Schematic connectivity is **inferred** only (92.6 % measured on one open board); shown in the Nets tab with that notice. Runs in a Web Worker with Stop.
