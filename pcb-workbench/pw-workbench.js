@@ -255,6 +255,8 @@
         .catch(() => say(esc(t("sampleFail"))))
         .finally(() => { bS.disabled = false; });
     };
+    // /pcb-workbench?demo opens the sample straight away ("Try the demo" on the site's schematic tools page)
+    if (/(^|[?&])demo(=|&|$)/.test(location.search.slice(1))) bS.click();
   }
   for (const k in frames) frames[k].addEventListener("load", () => look(frames[k]));
   applyLang();
