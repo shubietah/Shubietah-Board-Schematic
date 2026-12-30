@@ -91,11 +91,9 @@ const chips = (page) => page.locator("#pane-log #lgTable [data-st]").evaluateAll
   await page.waitForFunction(() => window.BVApp.state.projSaved, null, { timeout: 5000 });
   ok(/Saved/.test(await page.locator("#lgState").innerText()), "saved state shown");
 
-  // CSV + export downloads
-  let [d] = await Promise.all([page.waitForEvent("download"), page.click('#pane-log [data-lga="csv"]')]);
-  const csvTxt = fs.readFileSync(await d.path(), "utf8");
-  ok(/^﻿"at","role"/.test(csvTxt) && csvTxt.split("\r\n").length === 7 && /"outlier"/.test(csvTxt) && /"incompatible"/.test(csvTxt), "CSV has a header, 6 rows and the status column");
-  [d] = await Promise.all([page.waitForEvent("download"), page.click('#pane-log [data-lga="export"]')]);
+  // export download (the CSV download was removed, owner 25 Dec)
+  ok(await page.locator('#pane-log [data-lga="csv"]').count() === 0, "no CSV download in the readings log");
+  let [d] = await Promise.all([page.waitForEvent("download"), page.click('#pane-log [data-lga="export"]')]);
   const expPath = path.join(os.tmpdir(), "m4-export.json"); fs.copyFileSync(await d.path(), expPath);
   const exp = JSON.parse(fs.readFileSync(expPath, "utf8"));
   ok(exp.format === "shubietah-pcb-project" && /^[0-9a-f]{64}$/.test(exp.manifest.sha256) && exp.project.measurements.length === 6 && exp.project.board.model === "TestBoard", "export file has the manifest hash, 6 readings and the model");

@@ -1,11 +1,12 @@
 # Builds the Windows and Linux apps and attaches them to a GitHub release.
-# Start it by pushing a tag like v0.3.0 (git tag v0.3.0 && git push origin v0.3.0),
-# or by hand from the Actions tab ("Run workflow"). The release is named after
+# Start it by hand from the Actions tab ("Run workflow").
+# (Tag pushes no longer start it.)
+# The release is named after
 # the version in src-tauri/tauri.conf.json, e.g. v0.3.0.
 name: release
+# Manual only: tests and release builds are run on the maintainer's own machine;
+# start this from the Actions tab ("Run workflow") only if you want GitHub to run it.
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 permissions:
   contents: write

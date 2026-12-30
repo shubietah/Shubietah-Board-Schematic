@@ -1,8 +1,8 @@
 name: tests
+# Manual only: tests and release builds are run on the maintainer's own machine;
+# start this from the Actions tab ("Run workflow") only if you want GitHub to run it.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

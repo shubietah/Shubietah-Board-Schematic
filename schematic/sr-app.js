@@ -333,19 +333,6 @@
     }
     if (m) parseAndShow();
   });
-  $("bCsv").onclick = () => {
-    const uv = userVals();
-    const rows = [["ref", "what_it_is", "value", "details", "pages", "how_read", "ocr_confidence"]];
-    for (const p of S.res.parts) rows.push([p.ref, p.meaning, p.value === "unknown" && uv[p.ref] ? uv[p.ref] + " (typed)" : p.value, p.detail || "", (p.pages || []).join(" "), p.howLabel, p.conf == null ? "" : p.conf]);
-    rows.push([]); rows.push(["rail_or_ground", "kind", "voltage_in_name", "count", "pages", "how_read"]);
-    for (const r of S.res.rails) rows.push([r.name, r.kind === "gnd" ? "ground" : "rail", r.voltage == null ? "" : r.voltage, r.count, r.pages.join(" "), r.howLabel]);
-    if (S.conn && S.conn.done) {
-      rows.push([]); rows.push(["net_names", "parts_and_pins", "page", "evidence"]);
-      for (const r of S.conn.rows) rows.push([r.names.join(" / "), r.members.join(" "), r.page, r.status + (r.byName ? " (joined by name)" : "")]);
-    }
-    const csv = rows.map((r) => r.map((c) => { c = String(c == null ? "" : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(",")).join("\n");
-    download(S.name.replace(/\.[^.]+$/, "") + "_parts.csv", "text/csv", "﻿" + csv);
-  };
   $("bJson").onclick = () => {
     const out = { tool: "Shubietah Schematic Reader", version: VERSION, file: S.name, pages: S.pages, parts: S.res.parts, rails: S.res.rails, unknown: S.res.unknown, userValues: userVals(), userLabels: userUnk(), userPrefixes: userPrefixes(), stats: S.res.stats };
     if (S.conn && S.conn.done) out.nets = { note: "Read from drawn wires: inferred, not verified.", pages: S.conn.pages.map((p) => ({ page: p.n, skipped: p.skipped || null, stats: p.out ? p.out.stats : null })), list: S.conn.rows.map((r) => ({ page: r.page, names: r.names, members: r.members, evidence: r.status, joinedByName: r.byName })) };

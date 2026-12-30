@@ -10,8 +10,8 @@
 <meta name="description" content="Open a schematic PDF and a boardview file side by side and click a part or net in one to find it in the other. Beta. Runs in your browser; nothing is uploaded.">
 <link rel="icon" href="icons/icon-192.png">
 <style>
-:root{--bg:#0B1220;--panel:#131C2E;--panel2:#1A2438;--line:#24314A;--fg:#E5E7EB;--dim:#94A3B8;--bv:#2DD4BF;--bv-on:#042f2a;--warn:#F59E0B;--ok:#4ADE80;--fail:#ff8a8a;--failbg:#3a1515;--warnbg:#3a2a0a}
-body.light{--bg:#F3F6F4;--panel:#fff;--panel2:#EDF3EF;--line:#D5E0D9;--fg:#0F1A14;--dim:#5B6B62;--bv:#0F766E;--bv-on:#fff;--warn:#B45309;--ok:#15803D;--fail:#B91C1C;--failbg:#FEE2E2;--warnbg:#FEF3C7}
+:root{--bg:#101722;--panel:#1B2635;--panel2:#223044;--line:#36465A;--fg:#E7EEF6;--dim:#A7B7CA;--bv:#2DD4BF;--bv-on:#042f2a;--warn:#F59E0B;--ok:#4ADE80;--fail:#ff8a8a;--failbg:#3a1515;--warnbg:#3a2a0a}
+body.light{--bg:#F3F6FA;--panel:#fff;--panel2:#EAF0F6;--line:#D5DFE9;--fg:#14263A;--dim:#526579;--bv:#0F766E;--bv-on:#fff;--warn:#B45309;--ok:#18734C;--fail:#B91C1C;--failbg:#FEE2E2;--warnbg:#FEF3C7}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,Segoe UI,Roboto,"Noto Sans Arabic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -131,7 +131,6 @@ html[lang=en] [lang=ar]:not(html){display:none!important}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0">
       <button id="bShow" data-v="differs" class="on" data-i18n="showDiff">Differs</button>
       <button id="bShowAll" data-v="all" data-i18n="showAll">All</button>
-      <button id="bCsv" data-i18n="csv">Export CSV</button>
     </div>
     <table><thead><tr><th data-i18n="thStatus">Check</th><th data-i18n="thSch">Schematic net (inferred)</th><th data-i18n="thBoard">Board net (file)</th><th data-i18n="thPins">Pins compared</th><th data-i18n="thPage">Page</th></tr></thead><tbody id="tCmp"><tr><td colspan="5" class="dim" data-i18n="cmpWait">Open both files and press "Read wires" in the schematic Nets tab.</td></tr></tbody></table>
   </div>
@@ -175,5 +174,6 @@ html[lang=en] [lang=ar]:not(html){display:none!important}
 </dialog>
 <script src="pcb-workbench/pw-compare.js"></script>
 <script src="pcb-workbench/pw-workbench.js"></script>
+<script src="kb-drop/kb-drop.js"></script>
 </body>
 </html>

@@ -50,12 +50,11 @@ const SHOTS = process.env.PW_SHOTS || "";
     await page.waitForTimeout(400);
     const ov = await page.evaluate(() => ({ lines: document.querySelectorAll("#pvov line.netw").length, dots: document.querySelectorAll("#pvov circle.netc").length }));
     ok(ov.lines >= 2 && ov.dots >= 2, "selected net drawn on the page " + JSON.stringify(ov));
-    // CSV/JSON exports include the nets
+    // JSON export includes the nets (CSV export removed, owner 25 Dec)
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#bJson")]);
     const j = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
     ok(j.nets && j.nets.list.length === r.rows.length && /inferred/.test(j.nets.note), "JSON export carries the nets with the inferred note");
-    const [dl2] = await Promise.all([page.waitForEvent("download"), page.click("#bCsv")]);
-    ok(/net_names,parts_and_pins,page,evidence/.test(fs.readFileSync(await dl2.path(), "utf8")), "CSV export has a nets section");
+    ok(await page.locator("#bCsv").count() === 0, "no CSV export button");
     ok(log.external.length === 0 && log.posts.length === 0, "nothing left the site " + JSON.stringify(log.external.concat(log.posts)));
     ok(log.errors.length === 0, "no page errors " + JSON.stringify(log.errors.slice(0, 3)));
     await page.close();

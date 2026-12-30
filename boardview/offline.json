@@ -1,6 +1,6 @@
 {
-"version": "abd5ecd5dac3b3d3",
-"bytes": 5159935,
+"version": "1dc301454309d8fe",
+"bytes": 5170083,
 "files": [
 "boardview/fflate/fflate.min.js",
 "pcb-workbench/pw-limits.js",
@@ -23,6 +23,7 @@
 "pcb-workbench/pw-probe.js",
 "pcb-workbench/pw-bridge.js",
 "boardview/bv-app.js",
+"kb-drop/kb-drop.js",
 "icons/icon-192.png",
 "boardview/bv-parse-worker.js",
 "boardview/pdfjs/pdf.min.mjs",
