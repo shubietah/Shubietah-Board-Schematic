@@ -57,7 +57,8 @@
   // tantalum / polymer chip capacitor rated-voltage letter (EIA / AVX, Kemet, Vishay)
   var VOLT = { e: 2.5, G: 4, J: 6.3, A: 10, C: 16, D: 20, E: 25, V: 35, H: 50, T: 50 };
   // 2 character voltage code (digit = power of ten, letter = value): 1C = 16 V, 0J = 6.3 V
-  var VCODE = { A: 1.0, Q: 1.1, B: 1.25, C: 1.6, Z: 1.8, D: 2.0, P: 2.2, E: 2.5, F: 3.15, V: 3.5, G: 4.0, W: 4.5, H: 5.0, L: 5.5, J: 6.3, M: 7.0, U: 7.5, K: 8.0 };
+  // VMAP: letter -> value; was named VCODE and overwritten by the VCODE table array below (var hoisting), so 1C / 0J never decoded
+  var VMAP = { A: 1.0, Q: 1.1, B: 1.25, C: 1.6, Z: 1.8, D: 2.0, P: 2.2, E: 2.5, F: 3.15, V: 3.5, G: 4.0, W: 4.5, H: 5.0, L: 5.5, J: 6.3, M: 7.0, U: 7.5, K: 8.0 };
 
   /* ---------- result shape: {v, also, how:[], alt:[{v, why}], note, bad} ---------- */
   function bad(en, ar) { return { bad: true, v: L(en, ar) }; }
@@ -203,10 +204,10 @@
     }
     var vname = function (ch) { var v = VOLT[ch] || (ch !== "e" && VOLT[ch.toUpperCase()]); return v ? v : null; };
     // 2 character voltage code on its own: 1C, 0J, 1H, 2A
-    if ((m = s.match(/^([0-4])([A-Za-z])$/)) && VCODE[m[2].toUpperCase()]) {
-      var vv = VCODE[m[2].toUpperCase()] * Math.pow(10, +m[1]);
-      return { v: num(vv) + " V", short: num(vv) + " V", how: [L("2-character voltage code: digit " + m[1] + " = ×" + pow(m[1]) + ", letter " + m[2].toUpperCase() + " = " + VCODE[m[2].toUpperCase()] + ": " + num(vv) + " V rated voltage.",
-        "كود جهد من رمزين: الرقم " + m[1] + " = ×" + pow(m[1]) + "، الحرف " + m[2].toUpperCase() + " = " + VCODE[m[2].toUpperCase()] + ": جهد مقنن " + num(vv) + " V.")] };
+    if ((m = s.match(/^([0-4])([A-Za-z])$/)) && VMAP[m[2].toUpperCase()]) {
+      var vv = VMAP[m[2].toUpperCase()] * Math.pow(10, +m[1]);
+      return { v: num(vv) + " V", short: num(vv) + " V", how: [L("2-character voltage code: digit " + m[1] + " = ×" + pow(m[1]) + ", letter " + m[2].toUpperCase() + " = " + VMAP[m[2].toUpperCase()] + ": " + num(vv) + " V rated voltage.",
+        "كود جهد من رمزين: الرقم " + m[1] + " = ×" + pow(m[1]) + "، الحرف " + m[2].toUpperCase() + " = " + VMAP[m[2].toUpperCase()] + ": جهد مقنن " + num(vv) + " V.")] };
     }
     // voltage letter alone
     if (/^[A-Za-z]$/.test(s)) {

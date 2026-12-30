@@ -18,9 +18,9 @@ const ESP = path.join(process.env.PW_FIXTURES || "/tmp/pw-fixtures", "esp32poe/E
     await page.setInputFiles("#fBoard", ESP);
     await page.waitForFunction(() => window.BVApp.state.board, null, { timeout: 30000 });
     await page.click('.tabs [data-tab="parts"]');
-    ok(await page.locator("#bBom").isVisible() && !(await page.locator("#bBomCsv").isVisible()), "Parts tab has a BOM button; CSV button hidden until BOM view");
+    ok(await page.locator("#bBom").isVisible() && await page.locator("#bBomCsv").count() === 0, "Parts tab has a BOM button; no CSV button (owner, 25 Dec)");
     await page.click("#bBom");
-    ok(await page.locator("#bBom").getAttribute("aria-pressed") === "true" && await page.locator("#bBomCsv").isVisible(), "BOM view on, CSV button shown");
+    ok(await page.locator("#bBom").getAttribute("aria-pressed") === "true" && !/\bCSV\b/.test(await page.locator("#pane-parts").innerText()), "BOM view on, no CSV download");
     const rows = await page.locator("#lstParts [data-bom]").count();
     const first = await page.locator("#lstParts [data-bom]").first().innerText();
     ok(rows > 10 && /^\d+× /.test(first), "BOM lines listed (" + rows + " in view), e.g. " + first.replace(/\n/g, " "));
@@ -33,9 +33,7 @@ const ESP = path.join(process.env.PW_FIXTURES || "/tmp/pw-fixtures", "esp32poe/E
     const info = await page.locator("#pane-info").innerText();
     ok(/from the board file/.test(info) && new RegExp("Parts \\(" + qty + "\\)").test(info) && await page.locator("#pane-info a[data-part]").count() === qty, "clicking a line shows its " + qty + " parts as links, labelled from the board file");
     ok(await page.evaluate(() => BV.S.bomSel != null && BV.S.sel === null), "line chosen (its parts are outlined on the board)");
-    const [dlEv] = await Promise.all([page.waitForEvent("download"), page.click('.tabs [data-tab="parts"]').then(() => page.click("#bBomCsv"))]);
-    const csv = fs.readFileSync(await dlEv.path(), "utf8");
-    ok(/\.bom\.csv$/.test(dlEv.suggestedFilename()) && /Qty,References,Value,Part number,Device \/ footprint,Type,Side,Source/.test(csv) && csv.split("\r\n").length > 40, "CSV downloaded (" + (csv.split("\r\n").length - 2) + " lines)");
+    await page.click('.tabs [data-tab="parts"]');
     await page.click("#pane-parts").catch(() => {});
     await page.locator("#lstParts [data-bom]").first().click(); await page.waitForTimeout(100);
     await page.locator("#pane-info a[data-part]").first().click(); await page.waitForTimeout(100);

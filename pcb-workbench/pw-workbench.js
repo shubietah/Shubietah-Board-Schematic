@@ -15,7 +15,7 @@
       capBoardT: "Boardview", capBoard: "Your board file (.brd, .bvr, .kicad_pcb and more). Click a part or pin to find it in the schematic.",
       larger: "⤢ Larger", both: "⤡ Show both",
       netNote: "Schematic nets are read from the drawn wires, so they are inferred, not verified. Board nets come from the board file. A net is checked only through pins whose reference and pin number both exist on the board.",
-      showDiff: "Differs", showAll: "All", csv: "Export CSV",
+      showDiff: "Differs", showAll: "All",
       thStatus: "Check", thSch: "Schematic net (inferred)", thBoard: "Board net (file)", thPins: "Pins compared", thPage: "Page",
       cmpWait: "Open both files to compare them.",
       readWires: "Read schematic wires", needWires: "The schematic wires have not been read yet.",
@@ -48,7 +48,7 @@
       capBoardT: "عارض البوردة", capBoard: "ملف البوردة (‎.brd و ‎.bvr و ‎.kicad_pcb وغيرها). اضغط قطعة أو رجلًا لتجدها في المخطط.",
       larger: "⤢ تكبير", both: "⤡ عرض الاثنين",
       netNote: "خطوط المخطط مقروءة من الأسلاك المرسومة، لذلك هي استنتاج وليست مؤكدة. خطوط البوردة من ملف البوردة. يُفحص الخط فقط عبر الأرجل التي يوجد رمز قطعتها ورقم رجلها في ملف البوردة.",
-      showDiff: "مختلف", showAll: "الكل", csv: "تصدير CSV",
+      showDiff: "مختلف", showAll: "الكل",
       thStatus: "الفحص", thSch: "خط المخطط (استنتاج)", thBoard: "خط البوردة (من الملف)", thPins: "الأرجل المقارنة", thPage: "الصفحة",
       cmpWait: "افتح الملفين لمقارنتهما.",
       readWires: "اقرأ أسلاك المخطط", needWires: "لم تُقرأ أسلاك المخطط بعد.",
@@ -197,11 +197,6 @@
     const bn = r.boardNets.find(Boolean); if (bn) { S.sent = { to: "board", name: bn, at: Date.now() }; send("board", { type: "probe", kind: "net", name: bn }); }
   });
   ["bShow", "bShowAll"].forEach((id) => { $(id).onclick = () => { S.show = $(id).dataset.v; $("bShow").classList.toggle("on", S.show === "differs"); $("bShowAll").classList.toggle("on", S.show === "all"); renderCheck(); }; });
-  $("bCsv").onclick = () => {
-    if (!S.cmp || !S.cmp.nets) return;
-    const blob = new Blob(["﻿" + PWCompare.csv(S.cmp.nets)], { type: "text/csv" }), a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "net-check.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  };
 
   // ---------- header, drawer, panes ----------
   function openDrawer(open) { $("drawer").classList.toggle("closed", !open); $("bDrawer").setAttribute("aria-expanded", String(open)); }

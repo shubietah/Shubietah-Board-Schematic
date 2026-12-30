@@ -40,9 +40,7 @@ const cnt = (page, k) => page.locator(`#cmpCounts [data-n="${k}"]`).innerText().
   ok(/SDA → I2C_SDA/.test(txt) && /same endpoints/.test(txt), "rename shown with its evidence (same endpoints)");
   ok(/R2: 2 VCC → GND/.test(txt) && /U1: 5 no pin → INT/.test(txt), "pin changes listed per part: " + (txt.match(/R2:[^\n]*/) || [""])[0]);
   ok(await page.locator('#cmpBox [data-cmp="cmpPartsOnlyB"] a').count() === 0, "parts only in the other file are not links (they are not on this board)");
-  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#bCmpCsv")]);
-  const csv = fs.readFileSync(await dl.path(), "utf8");
-  ok(dl.suggestedFilename().endsWith(".compare.csv") && /"pin net changed","R2","2","VCC","GND"/.test(csv), "CSV download has every difference");
+  ok(await page.locator("#bCmpCsv").count() === 0 && !/\bCSV\b/.test(txt), "no CSV download of the differences (owner, 25 Dec)");
   await page.click('#cmpBox [data-cmp="cmpPartsOnlyA"] a[data-part]');
   ok(await page.evaluate(() => BV.S.sel && BV.S.sel.kind === "part" && BV.S.board.parts[BV.S.sel.i].name === "C9"), "click a part only in this file: it is selected on the board");
   await page.keyboard.press("Escape"); await page.waitForTimeout(150);
